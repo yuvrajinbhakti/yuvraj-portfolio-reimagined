@@ -17,7 +17,7 @@ import {
 } from '../utils/sky';
 import { OBSERVER } from '../constants/observer';
 import { sunPosition, nextSunrise, solarTimeline } from '../utils/sun';
-import { moonHorizontal, moonPhase } from '../utils/moon';
+import { moonHorizontal, moonPhase, brightLimbAngle } from '../utils/moon';
 import { setSkyTime, resetSkyTime } from '../utils/skyClock';
 import PropTypes from 'prop-types';
 import { useReducedMotion } from 'framer-motion';
@@ -1281,15 +1281,49 @@ const AnimatedBackground = ({ children, still = false }) => {
      * moon is lit on the right and a waning one on the left; a crescent facing
      * the wrong way is the kind of mistake everyone notices and nobody can name.
      */
+    /*
+     * The near side, as everyone has seen it.
+     *
+     * Unit coordinates on a north-up disc, y downward, +x toward Mare Crisium
+     * — the moon's own east limb, which is the one that appears on the right
+     * in the view everybody knows. So this is the moon the way it hangs over
+     * the northern hemisphere, with Crisium the small dark spot near the upper
+     * right and the big sweep of Oceanus Procellarum down the left. It is a
+     * likeness rather than a map: nine features, the ones that carry the
+     * pattern people recognise.
+     *
+     * They are drawn inside the transform that carries the parallactic angle,
+     * so they tip with the terminator. Drawing them upright under a tipped
+     * crescent would be worse than leaving the disc blank — the eye knows this
+     * pattern, and a wrong one is noticed where an absent one is not.
+     */
+    const MARIA = [
+      [-0.52, -0.06, 0.34],  // Oceanus Procellarum
+      [-0.28, -0.34, 0.29],  // Mare Imbrium
+      [0.10, -0.30, 0.19],   // Mare Serenitatis
+      [0.28, -0.11, 0.21],   // Mare Tranquillitatis
+      [0.60, -0.23, 0.12],   // Mare Crisium
+      [0.44, 0.11, 0.16],    // Mare Fecunditatis
+      [0.29, 0.23, 0.11],    // Mare Nectaris
+      [-0.17, 0.32, 0.17],   // Mare Nubium
+      [-0.38, 0.29, 0.12],   // Mare Humorum
+    ];
+
     const drawMoon = (when, cam, fade) => {
       const date = new Date(when);
-      const { altitude, azimuth, distance } = moonHorizontal(date, OBSERVER);
-      if (altitude < -1) return;                       // under the horizon
+      const { altitude, azimuth, distance, parallactic } = moonHorizontal(date, OBSERVER);
+      // -2, not -1, for the same reason the sun goes to -3: the minutes around
+      // moonset are the ones worth seeing, and cutting it at the horizon makes
+      // it vanish mid-descent rather than set.
+      if (altitude < -2) return;
 
       const spot = projectBody(altitude, azimuth, cam);
       if (!spot) return;
 
-      const { illuminated, waxing } = moonPhase(date);
+      const { illuminated } = moonPhase(date);
+      // Which way the sun is. Not the same question as which way the observer
+      // is standing — see the two rotations below.
+      const chi = brightLimbAngle(date);
       // Angular radius from the actual distance, so perigee really is bigger.
       const angular = Math.atan(1737.4 / distance);
       const r = angular * cam.scale * MOON_EXAGGERATION;
@@ -1323,29 +1357,143 @@ const AnimatedBackground = ({ children, still = false }) => {
        * how much light the drawing gives it that is lifted.
        */
       const lit = 0.45 + illuminated * 0.55;
+
+      /*
+       * Reddened low down, for the same reason the sun is.
+       *
+       * Moonlight is sunlight, and it crosses the same atmosphere: near the
+       * horizon the path length grows fast, blue scatters out of the beam
+       * first, and what arrives is amber. The sun already did this and the
+       * moon did not, which left a moon setting at three in the morning as
+       * white at two degrees as it had been at forty. Weaker than the sun's
+       * curve, because a low moon looks warm rather than truly orange.
+       */
+      const low = Math.max(0, Math.min(1, (8 - altitude) / 14));
+      const disc = `rgb(250, ${Math.round(249 - low * 40)}, ${Math.round(243 - low * 95)})`;
+      const glow = `228, ${Math.round(228 - low * 30)}, ${Math.round(216 - low * 70)}`;
+      const glowTight = `244, ${Math.round(243 - low * 36)}, ${Math.round(232 - low * 84)}`;
+
       context.globalCompositeOperation = 'lighter';
-      haloAt(spot.x, spot.y, r * 6.5, '228, 228, 216', 0.17 * lit * fade);
-      haloAt(spot.x, spot.y, r * 2.2, '244, 243, 232', 0.22 * lit * fade);
+      haloAt(spot.x, spot.y, r * 6.5, glow, 0.17 * lit * fade);
+      haloAt(spot.x, spot.y, r * 2.2, glowTight, 0.22 * lit * fade);
 
       // The disc occludes: a star behind the moon is behind the moon.
       context.globalCompositeOperation = 'source-over';
+
+      /*
+       * Two rotations, not one — and collapsing them into one is the mistake
+       * this drawing was making.
+       *
+       * The terminator is placed by where the sun is: the lit limb points at
+       * it, at position angle chi. The surface is placed by where the observer
+       * is: the moon's north pole appears tilted by the parallactic angle q,
+       * which is the angle between "up on the sky" and "up for someone
+       * standing in Chandigarh". Those are different questions with different
+       * answers, and they rotate different things.
+       *
+       * The old code had neither. It drew the lit limb on the right whenever
+       * the moon was waxing and the terminator straight up and down at every
+       * hour — which is true only if the sun happens to lie due west along the
+       * equator and the observer happens to be at the pole. Over tonight alone
+       * the true lit limb swings from 65 to 162 degrees round the disc; the
+       * drawing held it at 90. That is the same class of error as the
+       * mirrored constellations: recognisably a moon, and wrong to anyone who
+       * has watched one.
+       *
+       * Angles below are clockwise from screen-up, because the canvas y axis
+       * points down; position angles run anticlockwise from north through
+       * east, which is where the 270 - chi comes from.
+       */
+      const litRotation = (270 - chi + parallactic) * DEG;
+      const surfaceRotation = parallactic * DEG;
+
+      context.save();
+      context.translate(spot.x, spot.y);
+
+      /*
+       * Earthshine — the old moon in the new moon's arms.
+       *
+       * The unlit part of the moon is not black. It is lit by a nearly full
+       * Earth hanging in its sky, and on a thin crescent you can see the whole
+       * disc faintly completed. It is the detail that makes a crescent read as
+       * a sphere rather than a fingernail clipping, and the page had it drawn
+       * as nothing at all.
+       *
+       * Squared falloff against the lit fraction, because that is how it
+       * behaves: brightest at new moon, when Earth is full as seen from there,
+       * and gone well before half — by then the lit side is thousands of times
+       * brighter and the eye has no chance. Cool grey, not white; it is
+       * sunlight twice reflected, the second time off a blue planet.
+       */
+      const earthshine = 0.13 * (1 - illuminated) ** 2;
+      if (earthshine > 0.004) {
+        context.globalAlpha = fade * earthshine;
+        context.fillStyle = 'rgb(142, 156, 184)';
+        context.beginPath();
+        context.arc(0, 0, r, 0, TAU);
+        context.fill();
+      }
+
+      /*
+       * The lit shape, in the terminator's frame.
+       *
+       * Always drawn with the lit limb at +x. There is no waxing branch any
+       * more and there should never have been one: chi already knows which
+       * side the sun is on, and it says so continuously rather than flipping
+       * at full moon.
+       */
+      context.rotate(litRotation);
       context.globalAlpha = fade;
       // White, with only a trace of warmth in it. The moon you remember looking
       // at is white — the warmth belongs in the halo, and putting it in the disc
       // as well turned it the colour of the sun, which is the one thing it must
       // not be mistaken for on a page that draws both.
-      context.fillStyle = 'rgb(250, 249, 243)';
+      context.fillStyle = disc;
       context.beginPath();
       const waist = Math.abs(2 * illuminated - 1) * r;
       const inward = illuminated < 0.5;   // crescent: terminator cuts into the lit side
-      if (waxing) {
-        context.arc(spot.x, spot.y, r, -Math.PI / 2, Math.PI / 2, false);
-        context.ellipse(spot.x, spot.y, waist, r, 0, Math.PI / 2, -Math.PI / 2, inward);
-      } else {
-        context.arc(spot.x, spot.y, r, Math.PI / 2, -Math.PI / 2, false);
-        context.ellipse(spot.x, spot.y, waist, r, 0, -Math.PI / 2, Math.PI / 2, inward);
-      }
+      context.arc(0, 0, r, -Math.PI / 2, Math.PI / 2, false);
+      context.ellipse(0, 0, waist, r, 0, Math.PI / 2, -Math.PI / 2, inward);
       context.fill();
+
+      /*
+       * The maria, clipped to the lit shape.
+       *
+       * Clipped, because the dark patches are on the surface and the surface
+       * is only visible where the sun is on it — a mare drawn across the
+       * terminator onto the night side would be a stain on the sky rather than
+       * a feature of the moon.
+       *
+       * Rotated out of the terminator's frame and into the surface's, which is
+       * the whole reason the two angles are tracked separately. The path built
+       * above stays where it was drawn — canvas fixes a path's coordinates as
+       * each segment is added — so changing the transform first and clipping
+       * second clips to the lit shape while drawing in the moon's frame.
+       *
+       * Only once the disc is big enough to carry them. Below about ten pixels
+       * they stop being a pattern and become dirt, and a clean white disc is
+       * the better drawing at that size. They fade in over the next few pixels
+       * rather than appearing at a threshold.
+       */
+      if (r > 9) {
+        context.rotate(surfaceRotation - litRotation);
+        context.clip();
+        const strength = Math.min(1, (r - 9) / 14) * 0.5 * fade;
+        for (const [mx, my, mr] of MARIA) {
+          const g = context.createRadialGradient(mx * r, my * r, 0, mx * r, my * r, mr * r);
+          // Soft-edged, because maria have no rim. A flat circle at this scale
+          // reads as a sticker; a gradient reads as a darker region.
+          g.addColorStop(0, `rgba(96, 104, 122, ${strength})`);
+          g.addColorStop(0.55, `rgba(104, 112, 130, ${strength * 0.55})`);
+          g.addColorStop(1, 'rgba(104, 112, 130, 0)');
+          context.fillStyle = g;
+          context.beginPath();
+          context.arc(mx * r, my * r, mr * r, 0, TAU);
+          context.fill();
+        }
+      }
+
+      context.restore();
       context.globalAlpha = 1;
     };
 

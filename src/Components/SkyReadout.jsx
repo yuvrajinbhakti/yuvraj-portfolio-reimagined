@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { STARS, STAR_STRIDE, STAR_LABELS, NOTABLE } from '../constants/starCatalog';
 import { localSiderealTime, horizontal } from '../utils/sky';
+import { moonHorizontal, moonPhase } from '../utils/moon';
 import { OBSERVER, formatLocalTime, compassPoint } from '../constants/observer';
 import { subscribeSkyTime } from '../utils/skyClock';
 
@@ -42,9 +43,54 @@ const currentSubject = (date) => {
   return null;
 };
 
+/*
+ * The moon, which is the only claim on this page anybody can check from a
+ * window.
+ *
+ * The star line is checkable too, but only against a sky app — a visitor has
+ * to care enough to go and look something up. The moon needs nothing: its
+ * phase is the one astronomical fact every person already carries around, and
+ * "waxing gibbous, 83% lit" is either true tonight or it is not.
+ *
+ * Only while it is up. A phase for a moon below the horizon is accurate and
+ * useless, and worse than useless here, because the whole point of the line is
+ * that the reader can go outside and disagree with it.
+ */
+/*
+ * The names are defined by the lit fraction, not by eye: crescent below half,
+ * gibbous above it, quarter at half — "first" while filling and "last" while
+ * emptying, which is the bit people get backwards. New and full get a couple
+ * of per cent of slack either side, because a 99% moon is a full moon to
+ * everyone who is not measuring it.
+ */
+const phaseName = (illuminated, waxing) => {
+  if (illuminated >= 0.98) return 'Full moon';
+  if (illuminated <= 0.02) return 'New moon';
+  if (illuminated >= 0.48 && illuminated <= 0.52) {
+    return waxing ? 'First quarter' : 'Last quarter';
+  }
+  return `${waxing ? 'Waxing' : 'Waning'} ${illuminated < 0.5 ? 'crescent' : 'gibbous'}`;
+};
+
+const currentMoon = (date) => {
+  const { altitude, azimuth } = moonHorizontal(date, OBSERVER);
+  // 3 degrees rather than 0: a moon on the horizon is behind whatever the
+  // reader's horizon actually has on it, and refraction makes the last couple
+  // of degrees a guess anyway.
+  if (altitude < 3) return null;
+  const { illuminated, waxing } = moonPhase(date);
+  return {
+    phase: phaseName(illuminated, waxing),
+    percent: Math.round(illuminated * 100),
+    altitude: Math.round(altitude),
+    direction: compassPoint(azimuth),
+  };
+};
+
 const read = (when = Date.now(), shifted = false) => ({
   time: formatLocalTime(new Date(when)),
   star: currentSubject(new Date(when)),
+  moon: currentMoon(new Date(when)),
   shifted,
 });
 
@@ -103,6 +149,14 @@ const SkyReadout = () => {
           ? `${state.star.name}, ${state.star.altitude}° above the ${state.star.direction}`
           : 'the sky above, at that hour'}
       </p>
+      {/* Below the star, because it is the stronger line and the last one read
+          is the one carried away. Only rendered while the moon is up — see
+          currentMoon. */}
+      {state.moon && (
+        <p className="text-white/30">
+          {`${state.moon.phase}, ${state.moon.percent}% lit, ${state.moon.altitude}° above the ${state.moon.direction}`}
+        </p>
+      )}
       {/* Only where there is a pointer to hover with, and hidden from screen
           readers everywhere: an instruction to point at something is not an
           instruction anyone reaching this by keyboard or voice can follow. The

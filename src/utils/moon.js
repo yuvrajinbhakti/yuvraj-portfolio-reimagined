@@ -130,7 +130,84 @@ export function moonPosition(date) {
 export function moonHorizontal(date, observer) {
   const { ra, dec, distance } = moonPosition(date);
   const lst = localSiderealTime(date, observer.longitude);
-  return { ...horizontal(ra, dec, observer.latitude, lst), distance };
+  return {
+    ...horizontal(ra, dec, observer.latitude, lst),
+    distance,
+    parallactic: parallacticAngle(ra, dec, observer.latitude, lst),
+  };
+}
+
+/**
+ * Which way the lit limb points, as an angle on the sky.
+ *
+ * The bright side of the moon faces the sun. That sounds too obvious to need
+ * computing, and it is exactly what a drawing gets wrong: it is easy to assume
+ * the lit limb is simply "the right-hand side while waxing", which is true
+ * only when the sun happens to lie due west of the moon along the equator.
+ * Tonight it is 253 degrees rather than the 270 that assumption implies, and
+ * across a month it swings much further.
+ *
+ * Measured from celestial north through east, as position angles are. Meeus,
+ * Astronomical Algorithms, ch. 48.
+ *
+ * Note this is independent of the parallactic angle below. This one says which
+ * way the sun is; that one says which way the observer's head is. A drawing
+ * needs both, and they rotate different things — this the terminator, that the
+ * surface.
+ *
+ * @param {Date} date
+ * @returns {number} degrees, 0..360
+ */
+export function brightLimbAngle(date) {
+  const moon = moonPosition(date);
+  const sun = solarPosition(date);
+
+  const dRa = (sun.ra - moon.ra) * RAD;
+  const ds = sun.dec * RAD;
+  const dm = moon.dec * RAD;
+
+  const angle =
+    Math.atan2(
+      Math.cos(ds) * Math.sin(dRa),
+      Math.sin(ds) * Math.cos(dm) - Math.cos(ds) * Math.sin(dm) * Math.cos(dRa)
+    ) / RAD;
+
+  return ((angle % 360) + 360) % 360;
+}
+
+/**
+ * How far the moon is rotated from "north up", as seen from the ground.
+ *
+ * The lit limb always points at the sun, but "which way is up" is the
+ * observer's own horizon, and the two disagree by an angle that changes all
+ * night. It is why a crescent stands on its end when the moon is high and
+ * tips over into a bowl — the "smile" — when it is low. Nothing about the
+ * moon changes; the observer rotates.
+ *
+ * This was the most visible thing missing from the drawing. The terminator was
+ * drawn straight up and down at every hour, and over one night in Chandigarh
+ * the true angle swings through about ninety-six degrees — from roughly -42°
+ * in the early evening to +55° by two in the morning. A moon that never tips
+ * is the same class of error as a mirrored constellation: it looks like a
+ * moon, and anyone who actually watches the moon knows it is wrong.
+ *
+ * Meeus, Astronomical Algorithms, ch. 14.
+ *
+ * @param {number} ra right ascension, degrees
+ * @param {number} dec declination, degrees
+ * @param {number} latitude observer latitude, degrees
+ * @param {number} lst local sidereal time, degrees
+ * @returns {number} degrees, positive anticlockwise on the sky
+ */
+export function parallacticAngle(ra, dec, latitude, lst) {
+  // Hour angle: how far past the meridian the object is.
+  const H = (((lst - ra) % 360) + 360) % 360;
+  return (
+    Math.atan2(
+      sin(H),
+      Math.tan(latitude * RAD) * cos(dec) - sin(dec) * cos(H)
+    ) / RAD
+  );
 }
 
 /**
