@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react'
 import { writeFileSync, mkdirSync, readFileSync } from 'node:fs'
 import { resolve, dirname } from 'node:path'
 import { ROUTES, SITE_URL, OG_IMAGE } from './src/constants/routeMeta.js'
+import { caseStudies } from './src/constants/caseStudies.js'
 
 /**
  * Writes a real HTML file for every route, and regenerates the sitemap.
@@ -66,10 +67,55 @@ const prerenderRoutes = () => ({
         .replace(/(<meta\s+name="twitter:title"\s+content=")[\s\S]*?(")/, (_m, a, b) => `${a}${escapeAttr(title)}${b}`)
         .replace(/(<meta\s+name="twitter:description"\s*\n?\s*content=")[\s\S]*?(")/, (_m, a, b) => `${a}${escapeAttr(description)}${b}`)
 
+    /*
+     * Structured data for a case study, built from the same object the page
+     * renders so the two cannot disagree.
+     *
+     * SoftwareSourceCode rather than Article: these pages are about a
+     * repository, and every one of them has a codeRepository to point at. The
+     * breadcrumb is two levels because there is no /work index to be the
+     * middle one — inventing a crumb for a page that does not exist is a
+     * broken link in a machine-readable format.
+     */
+    const studySchema = (study, url) =>
+      `\n    <script type="application/ld+json">\n${JSON.stringify(
+        [
+          {
+            '@context': 'https://schema.org',
+            '@type': 'BreadcrumbList',
+            itemListElement: [
+              { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
+              { '@type': 'ListItem', position: 2, name: study.title, item: url },
+            ],
+          },
+          {
+            '@context': 'https://schema.org',
+            '@type': 'SoftwareSourceCode',
+            name: study.title,
+            description: study.tagline,
+            url,
+            ...(study.links.code ? { codeRepository: study.links.code } : {}),
+            programmingLanguage: study.stack,
+            author: {
+              '@type': 'Person',
+              name: 'Yuvraj Singh Nain',
+              url: `${SITE_URL}/`,
+            },
+          },
+        ],
+        null,
+        2
+      )}\n    </script>`
+
     let written = 0
     for (const route of ROUTES) {
       const url = `${SITE_URL}${route.path === '/' ? '/' : route.path}`
-      const html = swap(shell, { title: route.title, description: route.description, url })
+      let html = swap(shell, { title: route.title, description: route.description, url })
+
+      if (route.slug) {
+        const study = caseStudies.find((c) => c.slug === route.slug)
+        if (study) html = html.replace('</head>', `${studySchema(study, url)}\n  </head>`)
+      }
 
       // "/" is dist/index.html itself; everything else becomes a directory with
       // an index.html, which is what static hosts serve for a clean URL.

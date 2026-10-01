@@ -19,6 +19,24 @@ import { caseStudies } from './caseStudies';
 export const SITE_URL = 'https://yuvraj-portfolio-reimagined.vercel.app';
 export const OG_IMAGE = `${SITE_URL}/og-image.png`;
 
+/*
+ * One entry, because there is one page.
+ *
+ * /about, /projects, /playground and /contact used to be routes and are now
+ * anchors on the home page — App.jsx redirects each to its fragment. They were
+ * left in this array, and because this array drives both the prerender and the
+ * sitemap, the build kept writing a standalone HTML file for each: served 200,
+ * carrying its own <title> and a canonical pointing at itself, containing no
+ * content, and redirecting away the moment React booted.
+ *
+ * That is four empty URLs telling Google they are canonical while duplicating
+ * the home page — the textbook setup for having the real page outranked by its
+ * own ghosts. Dropping them here removes both the file and the sitemap entry,
+ * so the SPA rewrite serves index.html at those addresses instead, whose
+ * canonical correctly points at `/`. The client-side redirect still runs, so
+ * an old bookmark still lands on the right section — and /playground keeps the
+ * query string that the case studies' "Run the algorithm" links depend on.
+ */
 const STATIC_ROUTES = [
   {
     path: '/',
@@ -27,37 +45,6 @@ const STATIC_ROUTES = [
       'Frontend Engineer at Razorpay. I build merchant-facing analytics dashboards in React and TypeScript, and real-time collaborative systems on the side.',
     priority: '1.0',
     changefreq: 'monthly',
-  },
-  {
-    path: '/about',
-    title: 'About | Yuvraj Singh Nain',
-    description:
-      'Frontend Engineer at Razorpay and Amazon ML Summer School alumnus. My experience, engineering background and the technologies I build with.',
-    priority: '0.8',
-    changefreq: 'monthly',
-  },
-  {
-    path: '/projects',
-    title: 'Projects | Yuvraj Singh Nain',
-    description:
-      'Selected engineering work — a real-time collaborative code editor, a secure file-sharing service, a Flutter finance app, and more. Source and case studies for each.',
-    priority: '0.9',
-    changefreq: 'monthly',
-  },
-  {
-    path: '/playground',
-    title: 'Playground | Yuvraj Singh Nain',
-    description:
-      'A live editor and an interactive terminal. Run Operational Transform, an Indian rupee input, and a payment state machine directly in the browser.',
-    priority: '0.6',
-    changefreq: 'monthly',
-  },
-  {
-    path: '/contact',
-    title: 'Contact | Yuvraj Singh Nain',
-    description: 'Get in touch about roles or collaboration.',
-    priority: '0.7',
-    changefreq: 'yearly',
   },
 ];
 
@@ -69,6 +56,9 @@ const CASE_STUDY_ROUTES = caseStudies.map((study) => ({
   description: study.tagline,
   priority: '0.9',
   changefreq: 'monthly',
+  // Carried so the prerender can emit per-page structured data without
+  // re-deriving which routes are case studies from their path shape.
+  slug: study.slug,
 }));
 
 export const ROUTES = [...STATIC_ROUTES, ...CASE_STUDY_ROUTES];

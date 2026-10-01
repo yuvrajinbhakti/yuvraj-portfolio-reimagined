@@ -72,6 +72,36 @@
       }
     </script>
 
+    <!--
+      WebSite, alongside the Person above.
+
+      Person says who the author is; this says what the site is and binds it to
+      him, which is what lets the two be read as one entity rather than a page
+      that happens to mention a name. No SearchAction: that property advertises
+      a site-wide search endpoint Google can send queries to, and this site has
+      a command palette, not a search URL. Claiming one that does not exist is
+      the kind of structured data that gets a site's markup distrusted.
+
+      The case-study pages get their own BreadcrumbList and SoftwareSourceCode
+      injected at build time — see the prerender plugin in vite.config.js.
+    -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": "Yuvraj Singh Nain",
+        "alternateName": "YSN",
+        "url": "https://yuvraj-portfolio-reimagined.vercel.app/",
+        "inLanguage": "en",
+        "description": "Portfolio of Yuvraj Singh Nain, Frontend Engineer at Razorpay — merchant-facing analytics in React and TypeScript, and real-time collaborative systems.",
+        "author": {
+          "@type": "Person",
+          "name": "Yuvraj Singh Nain",
+          "url": "https://yuvraj-portfolio-reimagined.vercel.app/"
+        }
+      }
+    </script>
+
     <!-- Preconnect to improve loading performance -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
