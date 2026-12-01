@@ -44,14 +44,17 @@ export function prewarm(url) {
 
   alreadyAsked.add(target.hostname);
 
-  // Behind idle rather than immediate: the page the visitor is actually
-  // reading should finish fetching its own assets first. A demo that wakes
-  // three hundred milliseconds later still wakes long before they click.
-  const whenIdle = window.requestIdleCallback
-    ? (fn) => window.requestIdleCallback(fn, { timeout: 2000 })
-    : (fn) => window.setTimeout(fn, 300);
-
-  whenIdle(() => {
+  // A plain timer, not requestIdleCallback. Idle was the politer choice and it
+  // measured badly: this site pulls down close to two megabytes of audio and
+  // imagery, so there is no idle moment anywhere near page load, and the
+  // callback had still not run eight seconds after mount — with a two second
+  // timeout set, which browsers defer anyway under that kind of load.
+  //
+  // Half a second is late enough to stay out of the way of the page's own
+  // assets and early enough to be worth having. The entire value here is head
+  // start, and ten seconds of it was being given away for politeness nobody
+  // asked for.
+  window.setTimeout(() => {
     // /health, not the demo's own URL. Both wake the container; this one
     // answers with a few bytes of JSON where the other would pull down the
     // whole application bundle to accomplish exactly the same thing.
@@ -67,5 +70,5 @@ export function prewarm(url) {
       // A failed wake is not worth telling anyone about. The link still works;
       // it is just slow, which is the situation this started from.
     });
-  });
+  }, 500);
 }
