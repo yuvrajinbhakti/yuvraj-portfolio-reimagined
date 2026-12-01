@@ -3,6 +3,7 @@ import { useReducedMotion } from 'framer-motion';
 import PropTypes from 'prop-types';
 import { projects } from '../constants';
 import { caseStudyForProject } from '../constants/caseStudies';
+import { prewarm } from '../utils/prewarm';
 import GlassCard from './GlassCard';
 
 /**
@@ -136,6 +137,15 @@ const ProjectCard = ({ project }) => {
                 href={demoUrl}
                 target="_blank"
                 rel="noopener noreferrer"
+                // Reaching for the link, rather than merely scrolling past the
+                // card. The case study wakes its demo on arrival because a page
+                // of reading follows; here there is a second at most, so this
+                // only shortens the wait rather than removing it. It is still
+                // the right trade — waking on mount would start a container
+                // every time anyone loaded the home page, including the
+                // visitors who never click.
+                onPointerEnter={() => prewarm(demoUrl)}
+                onFocus={() => prewarm(demoUrl)}
                 className="inline-flex items-center gap-1.5 min-h-[44px] py-1.5 -my-1.5 text-emerald-400 hover:text-emerald-300 transition-colors text-sm font-medium"
               >
                 {demoLabel}

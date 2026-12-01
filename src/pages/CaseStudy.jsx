@@ -7,6 +7,7 @@ import GlassCard from '../Components/GlassCard';
 import useDocumentMeta from '../hooks/useDocumentMeta';
 import { CaseStudyMark, CaseStudyDiagram } from '../Components/CaseStudyArt';
 import { getCaseStudy, caseStudies, sectionId } from '../constants/caseStudies';
+import { prewarm } from '../utils/prewarm';
 
 const Metric = ({ value, label }) => (
   <div className="text-center px-4 py-5 rounded-xl bg-white/5 border border-white/10">
@@ -88,6 +89,12 @@ const CaseStudy = () => {
     description: study ? study.tagline : 'Project case study.',
     path: study ? `/work/${study.slug}` : '/work',
   });
+
+  // Whatever this study links to may be asleep, and there is a page of prose
+  // between arriving here and clicking through. Spend it waking the host.
+  useEffect(() => {
+    prewarm(study?.links?.demo);
+  }, [study]);
 
   const anchors = useMemo(
     () => (study ? study.sections.map((section) => sectionId(section.heading)) : []),
