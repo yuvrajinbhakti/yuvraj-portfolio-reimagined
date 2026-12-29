@@ -128,7 +128,11 @@ const About = () => {
             <VerticalTimeline animate={true} lineColor="rgba(74, 144, 226, 0.3)">
               {experiences.map((experience) => (
                 <VerticalTimelineElement
-                  key={experience.company_name}
+                  // Company alone is not unique: two of these are Razorpay, so
+                  // React saw duplicate keys and warned that it may duplicate
+                  // or omit either one. A role held once at one company is the
+                  // smallest honest identity here.
+                  key={`${experience.company_name}-${experience.date}`}
                   date={experience.date}
                   icon={
                     <div className="flex justify-center items-center w-full h-full">
