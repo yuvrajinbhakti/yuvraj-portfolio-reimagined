@@ -195,8 +195,14 @@ export const experiences = [
 // One source of truth for the resume. It was hardcoded in two places with two
 // different file ids — the About page was serving the copy that CTA.jsx had
 // explicitly commented out and replaced, so half the site handed out a stale CV.
+//
+// Drive's viewer, not its `uc?export=download` endpoint. That one pushes the
+// file straight into the Downloads folder, so the recruiter's next move is to
+// go find it — and the first thing they see of this CV is a system download
+// prompt. The viewer opens it in the tab they are already in, still one click
+// from downloading, and asks nothing of a signed-out visitor.
 export const RESUME_URL =
-    'https://drive.google.com/uc?export=download&id=1HQLXSGKhlacfSghWZpHeRbGrJcDDLRLo';
+    'https://drive.google.com/file/d/1HQLXSGKhlacfSghWZpHeRbGrJcDDLRLo/view';
 
 export const socialLinks = [
     {
@@ -224,7 +230,12 @@ export const projects = [
         image: realtimeCodeEditorCover,
         theme: 'btn-back-blue',
         name: 'Realtime Code Editor',
-        description: 'Collaborative code editor on Socket.io and React, load-tested to 1,000 concurrent clients — and the merge logic was still wrong. The write-up is about how I found out.',
+        // Written to the card, not to the page. The card clamps at three
+        // lines, and the previous copy ran to five — so it cut at "load-tested
+        // to 1,000 concurrent…" and threw away the turn, which is the only
+        // part anyone would remember. The stack is named in the tags directly
+        // beneath; the sentence gets to be the hook.
+        description: 'It held 1,000 concurrent clients — and the merge logic was still wrong. The write-up is how I found out.',
         source_code_link: 'https://github.com/yuvrajinbhakti/Real-Time-Code-Editor-With-Database',
         demo_link: null, // Add demo link if available
         tags: ['React', 'Socket.io', 'Node.js', 'MongoDB', 'Real-time'],
@@ -239,7 +250,7 @@ export const projects = [
         name: 'ot-core',
         // The only entry here that other people can install, which is the
         // thing worth saying first.
-        description: 'Published npm library. The Operational Transform engine from the code editor, property-tested until it stopped losing edits — 16% of concurrent pairs used to diverge.',
+        description: 'Published to npm. Property-tested until it stopped losing edits — 16% of concurrent pairs used to diverge.',
         source_code_link: 'https://github.com/yuvrajinbhakti/ot-core',
         demo_link: null,
         tags: ['JavaScript', 'Open Source', 'npm', 'Property Testing', 'Algorithms'],
@@ -252,7 +263,7 @@ export const projects = [
         image: fileSharingCover,
         theme: 'btn-back-green',
         name: 'File Sharing App',
-        description: 'Secure file sharing with encrypted storage and share links that expire on a schedule, so access ends instead of lasting forever.',
+        description: 'Encrypted storage and share links that expire on a schedule, so access ends instead of lasting forever.',
         source_code_link: 'https://github.com/yuvrajinbhakti/FileSharing',
         demo_link: null,
         tags: ['Node.js', 'Express', 'Multer', 'Security', 'File Upload'],
@@ -265,7 +276,7 @@ export const projects = [
         image: moneyzoldCover,
         theme: 'btn-back-yellow',
         name: 'MoneyZold — a CRED clone',
-        description: 'A rebuild of the CRED interface in Flutter — custom clip paths, neumorphic surfaces and animation, over a local store that fakes network latency.',
+        description: 'The CRED interface rebuilt in Flutter — custom clip paths, neumorphic surfaces, faked network latency.',
         source_code_link: 'https://github.com/yuvrajinbhakti/MoneyZold_Flutter',
         demo_link: null,
         tags: ['Flutter', 'Dart', 'GetX', 'Mobile', 'UI'],

@@ -92,9 +92,11 @@ const ProjectCard = ({ project }) => {
         {/* Copy */}
         <div className="p-5 md:p-7 flex flex-col justify-center">
           <h3 className="text-xl md:text-2xl font-bold text-white mb-2">{project.name}</h3>
-          {/* Three lines, not four. The card is a teaser for the case study —
-              the fourth line was buying almost no information and costing a
-              row of card height on every card in the stack. */}
+          {/* Three lines, and every description is now written to fit them.
+              The clamp used to do the trimming, which meant it chose where the
+              sentence stopped — all four cards ended mid-clause on an ellipsis,
+              and the editor's card cut immediately before its own punchline.
+              A clamp is a guard against future copy, not a copy editor. */}
           <p className="text-white/70 text-sm md:text-base leading-relaxed mb-4 line-clamp-3">
             {project.description}
           </p>
@@ -110,6 +112,23 @@ const ProjectCard = ({ project }) => {
             ))}
           </div>
 
+          {/*
+            * Two levels of link here, not four.
+            *
+            * This row used to carry three colours — white for the case study,
+            * blue for Code, emerald for Demo, a second emerald for Run the
+            * proof. Four links in a row, four treatments, and the colours
+            * encoded nothing: blue and green did not mean "repository" and
+            * "running thing", they were just what each one happened to be
+            * given. A reader scanning the stack sees the palette change card
+            * to card and reads it as four kinds of importance.
+            *
+            * So: the case study is the primary and keeps white, semibold and
+            * the arrow. Everything else is secondary and shares the site's one
+            * accent. Run the proof stays distinguishable by being the only one
+            * with a bolt — form, which carries meaning, rather than a colour
+            * that did not.
+            */}
           <div className="flex flex-wrap items-center gap-4 pt-3 border-t border-white/10">
             {study && (
               <Link
@@ -146,18 +165,23 @@ const ProjectCard = ({ project }) => {
                 // visitors who never click.
                 onPointerEnter={() => prewarm(demoUrl)}
                 onFocus={() => prewarm(demoUrl)}
-                className="inline-flex items-center gap-1.5 min-h-[44px] py-1.5 -my-1.5 text-emerald-400 hover:text-emerald-300 transition-colors text-sm font-medium"
+                className="inline-flex items-center gap-1.5 min-h-[44px] py-1.5 -my-1.5 text-blue-400 hover:text-blue-300 transition-colors text-sm font-medium"
               >
                 {demoLabel}
               </a>
             )}
             {/* Only ot-core carries one. A card that can say "run the proof"
-                and mean it is worth more than any adjective on it. */}
+                and mean it is worth more than any adjective on it — so it keeps
+                the bolt the case study's own button uses, which says this one
+                does something rather than goes somewhere. */}
             {study?.proof && (
               <Link
                 to={study.proof.to}
-                className="inline-flex items-center gap-1.5 min-h-[44px] py-1.5 -my-1.5 text-emerald-300 hover:text-emerald-200 transition-colors text-sm font-medium"
+                className="inline-flex items-center gap-1.5 min-h-[44px] py-1.5 -my-1.5 text-blue-400 hover:text-blue-300 transition-colors text-sm font-medium"
               >
+                <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
+                </svg>
                 {study.proof.label}
               </Link>
             )}
@@ -244,8 +268,22 @@ const StackingProjectCards = () => {
   const reduce = useReducedMotion();
   const featured = projects.slice(0, FEATURED_COUNT);
 
+  /*
+   * One column, at the stack's width.
+   *
+   * This was two columns on large screens, which halved the card and then the
+   * card halved again for its cover — leaving the copy about 230px wide. Three
+   * lines of that is roughly seventy characters, so every description still
+   * ended on an ellipsis here even after they were rewritten to fit the stack.
+   *
+   * Narrowing the prose to fit two columns would mean writing for the fallback
+   * and shipping the worse sentence to everyone. A column is cheaper: the
+   * reduced-motion page gets taller, and someone who has asked the OS to stop
+   * things moving is scrolling a static page anyway. Cards are now identical
+   * in both paths, which is also one less layout for the copy to satisfy.
+   */
   const grid = (
-    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <div className="grid grid-cols-1 gap-6">
       {featured.map((project) => (
         <ProjectCard key={project.id} project={project} />
       ))}
@@ -256,7 +294,8 @@ const StackingProjectCards = () => {
   if (reduce) {
     return (
       <section className="section-seam py-16 px-4 md:px-8">
-        <div className="container mx-auto max-w-6xl">
+        {/* max-w-5xl, matching the stack — same card, same width, either way. */}
+        <div className="container mx-auto max-w-5xl">
           <SectionHeading />
           {grid}
           <AlsoBuilt />
