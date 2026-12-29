@@ -647,9 +647,17 @@ body:has(.card[data-color="green"]:hover) {
      result was the last row of the card — the "Read case study" / "Code" links
      — sliced in half. The px floor means a short viewport gets a card that
      extends past the fold rather than a card that eats its own content. */
-  /* Taller. At 42vh the cards read as letterbox strips — 1024 wide against
-     roughly 380 tall is nearly 3:1, which is a banner, not a card. */
-  --card-height: clamp(23rem, 50vh, 31rem);
+  /* Two failure modes, one on each side.
+     Too short and the card reads as a letterbox banner: 1024 wide against
+     roughly 380 tall is nearly 3:1. Too tall and it is mostly empty — these
+     cards hold about 190px of copy, so at 50vh on a 900px viewport a 450px
+     card was 42% full, with a quarter of it blank above the title and
+     another quarter below the links, four times over.
+     The 23rem floor is what keeps the short end honest: at a 720px viewport
+     46vh is 331px, which lands at 3.05:1 — measured, and exactly the banner
+     above. Floored at 368px it is 2.78:1 instead. The ceiling comes down to
+     28rem because past that only the empty half grows. */
+  --card-height: clamp(23rem, 46vh, 28rem);
   --card-top-offset: 1.25em;
   --stack-gap: 1.75rem;
   /* Cards pin below the fixed navbar (81px) rather than at viewport 0, where
@@ -1272,4 +1280,49 @@ body:has(.card[data-color="green"]:hover) {
   left: auto;
   top: auto;
   margin: 0;
+}
+
+/*
+ * Where the role's dates appear.
+ *
+ * The library runs two layouts off one breakpoint, 1170px. Above it the cards
+ * alternate either side of the line and the date is positioned opposite the
+ * card, which reads well. Below it everything collapses to a single column and
+ * the date is simply the last block inside the card — so on a phone the
+ * Razorpay dates landed 1,600px below the job title, under nine bullets. For a
+ * recruiter checking tenure that is the wrong end of the card.
+ *
+ * So each layout shows exactly one of the two: below 1170px the card prints
+ * its own date under the company name (`.timeline-inline-date` in About.jsx)
+ * and the library's is hidden; above it the library's is the only one. The
+ * breakpoint is written out rather than borrowed from Tailwind's `lg` (1024px)
+ * — between 1024 and 1170 the library is still in one-column mode, and a
+ * mismatch there would hide the inline date while the library's stayed at the
+ * bottom, which is the bug this fixes.
+ */
+.timeline-inline-date {
+  display: block;
+}
+
+@media only screen and (min-width: 1170px) {
+  .timeline-inline-date {
+    display: none;
+  }
+}
+
+/*
+ * Three class names, for the same reason the icon rule above needs two. The
+ * library sets `.vertical-timeline-element-content .vertical-timeline-element-date
+ * { display: inline-block }` — two classes, exactly what the obvious override
+ * here would have, and a media query adds no specificity. Tied, the later
+ * sheet wins, and the library's arrives from an import inside About.jsx after
+ * this file. Measured with the two-class selector: both dates rendered, the
+ * inline one under the title and the library's still at the foot of the card.
+ */
+@media only screen and (max-width: 1169px) {
+  .vertical-timeline
+    .vertical-timeline-element-content
+    .vertical-timeline-element-date {
+    display: none;
+  }
 }

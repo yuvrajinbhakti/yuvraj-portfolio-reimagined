@@ -172,6 +172,14 @@ const About = () => {
                     <p className="text-blue-400 font-medium text-base m-0">
                       {experience.company_name}
                     </p>
+                    {/* Shown only in the library's one-column layout, where
+                        its own date would otherwise sit at the very bottom of
+                        the card. index.css owns the swap — see
+                        .timeline-inline-date there for why the breakpoint is
+                        1170px and not Tailwind's lg. */}
+                    <p className="timeline-inline-date mt-1 m-0 text-sm text-white/55">
+                      {experience.date}
+                    </p>
                   </div>
                   <ul className="mt-4 space-y-2 list-disc ml-5">
                     {experience.points.map((point, index) => (
@@ -417,7 +425,13 @@ const About = () => {
                 id, so the cards above can point at the evidence for their
                 numbers — the Razorpay role in full is the first tab. */}
             <ScrollReveal animation="fade">
-              <div id="experience" className="w-full max-w-4xl mx-auto scroll-mt-24">
+              {/* max-w-4xl capped this at 896px, which left each timeline card
+                  355px wide on a 1440px screen — bullets ran eight and nine
+                  lines in a 280px column while 634px of width sat empty, and
+                  the current role stood 1,130px tall. max-w-6xl matches the
+                  service cards directly above and the section's own wrapper,
+                  so the two blocks finally line up. */}
+              <div id="experience" className="w-full max-w-6xl mx-auto scroll-mt-24">
                 {/* Three tabs at space-x-8 plus px-4 each overflowed a 375px
                     viewport by 14px, which pushed the whole document wider than
                     the screen. Tighter gaps on small screens, and the strip
