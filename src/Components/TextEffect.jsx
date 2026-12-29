@@ -139,15 +139,35 @@ const AnimatedText = ({
       }
 
       case 'character': {
-        // Create a span for each character
-        const chars = Array.from(element.textContent).map(char => {
+        /*
+         * Every space used to become a span holding \u00A0. A non-breaking
+         * space forbids a line break by definition, so with all of them
+         * non-breaking the heading had no break opportunity anywhere: it laid
+         * out as one unbreakable line of a fixed width and the wrapper's
+         * overflow-hidden cut off whatever didn't fit. The h1 measured 396px
+         * on every viewport, so "I'm Yuvraj Singh Nain" lost 6px at 390,
+         * 36px at 360 and 76px at 320 \u2014 the name, clipped on most phones.
+         *
+         * Spaces are plain text nodes now, which is where the browser is
+         * allowed to break. Only the visible characters get a span, which
+         * costs nothing: a space has no glyph to animate.
+         */
+        const chars = [];
+        const frag = document.createDocumentFragment();
+
+        for (const char of Array.from(element.textContent)) {
+          if (char === ' ') {
+            frag.appendChild(document.createTextNode(' '));
+            continue;
+          }
           const span = document.createElement('span');
-          span.textContent = char === ' ' ? '\u00A0' : char; // Use non-breaking space for spaces
-          return span;
-        });
+          span.textContent = char;
+          frag.appendChild(span);
+          chars.push(span);
+        }
 
         element.textContent = '';
-        chars.forEach(char => element.appendChild(char));
+        element.appendChild(frag);
 
         // Animate each character
         tl.from(chars, {
