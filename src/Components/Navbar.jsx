@@ -5,10 +5,74 @@ import PropTypes from 'prop-types'
 import DrawnUnderline from './DrawnUnderline'
 import { useCommandPalette } from '../contexts/commandPalette'
 import { MOD_KEY } from '../utils/platform'
+import { RESUME_URL } from '../constants'
 
+/*
+ * The resume, in the bar.
+ *
+ * It lived in three places — the footer, the contact section and ⌘K — and the
+ * shallowest of those is 8,400px down. The first thing a recruiter looks for
+ * is the CV, and the fastest route to this one was a keyboard shortcut they
+ * had no reason to know existed.
+ *
+ * It is not a navItem because it is not a section of this page: it leaves the
+ * site. So it renders separately, as the one action in a bar of signposts —
+ * which is also why it carries a resting border the four anchors don't. That
+ * is the whole of its prominence; it is still quieter than the hero's buttons.
+ */
+const ResumeLink = ({ onClick, className = '' }) => (
+  <a
+    href={RESUME_URL}
+    target="_blank"
+    rel="noopener noreferrer"
+    onClick={onClick}
+    className={`group inline-flex items-center gap-2 rounded-lg border border-white/15 bg-white/[0.04]
+                text-sm font-medium text-white/90 hover:text-white hover:border-blue-400/40
+                hover:bg-white/10 transition-colors duration-200 ${className}`}
+  >
+    <svg
+      className="w-4 h-4 shrink-0 text-white/60 group-hover:text-blue-300 transition-colors"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+      <path d="M14 2v6h6" />
+      <path d="M9 13h6M9 17h4" />
+    </svg>
+    Resume
+  </a>
+)
+
+ResumeLink.propTypes = {
+  onClick: PropTypes.func,
+  className: PropTypes.string
+}
+
+/*
+ * Work first, then the person.
+ *
+ * About used to lead, and it is 3,300px of prose, three cards and a full
+ * timeline — so the first project landed 4,300px down, past the halfway mark
+ * of the page. A reader who came to see what he has built had to read about
+ * him first, and most of them stop before they get there.
+ *
+ * The hero already says who he is and where he works, which is what About was
+ * doing first. The projects are the evidence for it, and About reads better as
+ * the thing that explains work you have already seen.
+ *
+ * This order is load-bearing twice over: useActiveSection marks the last
+ * section whose top has crossed the bar, so this array has to stay in the
+ * document's order, and Home.jsx renders the sections in it. Change one and
+ * change the other.
+ */
 const navItems = [
-  { to: '/#about', label: 'About' },
   { to: '/#projects', label: 'Projects' },
+  { to: '/#about', label: 'About' },
   { to: '/#playground', label: 'Playground' },
   { to: '/#contact', label: 'Contact' }
 ]
@@ -305,7 +369,7 @@ const Navbar = () => {
             ))}
           </nav>
 
-
+          <ResumeLink className="h-9 px-3" />
 
           {/* The palette is worth nothing if nobody knows it is there, and a
               keyboard shortcut with no visible affordance is a secret. Quiet
@@ -463,6 +527,20 @@ const Navbar = () => {
                   </motion.div>
                 ))}
                 
+                {/* Same reason as the desktop bar: on a phone the footer is
+                    fourteen screens away, which is further still. */}
+                <motion.div
+                  initial={{ x: 50, opacity: 0 }}
+                  animate={{ x: 0, opacity: 1 }}
+                  transition={{ delay: navItems.length * 0.1, duration: 0.3 }}
+                  className="pt-2"
+                >
+                  <ResumeLink
+                    onClick={() => setIsMenuOpen(false)}
+                    className="w-full justify-center min-h-[44px] px-4 py-3"
+                  />
+                </motion.div>
+
                 {/* Mobile Menu Footer */}
                 <motion.div
                   initial={{ y: 20, opacity: 0 }}

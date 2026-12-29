@@ -274,14 +274,7 @@ const Home = () => {
             </motion.div>
           </motion.section>
           
-          {/* "What I Do" used to sit here as its own section — three cards —
-              followed one screen later by "Hello, I'm Yuvraj", which said the
-              same three things in prose with the same numbers. The cards now
-              live inside About (see ServiceCards), and the page introduces its
-              author once. */}
-          <section id="about" className="scroll-mt-20"><About /></section>
-
-          {/* The one project section.
+          {/* The one project section, and the first thing under the hero.
               There were two: this stack of four, and a second grid of seven
               underneath About that repeated these same four with thirty-one
               filter chips and a stats counter on top. Same work, shown twice,
@@ -289,8 +282,18 @@ const Home = () => {
               are the projects; the other three are a line at the bottom of the
               stack, which is all a Docker template and a rental site rebuild
               can carry next to a platform sixteen thousand merchants use.
-              About sits above so the page runs in the nav's order. */}
+
+              It sits above About now. See navItems in Navbar.jsx for why, and
+              keep the two arrays in the same order — the active-section marker
+              assumes this order is the document's. */}
           <section id="projects" className="scroll-mt-20"><StackingProjectCards /></section>
+
+          {/* "What I Do" used to sit here as its own section — three cards —
+              followed one screen later by "Hello, I'm Yuvraj", which said the
+              same three things in prose with the same numbers. The cards now
+              live inside About (see ServiceCards), and the page introduces its
+              author once. */}
+          <section id="about" className="scroll-mt-20"><About /></section>
 
           {/*
            * The rest of the site, in order, under one sky.
