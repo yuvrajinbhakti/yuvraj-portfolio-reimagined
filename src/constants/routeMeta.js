@@ -17,7 +17,7 @@
 import { caseStudies } from './caseStudies';
 
 export const SITE_URL = 'https://yuvraj-portfolio-reimagined.vercel.app';
-export const OG_IMAGE = `${SITE_URL}/og-image.png`;
+export const OG_IMAGE = `${SITE_URL}/og-cover.png`;
 
 /*
  * One entry, because there is one page.
@@ -40,9 +40,24 @@ export const OG_IMAGE = `${SITE_URL}/og-image.png`;
 const STATIC_ROUTES = [
   {
     path: '/',
-    title: 'Yuvraj Singh Nain | Frontend Engineer',
+    /*
+     * Both nouns, because the work is both.
+     *
+     * The title said Frontend Engineer, which is the job title on the contract
+     * and half the job in practice — the recent work is the reporting and data
+     * platform: an Airflow 2→3 migration, the Spark/EMR root cause, pipelines
+     * feeding the dashboards. A recruiter filtering on "data engineer" never
+     * saw this page, and one who opened it found a backend-and-infrastructure
+     * card the title had not prepared them for.
+     *
+     * The title carries both terms so either search finds it; the description
+     * and the hero keep the literal title, which is what LinkedIn and the CV
+     * say, and name the data work in the line beneath it. Nothing here claims
+     * a title he does not hold.
+     */
+    title: 'Yuvraj Singh Nain | Frontend & Data Engineer',
     description:
-      'Frontend Engineer at Razorpay. I build merchant-facing analytics dashboards in React and TypeScript, and real-time collaborative systems on the side.',
+      'Frontend Engineer at Razorpay, working across the reporting and data platform — React and TypeScript dashboards, and the Airflow and Spark pipelines behind them.',
     priority: '1.0',
     changefreq: 'monthly',
   },

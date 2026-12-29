@@ -27,9 +27,62 @@ const AnimatedText = ({
   onCompleteRef.current = onComplete;
   const reduce = useReducedMotion();
 
+  /*
+   * Nothing animates until this element's own font face has actually arrived.
+   *
+   * SplitText measures the box of every word to position it, so splitting
+   * while Work Sans is still the fallback measures the wrong boxes — GSAP says
+   * so out loud ("SplitText called before fonts loaded"), and the swap then
+   * re-lays-out the split spans in view. The headline is the first text on the
+   * page, so that reflow is the first thing a visitor sees.
+   *
+   * `document.fonts.status` is not the test, and checking it was the first
+   * attempt at this. It reports 'loaded' whenever nothing is *pending*, and a
+   * face the page has not asked for yet is not pending — so with three Work
+   * Sans weights declared and one fetched, it still says 'loaded' while the
+   * weight this headline renders in has never been requested. `fonts.ready`
+   * has the same hole: it settles for the batch in flight, and a weight needed
+   * a moment later starts a new one.
+   *
+   * So ask for the face by name. getComputedStyle gives the weight and family
+   * this element will actually paint in, `fonts.load` makes that specific face
+   * pending, and `fonts.ready` then means what it says.
+   *
+   * Until it resolves the text renders plainly, which is the state it animates
+   * *to* — so a font that never arrives leaves the page readable rather than
+   * blank.
+   */
+  const [fontsReady, setFontsReady] = useState(false);
+
+  useEffect(() => {
+    const element = textRef.current;
+    if (!element || typeof document === 'undefined' || !document.fonts) {
+      setFontsReady(true);
+      return;
+    }
+
+    let cancelled = false;
+    const { fontWeight, fontFamily } = getComputedStyle(element);
+
+    document.fonts
+      .load(`${fontWeight} 1em ${fontFamily}`)
+      // A face that fails to load is not a reason to leave the text hidden;
+      // fall through to ready and animate against the fallback.
+      .catch(() => {})
+      .then(() => document.fonts.ready)
+      .then(() => {
+        if (!cancelled) setFontsReady(true);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   useEffect(() => {
     const element = textRef.current;
     if (!element) return;
+    if (!fontsReady) return;
 
     // Character-by-character reveals and the glitch effect are pure motion.
     // Render the text plainly and fire onComplete so any dependent state still
@@ -209,7 +262,7 @@ const AnimatedText = ({
     // arrow, so it has a new identity on every render of the parent — including
     // it re-ran this whole effect mid-animation, which is what broke the split
     // above. The ref keeps the latest callback without retriggering.
-  }, [text, delay, duration, type, staggerDelay, reduce]);
+  }, [text, delay, duration, type, staggerDelay, reduce, fontsReady]);
 
   return (
     <Tag ref={textRef} className={`bg-transparent ${className}`}>
@@ -280,8 +333,12 @@ const TextEffect = () => {
 
       {animate && (
         <div className="mt-6 overflow-hidden bg-transparent px-2 sm:px-4">
+          {/* The dashboards were only ever half of it. The same line, carried
+              one clause further, is the whole job: the reporting UI and the
+              Airflow and Spark work that fills it. Said here rather than in
+              the subtitle above, which stays the literal job title. */}
           <AnimatedText
-            text="I build the screens businesses use to understand their money."
+            text="I build the screens businesses use to understand their money — and the pipelines behind them."
             type="split-words"
             className="text-sm sm:text-base md:text-lg lg:text-xl text-gray-300 leading-relaxed"
             delay={2.5}
