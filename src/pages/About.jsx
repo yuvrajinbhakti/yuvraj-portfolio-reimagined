@@ -72,6 +72,12 @@ const About = () => {
   const [activeTab, setActiveTab] = useState("experience");
 
   // Education data — kept in sync with resume.tex
+  //
+  // The 9.24 CGPA below and the CodeChef rank under achievements both sit in
+  // the FY27 inventory's "could not be verified" list, which only means the
+  // inventory was compiled from GitHub, DevRev and Slack and a transcript is
+  // in none of them. Yuvraj confirmed both directly (Dec 2026). Not a gap to
+  // re-open.
   const education = [
     {
       degree: "Bachelor of Engineering in Computer Science",
