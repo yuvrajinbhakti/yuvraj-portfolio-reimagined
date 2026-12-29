@@ -36,21 +36,38 @@ const SERVICES = [
   },
   {
     type: 'backend',
-    title: 'Backend & Infrastructure',
+    // "Backend & Infrastructure" was a category, not a description, and the
+    // card under it named Airflow, Spark and EMR without saying what any of
+    // them were for. The largest project of the year — replacing Razorpay's
+    // legacy CDC sink and cutting it over under live traffic — appeared
+    // nowhere on this site at all.
+    title: 'Data Platform & Pipelines',
     description:
-      'Airflow, Spark and EMR alongside the UI — a warehouse migration with zero data gaps, and the root cause of cluster failures the team had written off as flakiness.',
-    // D2 — self-serve onboarding, turnaround weeks → 24 hours.
-    proof: 'Onboarding: weeks → 24 hours',
-    // The deepest backend build on this site that can actually be read: Node,
-    // Redis, Docker, and the reasoning behind each.
-    to: '/work/secure-file-sharing',
-    linkLabel: 'Read a backend build',
+      'Razorpay’s legacy CDC sink replaced and cut over under live traffic, 90 reporting ETL DAGs moved to Airflow 3, and the parity checks that prove the new one agrees with the old.',
+    // FY27 inventory §8 — 90 DAGs over five batches, verified DAG by DAG.
+    proof: '90 DAGs migrated · zero data gaps',
+    // Same section as the card above it, because that is genuinely where this
+    // work is written down — there is no data-platform case study to link to.
+    // The label names which part of it, so the two cards aren't copies.
+    to: '/#experience',
+    linkLabel: 'The migrations, in full',
   },
   {
     type: 'ml',
     title: 'Machine Learning',
+    /*
+     * This card used to add "Built an ML-powered fraud detection system for
+     * real-time transaction monitoring". That sentence appears in no inventory
+     * — not FY27, not the earlier one this file's header cites — and it was
+     * the only claim among these three with no row id beside it, on a card set
+     * whose stated rule is that every number traces to a measured row. A claim
+     * nobody can source is a claim an interviewer gets to ask about.
+     *
+     * What is left is verified and is the part worth saying anyway: the
+     * selection rate.
+     */
     description:
-      'Amazon ML Summer School alumnus. Built an ML-powered fraud detection system for real-time transaction monitoring.',
+      'Amazon ML Summer School alumnus — supervised and unsupervised learning, deep neural networks, reinforcement learning and generative AI.',
     proof: 'Top 0.2% of 91,000 applicants',
     to: '/#experience',
     linkLabel: 'Background and coursework',
