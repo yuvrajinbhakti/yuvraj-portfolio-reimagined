@@ -67,6 +67,40 @@ const AnimatedBackground = ({ children, still = false }) => {
     setTilt('off');
   }, [reduce, still]);
 
+  /*
+   * The pill is an invitation, and an invitation that never leaves is just
+   * something in the way. Fixed to the bottom-right of a 12,000px page, it
+   * spent the whole scroll sitting on top of body copy — over a project
+   * description in one place and over an experience bullet in another.
+   *
+   * It belongs where its subject is: the sky, which is the hero. Past the
+   * first screen the page is about the work, so the pill stands down. The
+   * listener is passive and reads one number, and it stops entirely on a
+   * device that was never offered the button.
+   */
+  const [nearTop, setNearTop] = useState(true);
+
+  useEffect(() => {
+    if (tilt === 'unsupported' || typeof window === 'undefined') return;
+
+    let frame = 0;
+    const read = () => {
+      frame = 0;
+      setNearTop(window.scrollY < window.innerHeight * 0.8);
+    };
+    const onScroll = () => {
+      if (frame) return;
+      frame = requestAnimationFrame(read);
+    };
+
+    read();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (frame) cancelAnimationFrame(frame);
+    };
+  }, [tilt]);
+
   const enableTilt = useCallback(async () => {
     if (tilt === 'on') {
       setTilt('off');
@@ -2400,10 +2434,21 @@ const AnimatedBackground = ({ children, still = false }) => {
           type="button"
           onClick={enableTilt}
           aria-pressed={tilt === 'on'}
-          className={`fixed bottom-4 right-4 z-50 min-h-[44px] px-3.5 py-2 rounded-full text-xs font-medium border transition-colors duration-300 ${
+          /* Hidden from assistive tech once it is out of the way, so the
+             button is not announced while it cannot be reached. Left on
+             screen whenever tilt is actually running: a control that turns
+             something on has to stay available to turn it off, rather than
+             stranding the setting two screens up. */
+          aria-hidden={!nearTop && tilt !== 'on'}
+          tabIndex={!nearTop && tilt !== 'on' ? -1 : undefined}
+          className={`fixed bottom-4 right-4 z-50 min-h-[44px] px-3.5 py-2 rounded-full text-xs font-medium border transition-[color,background-color,border-color,opacity] duration-300 ${
             tilt === 'on'
               ? 'bg-blue-500/20 border-blue-300/40 text-blue-100'
               : 'bg-black/40 border-white/15 text-white/70'
+          } ${
+            nearTop || tilt === 'on'
+              ? 'opacity-100'
+              : 'opacity-0 pointer-events-none'
           }`}
         >
           {/* A denial is not always final — on Android it can be a transient
