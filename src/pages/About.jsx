@@ -333,8 +333,10 @@ const About = () => {
                     below. Every claim in it traces to the Impact Inventory:
                     ~15,000 merchants is D1 (measured), the self-serve
                     onboarding D2/C1, timezone handling B9, the E2E work B10,
-                    and the "backend rabbit hole" is section A — the Airflow
-                    migration and the EMR root cause. No figure here appears
+                    and the pipelines clause is FY27 §2 and §8 — the Datasink →
+                    Prism cutover and the 90-DAG Airflow 3 migration, which
+                    "the occasional backend rabbit hole" undersold by most of a
+                    year's work. No figure here appears
                     anywhere else on the page; the cards below carry their own
                     and the experience tab is the record they link to. */}
                 <div className="w-full max-w-2xl mx-auto">
@@ -352,8 +354,9 @@ const About = () => {
                       products. I joined as an intern in July 2024 and went full-time a year
                       later. Since then I&apos;ve been the sole frontend engineer across parts of
                       the data platform, shipping everything from self-serve onboarding and
-                      reporting workflows to timezone edge cases, E2E infrastructure, and the
-                      occasional backend rabbit hole.
+                      reporting workflows to timezone edge cases, E2E infrastructure, and —
+                      for most of this year — the change-data-capture and Airflow pipelines
+                      underneath all of it.
                     </p>
                     <p>
                       Earlier, I built the frontend for an embedded analytics product now live

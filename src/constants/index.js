@@ -147,18 +147,25 @@ export const experiences = [
         iconBg: "#f3f4f6",
         date: "July 2025 - Present",
         points: [
-            // E1 + B6 — codeowner; field onboarding 4–5 days → 1 day, PRs 6 → 3–4 (Oct 2025).
-            "Reporting codeowner across the merchant and admin dashboards. Rebuilt report onboarding as a config-driven admin UI, taking a new field from four or five days down to one and a new entity from six PRs to three.",
+            // E1 + B6 + §15 — codeowner in both dashboards and in four data-platform
+            // repos; field onboarding 4–5 days → 1 day, PRs 6 → 3–4 (Oct 2025).
+            "Reporting codeowner across the merchant and admin dashboards, and in four data-platform repositories. Rebuilt report onboarding as a config-driven admin UI, taking a new field from four or five days down to one and a new entity from six PRs to three.",
             // B8 + B7 — exports 95 days → 5 years; annual reports to 100% of India merchants (Apr 2026).
             "Extended report exports from 95 days to five years of history, and rolled annual reports out to 100% of India merchants behind feature-flag experiments.",
-            // A1/A2 + A3 — zero data gaps, zero duplicate writes; spot reclaim killing the output committer, fleet fix shipped. Counts left out on purpose.
-            "Migrated the team's Airflow estate from 2 to 3 with zero data gaps and zero duplicate writes, and root-caused a class of Spark/EMR failures written off as flakiness — spot reclaim killing the output committer — then shipped the fleet fix.",
-            // B10 — HTTP-200-wrapped 500s the retry classifier never inspected; redeploy to 100% of merchants in IN/US/SG with zero incidents.
-            "Brought a collapsed reporting end-to-end suite back to green — the failures were 500s wrapped in HTTP 200s that the retry classifier never inspected — and used it to gate a zero-incident redeploy across India, the US and Singapore.",
+            // §2 — the year's largest project, and absent from this site until now.
+            // The dedup gap (ISS-3722001, prism#205) is the bullet's real content:
+            // the number of PRs is activity, catching it before cutover is not.
+            "Replaced Datasink, Razorpay's legacy change-data-capture sink, with Prism — spec, production shadow mode, then cutover under live traffic. Caught a deduplication gap first: Prism kept the newest change per destination row, where the system it replaced deduplicated per source table, so a whole payments row could be dropped.",
+            // §8 + §3 — 90 DAGs over five batches, verified DAG by DAG; spot reclaim
+            // killing the output committer, fleet fix shipped.
+            "Moved 90 reporting ETL DAGs to Airflow 3 across five batches with zero data gaps or duplicate writes, verified DAG by DAG, and root-caused a class of Spark/EMR failures written off as flakiness — spot reclaim killing the output committer — then shipped the fleet fix.",
+            // §10 — 35.87% (61/108 failing) on 10 Jul → 87.5% on 443 tests by 8 Oct,
+            // sustained 90%+ after; Dashboard E2E Bot in #tech_quality_metrics.
+            "Took a collapsed reporting end-to-end suite from a 36% pass rate to a sustained 90%+ while the suite itself grew from 108 tests to 443 — the failures were 500s wrapped in HTTP 200s that the retry classifier never inspected — then used it to gate a zero-incident redeploy across India, the US and Singapore.",
             // E3 — four people, named in the inventory.
             "Mentored four engineers through PR process, canary-gated merges and API testing.",
-            // E4 — breadth, without the PR count (activity, not impact).
-            "Built with React, TypeScript, Go, PHP, Spark, Terraform, Docker and Kubernetes."
+            // §15 — production code only. Java and Scala were missing here.
+            "Shipped production code in React, TypeScript, Go, PHP, Java, Scala, Spark and Terraform."
         ],
     },
     {
