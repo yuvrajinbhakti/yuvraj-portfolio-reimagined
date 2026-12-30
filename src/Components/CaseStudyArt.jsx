@@ -1,4 +1,5 @@
 import PropTypes from 'prop-types';
+import { MORPH } from '../utils/morph';
 
 /**
  * A mark and a diagram for each case study.
@@ -140,17 +141,30 @@ const caption = 'mt-3 text-[11px] leading-relaxed text-white/60';
 const label = 'fill-white/45 text-[9px]';
 const stroke = 'stroke-white/25';
 
+/*
+ * The arrowhead, in every drawing that points at something.
+ *
+ * It was defined once, in the ot-core diagram, and referenced from two others
+ * — which resolves only when that diagram happens to be in the same document,
+ * so on their own pages the editor's and the file app's arrows had no heads.
+ * An id is document-wide; depending on a sibling page's markup for it is not
+ * a dependency anyone would find by reading either file.
+ */
+const Tip = () => (
+  <defs>
+    <marker id="tip" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+      <path d="M0 0 L7 3.5 L0 7 z" className="fill-white/35" />
+    </marker>
+  </defs>
+);
+
 /**
  * The client's three states, and what moves between them. Straight out of the
  * comment at the top of src/client.js.
  */
 const OtCoreDiagram = () => (
   <svg viewBox="0 26 520 106" role="img" aria-label="The client state machine: synchronized, awaiting, and awaiting with buffer" className="w-full min-w-[460px]">
-    <defs>
-      <marker id="tip" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
-        <path d="M0 0 L7 3.5 L0 7 z" className="fill-white/35" />
-      </marker>
-    </defs>
+    <Tip />
     {[
       { x: 16, w: 138, name: 'synchronized', note: 'nothing in flight', tone: 'stroke-emerald-400/50' },
       { x: 190, w: 118, name: 'awaiting', note: 'one on the wire', tone: 'stroke-amber-400/50' },
@@ -176,6 +190,7 @@ const OtCoreDiagram = () => (
 /** Two edits at the same index, and what the server does about it. */
 const EditorDiagram = () => (
   <svg viewBox="0 24 520 126" role="img" aria-label="Two concurrent edits, transformed, converging" className="w-full min-w-[460px]">
+    <Tip />
     <g>
       <rect x="16" y="30" width="150" height="34" rx="8" className="fill-blue-500/10 stroke-blue-400/40" strokeWidth="1" />
       <text x="91" y="51" textAnchor="middle" className="fill-blue-200 text-[11px] font-mono">insert(4, &quot;big &quot;)</text>
@@ -198,6 +213,7 @@ const EditorDiagram = () => (
 /** Encrypt, log, expire. */
 const FileDiagram = () => (
   <svg viewBox="0 24 520 84" role="img" aria-label="Encrypt, audit, expire" className="w-full min-w-[460px]">
+    <Tip />
     {[
       { x: 16, t: 'AES-256-GCM', n: 'tampering is detected,\nnot silently decrypted' },
       { x: 186, t: 'audit log', n: 'who opened what,\nand when' },
@@ -284,17 +300,41 @@ const ART = {
   },
 };
 
-/** The isometric mark for a case study, or nothing if it has none. */
-export const CaseStudyMark = ({ slug, className = '' }) => {
+/**
+ * The isometric mark for a case study, or nothing if it has none.
+ *
+ * Extra props land on the wrapper. The project cards use that to tag the mark
+ * as one end of the card-to-page transition, and the page to name the other.
+ */
+export const CaseStudyMark = ({ slug, className = '', ...rest }) => {
   const art = ART[slug];
   if (!art) return null;
   return (
-    <div className={className} aria-hidden="false">
+    <div className={className} aria-hidden="false" {...rest}>
       <art.Mark />
     </div>
   );
 };
 CaseStudyMark.propTypes = { slug: PropTypes.string.isRequired, className: PropTypes.string };
+
+/**
+ * The drawing on its own — no frame, no caption.
+ *
+ * The case study wraps it in both. A project card shows it bare, beside the
+ * number it explains, and is only ever wide enough for it on a laptop: the
+ * drawings are 520 units across and their smallest labels are 9, so anything
+ * much under 460px puts type on screen that nobody can read.
+ */
+export const CaseStudyDrawing = ({ slug, ...rest }) => {
+  const art = ART[slug];
+  if (!art) return null;
+  return (
+    <div {...rest}>
+      <art.Diagram />
+    </div>
+  );
+};
+CaseStudyDrawing.propTypes = { slug: PropTypes.string.isRequired };
 
 /** The diagram for a case study, or nothing if it has none. */
 export const CaseStudyDiagram = ({ slug }) => {
@@ -306,7 +346,7 @@ export const CaseStudyDiagram = ({ slug }) => {
           drawing into a 326px phone column shrinks its labels along with it,
           and an illegible diagram is worse than none. */}
       <div className="overflow-x-auto">
-        <art.Diagram />
+        <CaseStudyDrawing slug={slug} style={{ viewTransitionName: MORPH.art }} />
       </div>
       <figcaption className={caption}>{art.caption}</figcaption>
     </figure>

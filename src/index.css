@@ -649,13 +649,14 @@ body:has(.card[data-color="green"]:hover) {
      result was the last row of the card — the "Read case study" / "Code" links
      — sliced in half. The px floor means a short viewport gets a card that
      extends past the fold rather than a card that eats its own content. */
-  /* Sized to the copy, with the cover as a thumbnail beside it.
-     These cards hold about 215px of copy and 50px of padding. They were
-     clamp(23rem, 46vh, 28rem) — 412px on a laptop — because the cover took two
-     fifths of the width and a short card turned that panel into a banner. The
-     cover is a third now and close to square at this height, so the card can
-     be the height of what it says: four of them are 400px less page. The floor
-     is still what stops a short window slicing the links row. */
+  /* Sized to the copy.
+     These cards hold about 240px of copy and 50px of padding, and the panel
+     beside it — a number over a drawing at most 125px tall — needs less. They
+     were clamp(23rem, 46vh, 28rem), 412px on a laptop, when a cover image
+     took two fifths of the width and a short card turned it into a banner.
+     Nothing in the card wants that height now, so it is the height of what it
+     says: four of them are 400px less page. The floor is still what stops a
+     short window slicing the links row. */
   --card-height: clamp(18.5rem, 34vh, 20rem);
   --card-top-offset: 1.25em;
   --stack-gap: 1.25rem;
@@ -719,6 +720,73 @@ body:has(.card[data-color="green"]:hover) {
       );
     }
   }
+
+  /* A card being covered goes dark as well as small.
+     Scale alone left four cards at full brightness in one place: the eye had
+     the incoming card's copy and, in the strip above it, the still-lit top of
+     the one it was replacing, both asking to be read. Dimming on the same
+     timeline hands attention to the card that is arriving.
+
+     A veil over the card rather than opacity or a filter on it: the cards are
+     opaque so the stack does not show through itself, and the glass surface
+     inside is a backdrop-filter, which a filter on its ancestor flattens.
+     Opacity only, so this stays on the compositor with the scale.
+
+     The last card has nothing arriving over it — min() zeroes its veil. */
+  .card-stack__card {
+    position: relative;
+  }
+
+  .card-stack__card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 30;
+    border-radius: inherit;
+    background: #04060d;
+    opacity: 0;
+    pointer-events: none;
+
+    animation: linear card-stack-dim forwards;
+    animation-timeline: --card-stack-scroll;
+    /* Earlier than the scale by about a twelfth of the stack. The scale's
+       ranges divide the stack evenly, but a card starts being covered the
+       moment it pins — 84px below the viewport top, and one stagger offset
+       sooner for each card before it. On the even ranges the third card was
+       half hidden before its veil had begun. */
+    animation-range: exit-crossing calc(var(--start-range) - 8%) exit-crossing
+      calc(var(--end-range) - 9%);
+  }
+
+  @keyframes card-stack-dim {
+    to {
+      opacity: calc(
+        min(1, var(--reverse-index0)) *
+          (0.4 + 0.2 * var(--reverse-index0) / var(--scale-denom))
+      );
+    }
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   A project card opening into its case study (see utils/morph)
+
+   The title, the mark and the drawing each travel from the card to their
+   place on the page; everything else cross-fades underneath. Slower than the
+   cross-fade and eased out, so the three parts are seen to arrive rather than
+   to swap. Nothing here needs a reduced-motion guard: with that preference
+   set, the transition is never started.
+--------------------------------------------------------------------------- */
+::view-transition-group(cs-title),
+::view-transition-group(cs-mark),
+::view-transition-group(cs-art) {
+  animation-duration: var(--dur-slow);
+  animation-timing-function: var(--ease-out);
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--dur-base);
 }
 
 /* Scroll-linked scaling is movement tied to the reader's scroll, which is the
@@ -734,6 +802,9 @@ body:has(.card[data-color="green"]:hover) {
     transform: none !important;
     height: auto;
     min-height: 0;
+  }
+  .card-stack__card::after {
+    display: none;
   }
 }
 
@@ -764,10 +835,10 @@ body:has(.card[data-color="green"]:hover) {
 
   /* Column flex so the stretch carries all the way down to the card's own
      two-column grid. GlassCard wraps its children in a plain relative div, and
-     without this that wrapper stays at content height — leaving the cover
-     image stopping short of the card's bottom edge with a band of bare glass
-     under it. The glare and edge layers are absolutely positioned, so they sit
-     outside this flow. */
+     without this that wrapper stays at content height — leaving the panel
+     beside the copy, and the rule between them, stopping short of the card's
+     bottom edge with a band of bare glass under it. The glare and edge layers
+     are absolutely positioned, so they sit outside this flow. */
   display: flex;
   flex-direction: column;
 

@@ -26,18 +26,6 @@ import {
     aws
 } from "../assets/icons";
 
-// Generated project covers. The raw icons are 200-612px with mismatched
-// backgrounds (one had a transparency checkerboard baked in), and the card
-// renders them ~840x900 on a 2x display — so they were being upscaled ~4x.
-// These composite each mark at native size onto a consistent dark cover.
-// Regenerate with scripts/make-covers.py if an icon changes.
-import realtimeCodeEditorCover from "../assets/covers/realtime-code-editor.webp";
-import fileSharingCover from "../assets/covers/file-sharing.webp";
-import moneyzoldCover from "../assets/covers/moneyzold.webp";
-import careCarRentalCover from "../assets/covers/care-car-rental.webp";
-import dockerNodeCover from "../assets/covers/docker-node.webp";
-import codeGenieCover from "../assets/covers/code-genie.webp";
-import otCoreCover from "../assets/covers/ot-core.webp";
 // `tone` marks icons that were drawn for a light background.
 //
 // Measured against the card surface: Express is pure black at zero saturation,
@@ -263,7 +251,6 @@ export const projects = [
     {
         id: 1,
         iconUrl: realtimeCodeEditorIcon, 
-        image: realtimeCodeEditorCover,
         theme: 'btn-back-blue',
         name: 'Realtime Code Editor',
         // Written to the card, not to the page. The card clamps at three
@@ -281,7 +268,6 @@ export const projects = [
     {
         id: 7,
         iconUrl: otCoreIcon,
-        image: otCoreCover,
         theme: 'btn-back-blue',
         name: 'ot-core',
         // The only entry here that other people can install, which is the
@@ -296,7 +282,6 @@ export const projects = [
     {
         id: 2,
         iconUrl: fileSharingAppIcon, 
-        image: fileSharingCover,
         theme: 'btn-back-green',
         name: 'File Sharing App',
         description: 'Encrypted storage and share links that expire on a schedule, so access ends instead of lasting forever.',
@@ -309,7 +294,6 @@ export const projects = [
     {
         id: 3,
         iconUrl: moneyzoldIcon, 
-        image: moneyzoldCover,
         theme: 'btn-back-yellow',
         name: 'MoneyZold — a CRED clone',
         description: 'The CRED interface rebuilt in Flutter — custom clip paths, neumorphic surfaces, faked network latency.',
@@ -322,7 +306,6 @@ export const projects = [
     {
         id: 4,
         iconUrl: careCarRentalIcon, 
-        image: careCarRentalCover,
         theme: 'btn-back-red',
         name: 'Care Car Rental Website',
         description: 'Full rebuild and relaunch of the Care car rental site, rewriting the booking flow around fewer steps and a clearer interface.',
@@ -346,7 +329,6 @@ export const projects = [
     {
         id: 5,
         iconUrl: dockerNodeAppIcon, 
-        image: dockerNodeCover,
         theme: 'btn-back-black',
         name: 'Dockerized Node.js Application',
         description: 'Containerised Node.js service with a published DockerHub image, so deploying it is a pull and a run rather than a setup guide.',
@@ -359,7 +341,6 @@ export const projects = [
     {
         id: 6,
         iconUrl: codeGenieIcon, 
-        image: codeGenieCover,
         theme: 'btn-back-purple',
         name: 'CodeGenie',
         description: 'Python code generator that scaffolds functions, classes, exceptions and ML/NLP components as PEP 8-compliant code.',

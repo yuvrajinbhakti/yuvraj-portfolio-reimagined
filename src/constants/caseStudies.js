@@ -43,6 +43,7 @@ export const caseStudies = [
       to: '/playground?example=operational-transform#code-playground',
       label: 'Run the algorithm',
     },
+    headline: { metric: 0 },
     // Each of these is a load-test result and is labelled as one. "99.95%
     // verified uptime" was the one number here that could not survive the
     // question "verified how, over what window?" — and it sat directly above a
@@ -110,6 +111,7 @@ export const caseStudies = [
       demo: 'https://file-sharing-eight-wheat.vercel.app/',
       code: 'https://github.com/yuvrajinbhakti/FileSharing',
     },
+    headline: { metric: 2 },
     metrics: [
       { value: '0', label: 'files that were actually encrypted, before' },
       { value: '4', label: 'calls to a Node function that does not exist' },
@@ -186,6 +188,7 @@ export const caseStudies = [
     links: {
       code: 'https://github.com/yuvrajinbhakti/MoneyZold_Flutter',
     },
+    headline: { metric: 1 },
     // Numbers a reader can check against the repository in under a minute,
     // including the two that are not flattering. A write-up about a study is
     // worth reading only if it is clear that it is one.
@@ -257,6 +260,7 @@ export const caseStudies = [
       to: '/#convergence-proof',
       label: 'Run the proof',
     },
+    headline: { metric: 1, label: 'divergences across 920,000 checks' },
     metrics: [
       { value: '16.2%', label: 'of concurrent edits diverged, before' },
       { value: '0', label: 'divergences across 920,000 checks, after' },
@@ -431,5 +435,19 @@ export const getCaseStudy = (slug) => caseStudies.find((c) => c.slug === slug);
 
 export const caseStudyForProject = (projectId) =>
   caseStudies.find((c) => c.projectId === projectId);
+
+/**
+ * The one number a project card leads with.
+ *
+ * It points at an entry in `metrics` rather than repeating it, so the card and
+ * the case study cannot come to disagree. `label` overrides the wording where
+ * the tile's own leans on its neighbours — ot-core's ends ", after", which
+ * answers the "before" beside it on the page and nothing at all on a card.
+ */
+export const headlineMetric = (study) => {
+  if (!study?.headline) return null;
+  const { metric, label } = study.headline;
+  return { ...study.metrics[metric], ...(label && { label }) };
+};
 
 export default caseStudies;

@@ -2,7 +2,7 @@
  * Generates public/og-cover.png — the 1200x630 card that LinkedIn, WhatsApp,
  * Slack and X render when this site's link is pasted anywhere.
  *
- * Run by hand when the card's wording changes, like make-covers.py:
+ * Run by hand when the card's wording changes:
  *
  *   node scripts/make-og-image.mjs
  *

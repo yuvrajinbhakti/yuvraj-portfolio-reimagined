@@ -7,6 +7,7 @@ import GhostCursors from './Components/GhostCursors';
 import SkyClock from './Components/SkyClock';
 import { useEffect, useRef, Suspense, lazy } from 'react';
 import { AnimatePresence, motion, MotionConfig, useReducedMotion } from 'framer-motion';
+import { isMorphing } from './utils/morph';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ScrollToPlugin } from 'gsap/ScrollToPlugin';
@@ -45,16 +46,33 @@ const RouteLoader = () => {
   );
 };
 
-// Page transition — fade with subtle upward slide
+// Page transition — fade with subtle upward slide.
+//
+// Unless the browser is doing it. A project card opens into its case study
+// inside a view transition (see utils/morph), which holds the old page on
+// screen until the new one exists and then animates between the two itself.
+// This wrapper's own exit would be 200ms of fading something nobody can see,
+// and its own entrance a second fade under the first — so the leaving page
+// goes at once and the arriving one is simply there.
+//
+// The exit is a function of AnimatePresence's `custom` because a component on
+// its way out is no longer rendered and cannot read anything new for itself.
 const PageTransition = ({ children }) => {
   const reduce = useReducedMotion();
 
   return (
     <motion.div
       className="w-full"
-      initial={{ opacity: 0, y: reduce ? 0 : 16 }}
+      initial={isMorphing() ? false : { opacity: 0, y: reduce ? 0 : 16 }}
       animate={{ opacity: 1, y: 0, transition: { duration: reduce ? 0.15 : 0.35, ease: [0.25, 0.46, 0.45, 0.94] } }}
-      exit={{ opacity: 0, y: reduce ? 0 : -12, transition: { duration: reduce ? 0.1 : 0.2, ease: [0.55, 0, 1, 0.45] } }}
+      variants={{
+        leave: (morphing) => ({
+          opacity: 0,
+          y: reduce || morphing ? 0 : -12,
+          transition: { duration: morphing ? 0 : reduce ? 0.1 : 0.2, ease: [0.55, 0, 1, 0.45] },
+        }),
+      }}
+      exit="leave"
     >
       {/* Suspense sits inside the transition so a pending chunk swaps only the
           page body. Hoisting it above AnimatePresence would unmount the
@@ -245,7 +263,13 @@ const ScrollManager = () => {
         left: 0,
         // A smooth jump across a full page is exactly the kind of large-field
         // movement that triggers vestibular symptoms.
-        behavior: reduce ? 'auto' : 'smooth',
+        //
+        // Instant, too, when a card is opening into its case study. The browser
+        // is holding a picture of the old page over this one, so there is no
+        // travel to see — and a smooth scroll started under that picture does
+        // not advance, reads as "settled" to the check below, and is stopped
+        // dead by its refresh. Measured: the case study opened 551px down.
+        behavior: reduce || isMorphing() ? 'auto' : 'smooth',
       });
       return refreshTriggersWhenSettled();
     }
@@ -275,8 +299,13 @@ const ScrollManager = () => {
       const now = performance.now();
       const max = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
       if (now - start >= exitMs && (max >= saved || now > deadline)) {
-        window.scrollTo({ top: Math.min(saved, max), left: 0, behavior: 'auto' });
+        // Refresh first, for the reason given at the anchor branch above:
+        // refresh() puts the scroll offset back to the one it remembers, and
+        // straight after a jump it still remembers the old one. The other way
+        // round, Back restored the position and returned to the top in the
+        // same tick.
         ScrollTrigger.refresh();
+        window.scrollTo({ top: Math.min(saved, max), left: 0, behavior: 'auto' });
         return;
       }
       frame = requestAnimationFrame(attempt);
@@ -312,7 +341,7 @@ SectionRedirect.propTypes = {
 const AnimatedRoutes = () => {
   const location = useLocation();
   return (
-    <AnimatePresence mode="wait">
+    <AnimatePresence mode="wait" custom={isMorphing()}>
       <Routes location={location} key={location.pathname}>
         <Route path="/" element={<PageTransition><Home /></PageTransition>} />
 

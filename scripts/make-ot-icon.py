@@ -19,10 +19,6 @@ angle. A disc brush gives clean round caps and joins for free. Drawn at 4x and
 downsampled, since PIL antialiases nothing on its own.
 
     python3 scripts/make-ot-icon.py
-
-Then regenerate the cover:
-
-    python3 scripts/make-covers.py src/assets/icons src/assets/covers
 """
 from PIL import Image, ImageDraw
 import pathlib

@@ -8,6 +8,7 @@ import useDocumentMeta from '../hooks/useDocumentMeta';
 import { CaseStudyMark, CaseStudyDiagram } from '../Components/CaseStudyArt';
 import { getCaseStudy, caseStudies, sectionId } from '../constants/caseStudies';
 import { prewarm } from '../utils/prewarm';
+import { MORPH, arrival, isMorphing } from '../utils/morph';
 
 const Metric = ({ value, label }) => (
   <div className="text-center px-4 py-5 rounded-xl bg-white/5 border border-white/10">
@@ -78,6 +79,9 @@ const CaseStudy = () => {
   const { slug } = useParams();
   const study = getCaseStudy(slug);
   const reduce = useReducedMotion();
+  // Latched at mount: the flag clears when the transition ends, and a re-render
+  // after that must not restart entrances that were skipped.
+  const [morphed] = useState(isMorphing);
 
   const [activeId, setActiveId] = useState(null);
   // The section elements, collected as they mount, so the scroll handler does
@@ -154,8 +158,13 @@ const CaseStudy = () => {
   // Hooks must run unconditionally, so the redirect happens after them.
   if (!study) return <Navigate to="/#projects" replace />;
 
+  // Arriving from a project card, the browser animates the page in and three
+  // parts of it travel here from the card. The staggered entrance below would
+  // run underneath that: the title it is flying in would be fading up as well.
   const fade = (delay = 0) =>
-    reduce
+    morphed
+      ? { initial: false }
+      : reduce
       ? { initial: { opacity: 0 }, animate: { opacity: 1 }, transition: { duration: 0.2 } }
       : {
           initial: { opacity: 0, y: 18 },
@@ -183,7 +192,7 @@ const CaseStudy = () => {
   return (
     <div className="w-full">
       <AnimatedBackground still>
-        <div className="w-full pt-28 md:pt-36 pb-16 px-4 md:px-8">
+        <div {...arrival} className="w-full pt-28 md:pt-36 pb-16 px-4 md:px-8">
           {/* Below xl this is a plain centred column, exactly as before. From xl
               the outline claims a track of its own beside the prose — there is
               no room to float it into the margin at 1280 without it touching
@@ -211,7 +220,10 @@ const CaseStudy = () => {
                     the headline three words wide. */}
                 <div className="flex flex-col-reverse sm:flex-row sm:items-start sm:gap-8">
                   <div className="min-w-0">
-                    <h1 className="text-3xl md:text-5xl font-bold text-white mb-4 leading-tight">
+                    <h1
+                      className="w-fit text-3xl md:text-5xl font-bold text-white mb-4 leading-tight"
+                      style={{ viewTransitionName: MORPH.title }}
+                    >
                       {study.title}
                     </h1>
                     <p className="text-lg md:text-xl text-white/70 leading-relaxed mb-6">
@@ -221,6 +233,7 @@ const CaseStudy = () => {
                   <CaseStudyMark
                     slug={study.slug}
                     className="w-20 h-20 sm:w-28 sm:h-28 md:w-32 md:h-32 flex-none mb-4 sm:mb-0"
+                    style={{ viewTransitionName: MORPH.mark }}
                   />
                 </div>
 
