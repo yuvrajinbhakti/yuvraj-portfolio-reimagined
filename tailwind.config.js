@@ -19,7 +19,7 @@ export default {
         }
       },
       fontFamily: {
-        worksans: ["Work Sans", "sans-serif"],
+        worksans: ["Work Sans", "Work Sans Fallback", "sans-serif"],
       },
       // Optical sizing. Tailwind's default scale ships every size at
       // letter-spacing: normal, which is only correct in the middle of the

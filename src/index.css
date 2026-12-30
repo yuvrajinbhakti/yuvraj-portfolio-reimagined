@@ -249,8 +249,10 @@ body {
   --green-rgb: 125 161 35;
 }
 
+/* "Work Sans Fallback" is the system sans with Work Sans's metrics, declared
+   beside the real faces in index.html. */
 body {
-  font-family: "Work Sans", sans-serif;
+  font-family: "Work Sans", "Work Sans Fallback", sans-serif;
 }
 
 body:has(.card[data-color="blue"]:hover) {

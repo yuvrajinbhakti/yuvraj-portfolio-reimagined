@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { STARS, STAR_STRIDE, STAR_LABELS, NOTABLE } from '../constants/starCatalog';
+import { loadStarCatalog, starCatalog } from '../utils/loadStarCatalog';
 import { localSiderealTime, horizontal } from '../utils/sky';
 import { moonHorizontal, moonPhase } from '../utils/moon';
 import { OBSERVER, formatLocalTime, compassPoint } from '../constants/observer';
@@ -24,7 +24,7 @@ import { subscribeSkyTime } from '../utils/skyClock';
 // horizon, where refraction and the observer's own hills make any claim shaky.
 const MIN_ALTITUDE = 12;
 
-const currentSubject = (date) => {
+const currentSubject = (date, { STARS, STAR_STRIDE, STAR_LABELS, NOTABLE }) => {
   const lst = localSiderealTime(date, OBSERVER.longitude);
   // NOTABLE is sorted brightest first, so the first star that is up is also the
   // most impressive one that is up, and the scan stops there.
@@ -88,14 +88,30 @@ const currentMoon = (date) => {
 };
 
 const read = (when = Date.now(), shifted = false) => ({
+  when,
   time: formatLocalTime(new Date(when)),
-  star: currentSubject(new Date(when)),
   moon: currentMoon(new Date(when)),
   shifted,
 });
 
 const SkyReadout = () => {
   const [state, setState] = useState(() => read());
+
+  // The catalogue arrives a moment after the first frame (see loadStarCatalog),
+  // which is well inside the two and a half seconds this caption takes to fade
+  // in. Until it does there is no star to name and the line is left empty.
+  const [catalog, setCatalog] = useState(starCatalog);
+  useEffect(() => {
+    if (catalog) return;
+    let cancelled = false;
+    loadStarCatalog().then((loaded) => { if (!cancelled && loaded) setCatalog(loaded); });
+    return () => { cancelled = true; };
+  }, [catalog]);
+
+  const star = useMemo(
+    () => (catalog ? currentSubject(new Date(state.when), catalog) : null),
+    [catalog, state.when],
+  );
 
   /*
    * This line names the place and the hour the sky above it is showing, and the
@@ -145,9 +161,11 @@ const SkyReadout = () => {
           scroll has moved the sky, and this is the sentence whose whole job is
           to be true. */}
       <p className="text-white/60">
-        {state.star
-          ? `${state.star.name}, ${state.star.altitude}° above the ${state.star.direction}`
-          : 'the sky above, at that hour'}
+        {star
+          ? `${star.name}, ${star.altitude}° above the ${star.direction}`
+          // A space, not the fallback, while the catalogue is on its way: "no
+          // bright star is up" is a claim, and it is not known yet.
+          : catalog ? 'the sky above, at that hour' : '\u00A0'}
       </p>
       {/* Below the star, because it is the stronger line and the last one read
           is the one carried away. Only rendered while the moon is up — see

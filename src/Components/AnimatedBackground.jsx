@@ -1,11 +1,5 @@
 import { useEffect, useRef, useState, useCallback } from 'react';
-import {
-  STARS,
-  STAR_STRIDE,
-  STAR_LABELS,
-  CONSTELLATION_NAMES,
-  CONSTELLATION_LINES,
-} from '../constants/starCatalog';
+import { loadStarCatalog, starCatalog } from '../utils/loadStarCatalog';
 import {
   localSiderealTime,
   horizontal,
@@ -158,6 +152,11 @@ const AnimatedBackground = ({ children, still = false }) => {
     const context = canvas.getContext('2d');
     let width, height, meteors = [];
     let constellationSegments = [];
+    // Null on a first visit until a moment after the first frame, and there
+    // from the start on any later mount. See loadStarCatalog.
+    let catalog = starCatalog();
+    // When the stars arrived, so they can come up rather than switch on.
+    let starsSince = catalog ? -Infinity : Infinity;
     // Device pixels per CSS pixel, capped at 2. Everything below is written in
     // CSS pixels and the context carries the scale.
     //
@@ -393,10 +392,28 @@ const AnimatedBackground = ({ children, still = false }) => {
     ];
     const rgbStr = (c) => `rgb(${Math.round(c[0])}, ${Math.round(c[1])}, ${Math.round(c[2])})`;
 
+    /*
+     * Where the page is scrolled to and how far it can go, read when either
+     * can change rather than once a frame.
+     *
+     * scrollHeight and scrollY are both layout reads: the browser has to
+     * finish any pending layout before it can answer. The hero's entrance
+     * writes a style to some element on every frame, so asking from inside the
+     * frame loop meant laying the whole page out synchronously, sixty times a
+     * second, for two numbers that only move on a scroll, a resize, or the
+     * page growing.
+     */
+    let scrollRange = 0;
+    let scrollTop = window.scrollY;
+    const measureScrollRange = () => {
+      scrollRange = document.documentElement.scrollHeight - window.innerHeight;
+    };
+    const onPageScroll = () => {
+      scrollTop = window.scrollY;
+    };
     const getDepth = () => {
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      if (max <= 0) return 0;
-      return Math.min(1, Math.max(0, window.scrollY / max));
+      if (scrollRange <= 0) return 0;
+      return Math.min(1, Math.max(0, scrollTop / scrollRange));
     };
     let meteorTimeoutId = null;
     
@@ -831,8 +848,13 @@ const AnimatedBackground = ({ children, still = false }) => {
     let projectedFacing = VIEW_AZIMUTH;
 
     const projectSky = (now, cam = cameraBasis()) => {
-      const lst = localSiderealTime(new Date(now), OBSERVER.longitude);
       const out = [];
+      projected = out;
+      projectedAt = now;
+      if (!catalog) return;
+
+      const { STARS, STAR_STRIDE, STAR_LABELS } = catalog;
+      const lst = localSiderealTime(new Date(now), OBSERVER.longitude);
 
       for (let i = 0; i < STARS.length; i += STAR_STRIDE) {
         const ra = STARS[i] / 100;
@@ -880,16 +902,14 @@ const AnimatedBackground = ({ children, still = false }) => {
           azimuth,
         });
       }
-
-      projected = out;
-      projectedAt = now;
     };
 
     const projectConstellations = (cam = cameraBasis()) => {
-      const lst = localSiderealTime(new Date(projectedAt), OBSERVER.longitude);
-
       const segments = [];
-      for (const line of CONSTELLATION_LINES) {
+      if (!catalog) return segments;
+
+      const lst = localSiderealTime(new Date(projectedAt), OBSERVER.longitude);
+      for (const line of catalog.CONSTELLATION_LINES) {
         const points = [];
         for (const [raTenths, decTenths] of line) {
           const { altitude, azimuth } = horizontal(raTenths / 10, decTenths / 10, OBSERVER.latitude, lst);
@@ -1003,7 +1023,7 @@ const AnimatedBackground = ({ children, still = false }) => {
 
     const drawLabel = (ctx, star) => {
       const [name, constellation] = star.label;
-      const full = CONSTELLATION_NAMES[constellation] || constellation;
+      const full = catalog.CONSTELLATION_NAMES[constellation] || constellation;
       const x = star.x;
       const y = star.drawnY;
 
@@ -2160,7 +2180,7 @@ const AnimatedBackground = ({ children, still = false }) => {
        * The frame somebody asked to have held still changed under their cursor.
        */
       const depth = reduce ? 0 : getDepth();
-      const scrollY = reduce ? 0 : window.scrollY;
+      const scrollY = reduce ? 0 : scrollTop;
 
       /*
        * How far into twilight this depth is, computed once and spent three times.
@@ -2198,6 +2218,10 @@ const AnimatedBackground = ({ children, still = false }) => {
       // before the bright ones. The floor keeps the brightest few just visible at
       // sunrise, as Venus and Sirius genuinely are.
       const starVisibility = Math.max(0.05, 1 - Math.pow(dawn, 2.2) * 0.98);
+      // The same, less whatever is left of the stars' own arrival. Kept apart
+      // because the moon and the meteors dim with twilight too, and neither of
+      // them is waiting on the catalogue.
+      const starLight = starVisibility * smoothstep(0, 600, performance.now() - starsSince);
 
       fillBackground(depth, dawn, when, cam);
 
@@ -2329,7 +2353,7 @@ const AnimatedBackground = ({ children, still = false }) => {
           }
         }
 
-        context.strokeStyle = `rgba(120, 165, 235, ${((0.075 + lift * 0.3) * starVisibility).toFixed(3)})`;
+        context.strokeStyle = `rgba(120, 165, 235, ${((0.075 + lift * 0.3) * starLight).toFixed(3)})`;
         context.beginPath();
         context.moveTo(segment[0][0], segment[0][1]);
         for (let i = 1; i < segment.length; i++) context.lineTo(segment[i][0], segment[i][1]);
@@ -2392,7 +2416,7 @@ const AnimatedBackground = ({ children, still = false }) => {
           }
         }
 
-        context.globalAlpha = starVisibility * (star.twinkle
+        context.globalAlpha = starLight * (star.twinkle
           ? 1 - star.twinkle * 0.5 * (0.5 + 0.5 * Math.sin(seconds * 2.1 + star.phase))
           : 1);
         context.drawImage(
@@ -2531,6 +2555,7 @@ const AnimatedBackground = ({ children, still = false }) => {
     let resizeSettled = null;
     const onResize = () => {
       updateDimensions();
+      measureScrollRange();
       requestPaintIfStill();
       // The framing measures the page, and a window being dragged is a resize
       // every frame. Once, when it stops.
@@ -2647,7 +2672,14 @@ const AnimatedBackground = ({ children, still = false }) => {
 
     // Initialize
     updateDimensions();
+    measureScrollRange();
     window.addEventListener('resize', onResize);
+    window.addEventListener('scroll', onPageScroll, { passive: true });
+    // Sections and images arriving change the page's height without a resize
+    // event, and a stale range would put the sky at the wrong hour.
+    const pageHeight =
+      typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measureScrollRange);
+    pageHeight?.observe(document.body);
     // Touch devices have no hover, and a label that appears under your thumb
     // and follows it around is not the feature.
     if (finePointer) {
@@ -2664,6 +2696,17 @@ const AnimatedBackground = ({ children, still = false }) => {
     animate();
     if (!reduce) createMeteor();
 
+    if (!catalog) {
+      loadStarCatalog().then((loaded) => {
+        if (!mounted || !loaded) return;
+        catalog = loaded;
+        // A held frame has no later frames to fade across.
+        starsSince = reduce ? -Infinity : performance.now();
+        skyNow = -Infinity;
+        requestPaintIfStill();
+      });
+    }
+
     // Cleanup
     return () => {
       // Module state outlives this component; leaving a scrolled time behind
@@ -2673,6 +2716,8 @@ const AnimatedBackground = ({ children, still = false }) => {
       mounted = false;
       clearTimeout(resizeSettled);
       window.removeEventListener('resize', onResize);
+      window.removeEventListener('scroll', onPageScroll);
+      pageHeight?.disconnect();
       window.removeEventListener('pointermove', onPointerMove);
       document.documentElement.removeEventListener('pointerleave', onPointerLeave);
       window.removeEventListener('pointerdown', onPointerDown);
