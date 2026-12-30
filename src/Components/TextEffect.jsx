@@ -16,7 +16,8 @@ const AnimatedText = ({
   className = '',
   staggerDelay = 0.03,
   onComplete = () => { },
-  as: Tag = 'div'
+  as: Tag = 'div',
+  ...rest
 }) => {
   const textRef = useRef(null);
   // Declare glitchInterval in component scope
@@ -285,7 +286,7 @@ const AnimatedText = ({
   }, [text, delay, duration, type, staggerDelay, reduce, fontsReady]);
 
   return (
-    <Tag ref={textRef} className={`bg-transparent ${className}`}>
+    <Tag ref={textRef} {...rest} className={`bg-transparent ${className}`}>
       {text}
     </Tag>
   );
@@ -303,17 +304,6 @@ AnimatedText.propTypes = {
 };
 
 const TextEffect = () => {
-  const [animate, setAnimate] = useState(false);
-
-  useEffect(() => {
-    // Trigger animation after component mounts
-    const timer = setTimeout(() => {
-      setAnimate(true);
-    }, 500);
-
-    return () => clearTimeout(timer);
-  }, []);
-
   return (
     <div className="text-effect-container relative z-30 bg-transparent">
       {/* <div className="mb-4 overflow-hidden bg-transparent px-2 sm:px-4"> */}
@@ -324,6 +314,9 @@ const TextEffect = () => {
           as="h1"
           text="I'm Yuvraj Singh Nain"
           type="character"
+          // The sky keeps its moon out from behind the hero's type, and this
+          // is how it finds the type. See frameHero in AnimatedBackground.
+          data-sky-clear="text"
           // `tracking-wide` and `leading-[1.3]` were both wrong for the largest
           // type on the site — wide tracking and loose leading are corrections
           // for small text, and applying them at 60px is what makes display
@@ -344,6 +337,7 @@ const TextEffect = () => {
         <AnimatedText
           text="Frontend Engineer at Razorpay"
           type="split-words"
+          data-sky-clear="text"
           className="text-base sm:text-lg md:text-xl lg:text-2xl text-blue-300 mb-4 leading-relaxed"
           delay={1.5}
           duration={0.7}
@@ -351,21 +345,29 @@ const TextEffect = () => {
         />
       </div>
 
-      {animate && (
-        <div className="mt-6 overflow-hidden bg-transparent px-2 sm:px-4">
-          {/* The dashboards were only ever half of it. The same line, carried
-              one clause further, is the whole job: the reporting UI and the
-              Airflow and Spark work that fills it. Said here rather than in
-              the subtitle above, which stays the literal job title. */}
-          <AnimatedText
-            text="I build the screens businesses use to understand their money — and the pipelines behind them."
-            type="split-words"
-            className="text-sm sm:text-base md:text-lg lg:text-xl text-gray-300 leading-relaxed"
-            delay={2.5}
-            duration={1}
-          />
-        </div>
-      )}
+      {/* In the document from the first render. It used to be mounted by a
+          half-second timer, which did nothing for the animation — the delay
+          below already holds it back — and cost a layout shift: the hero is
+          centred, so a line arriving late pushed the headline up and the
+          buttons down by half its height while they were fading in. It also
+          meant nothing could know where the hero's type would end up until it
+          had moved, and the sky behind it now needs to (see frameHero in
+          AnimatedBackground).
+          The delay is the old one plus the timer's half second. */}
+      <div className="mt-6 overflow-hidden bg-transparent px-2 sm:px-4">
+        {/* The dashboards were only ever half of it. The same line, carried
+            one clause further, is the whole job: the reporting UI and the
+            Airflow and Spark work that fills it. Said here rather than in
+            the subtitle above, which stays the literal job title. */}
+        <AnimatedText
+          text="I build the screens businesses use to understand their money — and the pipelines behind them."
+          type="split-words"
+          data-sky-clear="text"
+          className="text-sm sm:text-base md:text-lg lg:text-xl text-gray-300 leading-relaxed"
+          delay={3}
+          duration={1}
+        />
+      </div>
 
       {/* Twenty blue dots used to drift here on an infinite float loop. With
           the starfield canvas already running behind the hero, they were a

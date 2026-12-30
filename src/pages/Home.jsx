@@ -169,7 +169,12 @@ const Home = () => {
                 
                 {/* CTA Buttons — mid-speed parallax layer */}
                 <motion.div variants={itemVariants} className="flex flex-col sm:flex-row gap-3 sm:gap-4 md:gap-4 justify-center mb-6 sm:mb-8 md:mb-10 px-2 sm:px-4" style={{ y: midY }}>
+                  {/* data-sky-clear, here and on everything else in the hero
+                      that is read or pressed: the sky keeps its moon out from
+                      behind whatever carries it. See frameHero in
+                      AnimatedBackground. */}
                   <Link
+                    data-sky-clear
                     to="/#projects"
                     className="w-full sm:w-auto px-6 py-3 sm:px-7 md:px-8 sm:py-3 md:py-4 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-all duration-300 transform hover:translate-y-[-2px] hover:shadow-xl flex items-center justify-center gap-2 text-sm sm:text-base font-medium"
                   >
@@ -179,6 +184,7 @@ const Home = () => {
                     </svg>
                   </Link>
                   <Link
+                    data-sky-clear
                     to="/#contact"
                     className="w-full sm:w-auto px-6 py-3 sm:px-7 md:px-8 sm:py-3 md:py-4 bg-transparent border border-white/30 text-white rounded-lg hover:bg-white/10 transition-all duration-300 transform hover:translate-y-[-2px] hover:shadow-xl text-sm sm:text-base font-medium"
                   >
@@ -190,6 +196,7 @@ const Home = () => {
                 <motion.div variants={itemVariants} className="flex justify-center gap-3 sm:gap-4 flex-wrap mb-8 sm:mb-10 md:mb-12 px-2">
                   {socialLinks.map((link, index) => (
                     <motion.a
+                      data-sky-clear
                       key={link.name}
                       href={link.link}
                       target="_blank"
@@ -262,7 +269,7 @@ const Home = () => {
               style={{ zIndex: 20 }}
             >
               <div className="flex flex-col items-center">
-                <p className="text-white/70 mb-2 text-sm">Scroll to explore</p>
+                <p data-sky-clear="text" className="text-white/70 mb-2 text-sm">Scroll to explore</p>
                 <svg 
                   xmlns="http://www.w3.org/2000/svg"
                   width="20" 

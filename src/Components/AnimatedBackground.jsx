@@ -19,6 +19,8 @@ import { OBSERVER } from '../constants/observer';
 import { sunPosition, nextSunrise, solarTimeline } from '../utils/sun';
 import { moonHorizontal, moonPhase, brightLimbAngle } from '../utils/moon';
 import { setSkyTime, resetSkyTime } from '../utils/skyClock';
+import { setSunDisc } from '../utils/sunDisc';
+import { solvePan } from '../utils/skyFraming';
 import PropTypes from 'prop-types';
 import { useReducedMotion } from 'framer-motion';
 
@@ -226,6 +228,28 @@ const AnimatedBackground = ({ children, still = false }) => {
     // at this latitude. The view turns to face this, so it has to be the real one.
     let sunriseAzimuth = 90;
 
+    /*
+     * The hero's framing. See frameHero, which sets the targets, and
+     * viewAzimuth and the moon's draw call, which spend them.
+     *
+     * `heroPan` is how far the resting view is turned from south so that the
+     * moon at sunset is not behind the headline, in degrees; `moonVeil` is
+     * how far the moon is faded at the top of the page on the nights no turn
+     * can manage that. Each has a target and a value on its way there, because
+     * a camera that jumps is a cut and this page does not cut.
+     *
+     * Stale whenever the night changes: the answer is for one particular moon,
+     * and `framedNight` is which. `painted` is whether a frame has gone out,
+     * because before one has there is nothing to ease from.
+     */
+    let heroPan = 0;
+    let heroPanTarget = 0;
+    let moonVeil = 0;
+    let moonVeilTarget = 0;
+    let framedNight = null;
+    let painted = false;
+    let framingStale = true;
+
     const refreshSunrise = () => {
       const found = nextSunrise(new Date(), OBSERVER);
       // Null above the polar circles in the season where the sun never rises.
@@ -254,6 +278,7 @@ const AnimatedBackground = ({ children, still = false }) => {
        */
       timeline = found ? solarTimeline(found, OBSERVER) : null;
       nightAt = timeline ? timeline[STORY[0][1]].getTime() : sunriseAt - 11 * 3600 * 1000;
+      framingStale = true;
     };
     /*
      * Scroll depth to time — a storyboard, not a formula.
@@ -355,6 +380,11 @@ const AnimatedBackground = ({ children, still = false }) => {
     const SKY_DEEP = [[3, 7, 28], [16, 30, 72]];
 
     const lerp = (a, b, t) => a + (b - a) * t;
+    /** 0 at or below `lo`, 1 at or above `hi`, eased at both ends between. */
+    const smoothstep = (lo, hi, x) => {
+      const t = Math.max(0, Math.min(1, (x - lo) / (hi - lo)));
+      return t * t * (3 - 2 * t);
+    };
     // Two forms because the twilight sky is mixed twice — night toward dawn, and
     // then the result toward the gradient stop above it — and rounding to a CSS
     // string in between loses the second mix's precision at these low values.
@@ -374,7 +404,13 @@ const AnimatedBackground = ({ children, still = false }) => {
     const updateDimensions = () => {
       width = window.innerWidth;
       height = window.innerHeight; // Remove the 1.1 multiplier to prevent extra height
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const ratio = Math.min(window.devicePixelRatio || 1, 2);
+      // The sprites are baked for one ratio, and a sprite drawn at the wrong
+      // one is soft in exactly the way baking them exists to fix. Only a
+      // change of ratio, though: a phone's address bar sliding away is a
+      // resize too, and it changes the height and nothing about the sprites.
+      if (ratio !== dpr) sprites.clear();
+      dpr = ratio;
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
       // Resizing a canvas resets its context state, so the scale has to be
@@ -383,12 +419,14 @@ const AnimatedBackground = ({ children, still = false }) => {
 
       headerHeight = document.querySelector('header')?.getBoundingClientRect().height || 0;
 
-      // The sprites were baked for the old ratio, and a sprite drawn at the
-      // wrong one is soft in exactly the way this change exists to fix.
-      sprites.clear();
-
-      // Recreate stars when dimensions change
-      createStars();
+      // Every star was placed for the old frame. Forgetting when they were
+      // placed makes the next frame place them again, for the moment and the
+      // camera that frame is actually drawing. This used to re-project them
+      // here instead, for the wall clock and a camera facing south — and since
+      // the frame only re-projects when its own time or facing has moved, a
+      // resize left the stars at this afternoon while the moon stayed at
+      // tonight's dusk, until the next scroll put them back.
+      skyNow = -Infinity;
     };
     
     // Star constructor
@@ -497,14 +535,15 @@ const AnimatedBackground = ({ children, still = false }) => {
      * band across the bottom fifth of the page. Solving the stereographic
      * relation for the frame's own half-height gives the angle the bottom edge
      * reaches, and pointing six degrees above that keeps the horizon just out
-     * of shot at any aspect ratio. Tall phone screens see much more vertical
+     * of shot along the middle of the bottom edge at any aspect ratio — on a
+     * wide frame it still curves up into the lower corners. Tall phone screens see much more vertical
      * sky than a laptop does, so this is the one number that cannot be a
      * constant.
      */
     /*
      * How far the view has dropped toward the horizon, in degrees.
      *
-     * The camera is aimed to keep the horizon just under the bottom edge, which
+     * The camera is aimed to keep the horizon just under the middle of the bottom edge, which
      * is right for a page about stars and wrong for the end of this one. The sun
      * comes up at depth 1 by construction — that is what the span is — but "up"
      * means an altitude of zero, and zero was six degrees below the frame. The
@@ -572,18 +611,27 @@ const AnimatedBackground = ({ children, still = false }) => {
      * Smoothstep rather than the squared curve the tilt uses — this one has to
      * arrive as well as leave, and a pan that stops abruptly at the bottom of
      * the page reads as a scroll that ran out rather than a view that settled.
+     *
+     * "Due south" is near enough rather than exact. On the nights the moon at
+     * sunset would stand behind the hero's type, the resting view is turned
+     * a little to one side of south and held there until the turn to the
+     * sunrise takes over — see frameHero. Held, not eased back to south through
+     * the middle of the page, because every degree the camera turns is a frame
+     * in which five thousand stars are projected again, and a sky sliding
+     * sideways behind the case studies is motion nobody asked for.
      */
     const viewAzimuth = (depth) => {
-      if (reduce || still) return VIEW_AZIMUTH;
-      const t = Math.max(0, Math.min(1, (depth - 0.55) / 0.45));
-      const eased = t * t * (3 - 2 * t);
+      if (still) return VIEW_AZIMUTH;
+      const rest = VIEW_AZIMUTH + heroPan;
+      if (reduce) return rest;
+      const eased = smoothstep(0.55, 1, depth);
       // Signed shortest way round, so it turns east through south-east rather
       // than the long way round through west.
-      const delta = ((sunriseAzimuth - VIEW_AZIMUTH + 540) % 360) - 180;
+      const delta = ((sunriseAzimuth - rest + 540) % 360) - 180;
       // The handheld offset rides on top of the storyboard rather than
       // replacing it, so the pan to the sunrise still happens on a phone and
       // the visitor is looking around inside it.
-      return VIEW_AZIMUTH + delta * eased + tiltOffsetRef.current;
+      return rest + delta * eased + tiltOffsetRef.current;
     };
 
     const cameraBasis = (tiltDown = 0, azimuth = VIEW_AZIMUTH) => {
@@ -864,11 +912,6 @@ const AnimatedBackground = ({ children, still = false }) => {
       return segments;
     };
 
-    const createStars = () => {
-      projectSky(Date.now());
-      constellationSegments = projectConstellations();
-    };
-
     // --- Naming ---------------------------------------------------------
     // The sky is real and, until this existed, unprovably so — it looked
     // exactly like a particle field with a good palette. Pointing at a star
@@ -1130,8 +1173,7 @@ const AnimatedBackground = ({ children, still = false }) => {
      * The readout is unaffected: it names the hour, and the hour is true.
      */
     const twilightEnvelope = (depth) => {
-      const t = Math.min(1, Math.max(0, (depth - 0.45) / 0.55));
-      return 0.1 + 0.9 * t * t * (3 - 2 * t);
+      return 0.1 + 0.9 * smoothstep(0.45, 1, depth);
     };
 
     /*
@@ -1189,10 +1231,10 @@ const AnimatedBackground = ({ children, still = false }) => {
      * west and rises in the east, and this camera faces due south, which puts
      * west on the right of the frame and east on the left.
      *
-     * The sun itself is never in shot. The view is tilted to keep the horizon
-     * just below the bottom edge, and through twilight the sun is below that
-     * again, so there is nothing to draw and no sun is drawn. What is drawn is
-     * where its light enters the frame from, which is a real direction.
+     * This is the light rather than the sun. For most of twilight the sun is
+     * under the horizon and there is no disc to draw; what is drawn is where
+     * its light enters the frame from, which is a real direction. The disc
+     * itself is drawSun's, for the stretch at the end where it is up.
      *
      * Past about 110 degrees off-axis the stereographic projection runs away
      * toward infinity, so the angle is clamped before it is projected rather
@@ -1343,24 +1385,47 @@ const AnimatedBackground = ({ children, still = false }) => {
       [-0.38, 0.29, 0.12],   // Mare Humorum
     ];
 
-    const drawMoon = (when, cam, fade) => {
+    /**
+     * Where the moon is in the frame and how large, or null when it is down or
+     * behind the view.
+     *
+     * Found once a frame and handed round rather than worked out inside
+     * drawMoon, because the moon is not the only thing that needs it: whatever
+     * is drawn before the moon has to know where the disc is going to be. See
+     * the star loop and the figures.
+     */
+    const MOON_GLOW = 6.5;
+    // -2, not -1, for the same reason the sun goes to -3: the minutes around
+    // moonset are the ones worth seeing, and cutting it at the horizon makes
+    // it vanish mid-descent rather than set.
+    const MOON_SET_ALTITUDE = -2;
+    /** Disc radius in pixels: the real angular size, times the exaggeration. */
+    const moonRadius = (distance, scale) => Math.atan(1737.4 / distance) * scale * MOON_EXAGGERATION;
+    const placeMoon = (when, cam) => {
       const date = new Date(when);
       const { altitude, azimuth, distance, parallactic } = moonHorizontal(date, OBSERVER);
-      // -2, not -1, for the same reason the sun goes to -3: the minutes around
-      // moonset are the ones worth seeing, and cutting it at the horizon makes
-      // it vanish mid-descent rather than set.
-      if (altitude < -2) return;
+      if (altitude < MOON_SET_ALTITUDE) return null;
 
       const spot = projectBody(altitude, azimuth, cam);
-      if (!spot) return;
+      if (!spot) return null;
+
+      // Angular radius from the actual distance, so perigee really is bigger.
+      const r = moonRadius(distance, cam.scale);
+      // Up, but outside the frame by more than its own glow: nothing to draw
+      // and nothing to hide, and the projection keeps answering for a body a
+      // long way past the edge. MOON_GLOW is the widest halo drawMoon paints.
+      const reach = r * MOON_GLOW;
+      if (spot.x < -reach || spot.x > width + reach || spot.y < -reach || spot.y > height + reach) return null;
+      return { date, x: spot.x, y: spot.y, r, altitude, parallactic };
+    };
+
+    const drawMoon = (moon, fade) => {
+      const { date, x, y, r, altitude, parallactic } = moon;
 
       const { illuminated } = moonPhase(date);
       // Which way the sun is. Not the same question as which way the observer
       // is standing — see the two rotations below.
       const chi = brightLimbAngle(date);
-      // Angular radius from the actual distance, so perigee really is bigger.
-      const angular = Math.atan(1737.4 / distance);
-      const r = angular * cam.scale * MOON_EXAGGERATION;
 
       // A thin crescent carries very little light and a full moon washes out the
       // sky around it; the halo follows the lit fraction rather than being fixed.
@@ -1408,10 +1473,13 @@ const AnimatedBackground = ({ children, still = false }) => {
       const glowTight = `244, ${Math.round(243 - low * 36)}, ${Math.round(232 - low * 84)}`;
 
       context.globalCompositeOperation = 'lighter';
-      haloAt(spot.x, spot.y, r * 6.5, glow, 0.17 * lit * fade);
-      haloAt(spot.x, spot.y, r * 2.2, glowTight, 0.22 * lit * fade);
+      haloAt(x, y, r * MOON_GLOW, glow, 0.17 * lit * fade);
+      haloAt(x, y, r * 2.2, glowTight, 0.22 * lit * fade);
 
-      // The disc occludes: a star behind the moon is behind the moon.
+      // Painted rather than added, so the lit face covers what is behind it.
+      // That is only the lit face — the part in shadow is drawn as almost
+      // nothing, and it is the star loop and the clip on the figures that
+      // keep the sky from showing through it.
       context.globalCompositeOperation = 'source-over';
 
       /*
@@ -1442,7 +1510,7 @@ const AnimatedBackground = ({ children, still = false }) => {
       const surfaceRotation = parallactic * DEG;
 
       context.save();
-      context.translate(spot.x, spot.y);
+      context.translate(x, y);
 
       /*
        * Earthshine — the old moon in the new moon's arms.
@@ -1538,12 +1606,13 @@ const AnimatedBackground = ({ children, still = false }) => {
      * minutes before it sets are the ones worth seeing and cutting it off at
      * exactly zero makes it vanish mid-descent.
      */
+    /** Draws the sun, and returns where its disc went if one was painted. */
     const drawSun = (when, cam, exposure = 1) => {
       const { altitude, azimuth } = sunPosition(new Date(when), OBSERVER);
-      if (altitude < -3) return;
+      if (altitude < -3) return null;
 
       const spot = projectBody(altitude, azimuth, cam);
-      if (!spot) return;
+      if (!spot) return null;
 
       // Reddened as it goes down. Blue scatters out of the beam first and green
       // second, over a path length that grows fast near the horizon — which is
@@ -1600,9 +1669,31 @@ const AnimatedBackground = ({ children, still = false }) => {
        * channels throws the hue away and leaves only the blue deficit behind.
        * On screen it read as khaki.
        *
-       * Drawn opaque, the disc is exactly the colour the atmosphere calculation
-       * says it should be, and the halos bloom around it instead of through it.
+       * Painted rather than added, the disc is exactly the colour the atmosphere
+       * calculation says it should be once it is exposed, and the halos bloom
+       * around it instead of through it.
        */
+      /*
+       * The disc takes the page's exposure, the same as its bloom.
+       *
+       * It was once painted at full strength regardless, on the reasoning that
+       * at the top of the page the sun is below the frame. It is not. The story
+       * opens at sunset, the
+       * horizon curves up into the lower corners of a wide frame, and on a
+       * laptop the disc sat there in the hero: eighty pixels of flat cream
+       * carrying a tenth of its glow, under a sky held at night. A light source
+       * without its bloom is a sticker, and beside a crescent less than half
+       * its width it read as a second, wrong moon.
+       *
+       * In practice this is a switch — dusk is exposed at a tenth and dawn
+       * above eight tenths, and the sun is under the horizon for everything in
+       * between — but it is a ramp so that moving the storyboard cannot make
+       * the disc pop.
+       */
+      context.globalCompositeOperation = 'source-over';
+      const discAlpha = smoothstep(0.25, 0.6, exposure);
+      if (discAlpha < 0.004) return null;
+
       /*
        * Flattened as it nears the horizon, which is the detail that sells it.
        *
@@ -1613,11 +1704,13 @@ const AnimatedBackground = ({ children, still = false }) => {
        * has noticed why, which makes it exactly the kind of thing whose absence
        * reads as wrong without being nameable.
        */
-      context.globalCompositeOperation = 'source-over';
+      context.globalAlpha = discAlpha;
       context.fillStyle = `rgb(${core})`;
       context.beginPath();
       context.ellipse(spot.x, spot.y, r, r * (1 - low * 0.2), 0, 0, TAU);
       context.fill();
+      context.globalAlpha = 1;
+      return { x: spot.x, y: spot.y, r, alpha: discAlpha };
     };
 
     /*
@@ -2029,7 +2122,8 @@ const AnimatedBackground = ({ children, still = false }) => {
       context.fillRect(0, 0, width, height);
 
       // The directional half, over the top of the vertical one. Anchored just
-      // below the bottom edge because that is where the horizon is — the glow
+      // below the bottom edge because that is where the horizon is under the
+      // middle of the frame — the glow
       // enters the frame rather than sitting in it.
       if (glow > 0.01) {
         const gx = Math.max(-width * 0.4, Math.min(width * 1.4, sunGlowX(moment, facing)));
@@ -2048,12 +2142,25 @@ const AnimatedBackground = ({ children, still = false }) => {
     };
     
     // Animation loop
+    let lastFrameAt = 0;
     const animate = (time = 0) => {
       
       // Clear canvas
       context.clearRect(0, 0, width, height);
-      
-      const depth = getDepth();
+
+      /*
+       * Under reduced motion the sky is one frame, and it has to be the same
+       * frame every time it is painted.
+       *
+       * It is painted once and then again only on demand — a pointer move, so
+       * a star can be named, or a resize. The hour was already pinned for those
+       * repaints and nothing else was: they read the live scroll position, so
+       * pointing at a star from the bottom of the page redrew the sky at
+       * sunrise exposure with every star a few hundred pixels up the frame.
+       * The frame somebody asked to have held still changed under their cursor.
+       */
+      const depth = reduce ? 0 : getDepth();
+      const scrollY = reduce ? 0 : window.scrollY;
 
       /*
        * How far into twilight this depth is, computed once and spent three times.
@@ -2071,6 +2178,18 @@ const AnimatedBackground = ({ children, still = false }) => {
       // One camera for the whole frame. The stars are projected through it only
       // when the clock moves on, and the sun and moon every frame, so handing
       // both the same object is what stops them drifting apart from each other.
+      if (framingStale) {
+        framingStale = false;
+        frameHero();
+      }
+      const elapsed = Math.min(100, Math.max(0, time - lastFrameAt));
+      lastFrameAt = time;
+      // Time-based, so a 120Hz display does not turn the sky twice as fast.
+      // Under reduced motion there is no "on its way": the frame is the answer.
+      const settle = reduce ? 1 : 1 - Math.exp(-elapsed / 320);
+      heroPan = Math.abs(heroPanTarget - heroPan) < 0.02 ? heroPanTarget : heroPan + (heroPanTarget - heroPan) * settle;
+      moonVeil = Math.abs(moonVeilTarget - moonVeil) < 0.004 ? moonVeilTarget : moonVeil + (moonVeilTarget - moonVeil) * settle;
+
       const facing = viewAzimuth(depth);
       const cam = cameraBasis(horizonTilt(depth), facing);
 
@@ -2081,17 +2200,15 @@ const AnimatedBackground = ({ children, still = false }) => {
       const starVisibility = Math.max(0.05, 1 - Math.pow(dawn, 2.2) * 0.98);
 
       fillBackground(depth, dawn, when, cam);
-      
-      const scrollYForSky = window.scrollY;
-      
+
       // The glow and the nebula are sky, so they belong under the stars.
       // They used to be painted last, which meant a 20%-opacity wash across
       // the whole canvas went over the top of everything — enough to fog out
       // a magnitude-5 star drawn at alpha 0.35 and under a pixel wide. The
       // field was being rendered correctly the whole time and then covered up.
       const gradient = context.createRadialGradient(
-        width / 2, height / 2 - scrollYForSky, 0,
-        width / 2, height / 2 - scrollYForSky, Math.max(width, height) / 1.5
+        width / 2, height / 2 - scrollY, 0,
+        width / 2, height / 2 - scrollY, Math.max(width, height) / 1.5
       );
       // Was 0.2. Lifting the black is the one thing that cannot be undone by
       // brightening the stars: contrast is a ratio, so a wash that raises the
@@ -2102,9 +2219,7 @@ const AnimatedBackground = ({ children, still = false }) => {
       context.fillStyle = gradient;
       context.fillRect(0, 0, width, height);
       
-      drawNebula(context, width, height, scrollYForSky, depth);
-      
-      const scrollY = window.scrollY;
+      drawNebula(context, width, height, scrollY, depth);
 
       // Re-project when the sky has actually moved.
       //
@@ -2134,9 +2249,8 @@ const AnimatedBackground = ({ children, still = false }) => {
       // hundreds of times longer to match. Keyed on time alone, the stars would
       // lag behind a sun and moon that are re-projected every frame, and the
       // sky would visibly shear.
-      const wanted = timeAtDepth(depth);
-      if (Math.abs(wanted - skyNow) > 20000 || Math.abs(facing - projectedFacing) > 0.25) {
-        skyNow = wanted;
+      if (Math.abs(when - skyNow) > 20000 || Math.abs(facing - projectedFacing) > 0.25) {
+        skyNow = when;
         projectSky(skyNow, cam);
         constellationSegments = projectConstellations(cam);
         projectedFacing = facing;
@@ -2145,6 +2259,10 @@ const AnimatedBackground = ({ children, still = false }) => {
         // then said quarter past one over a sky seventeen hours later.
         setSkyTime(skyNow);
       }
+
+      // Placed here, ahead of everything it has to hide. See placeMoon.
+      const moon = placeMoon(when, cam);
+      const moonR2 = moon ? moon.r * moon.r : 0;
 
       // The figures, under everything, at the edge of visible. They are there
       // for the moment somebody recognises Orion, not to be read.
@@ -2156,6 +2274,15 @@ const AnimatedBackground = ({ children, still = false }) => {
       // Faded with the stars they connect. A figure outlining stars that twilight
       // has already washed out is a diagram, not a constellation.
       context.lineWidth = 1;
+      // Not through the moon. The lit face would paint over a figure anyway,
+      // but the dark limb is drawn as next to nothing, and a line of Taurus
+      // running across the shadowed half says the moon is a ring.
+      if (moon) {
+        context.beginPath();
+        context.rect(0, 0, width, height);
+        context.arc(moon.x, moon.y, moon.r, 0, TAU);
+        context.clip('evenodd');
+      }
       context.translate(0, -scrollY * 0.06);
       /*
        * They were drawn at 0.075 alpha and nothing else, which meant that in
@@ -2220,7 +2347,10 @@ const AnimatedBackground = ({ children, still = false }) => {
       // instead of adding to it.
       context.globalCompositeOperation = 'lighter';
 
-      const seconds = time * 0.001;
+      // Twinkle runs on this. A held frame is repainted when a star is pointed
+      // at, and with the clock running each repaint caught the shimmer at a
+      // different instant — the stars flickered under the cursor.
+      const seconds = reduce ? 0 : time * 0.001;
       // Nearest named star to the pointer, found in the loop that is already
       // computing every drawn position rather than in a pass of its own.
       let nearest = null;
@@ -2234,6 +2364,22 @@ const AnimatedBackground = ({ children, still = false }) => {
         // page.
         const y = star.y - scrollY * (0.02 + sprite.half * 0.004);
         if (y + sprite.half < 0 || y - sprite.half > height) continue;
+
+        /*
+         * A star behind the moon is behind the moon — all of the moon.
+         *
+         * The lit face is painted and covers whatever is under it. The rest of
+         * the disc is in shadow and drawn as a trace of earthshine or nothing,
+         * so stars drawn first shone straight through it: two of them inside
+         * the dark half of a quarter moon, which is the one place in the sky a
+         * star cannot be. Tested against where the star is drawn rather than
+         * where it was projected, because the parallax above has moved it.
+         */
+        if (moon) {
+          const mx = star.x - moon.x;
+          const my = y - moon.y;
+          if (mx * mx + my * my < moonR2) continue;
+        }
 
         if (pointer && star.label) {
           const dx = star.x - pointer.x;
@@ -2270,12 +2416,21 @@ const AnimatedBackground = ({ children, still = false }) => {
 
       // The moon dims as the sky brightens, but nothing like as fast as a star:
       // it is routinely visible in a blue afternoon, which is the whole reason
-      // people are surprised to see it there. The sun does not dim at all.
-      drawMoon(when, cam, 0.35 + starVisibility * 0.65);
-      // The sun's bloom is twilight too, so it follows the same exposure. The
-      // disc does not: if the sun is up it is up, and at the top of the page it
-      // is below the frame anyway.
-      drawSun(when, cam, dawn);
+      // people are surprised to see it there.
+      // And on the nights it could not be framed clear of the hero's type it is
+      // held back to a ghost at the top of the page, and let go as the type
+      // scrolls away from it. See frameHero. Under reduced motion the frame is
+      // held at the top of the page, so on those nights it stays a ghost.
+      if (moon) {
+        const veiled = moonVeil * (1 - smoothstep(0, height * 0.55, scrollY));
+        drawMoon(moon, (0.35 + starVisibility * 0.65) * (1 - MOON_VEIL * veiled));
+      }
+      // Bloom and disc both follow the twilight exposure. See drawSun.
+      const sun = drawSun(when, cam, dawn);
+      // The footer has a scrim lying over this part of the frame, and it needs
+      // to know where not to. The waterline goes with it because the sea is
+      // drawn over the lower half of the disc. See sunDisc.js.
+      setSunDisc(sun && { ...sun, horizon: projectBody(0, cam.azimuth, cam)?.y ?? height });
       // After the sun, because cloud is in front of it — that is what a lit
       // underside means. They sit above it in the sky rather than across it, so
       // the disc stays clear and the banks take the light off it.
@@ -2298,6 +2453,7 @@ const AnimatedBackground = ({ children, still = false }) => {
       }
       if (hover && hoverAlpha > 0.01) drawLabel(context, hover);
 
+      painted = true;
 
       // Under reduced motion the scene is painted once and left static: the
       // starfield still reads as a backdrop, but nothing drifts or streaks.
@@ -2366,10 +2522,132 @@ const AnimatedBackground = ({ children, still = false }) => {
     // A fixed canvas needs no scroll handling at all. Removing the one line is
     // the whole fix.
 
+    /*
+     * Sizing a canvas clears it. With the loop running the next frame paints
+     * over that and nobody sees it; under reduced motion there is no next
+     * frame, so a resize left the sky blank for the rest of the visit — and on
+     * a phone the address bar sliding away on the first scroll is a resize.
+     */
+    let resizeSettled = null;
+    const onResize = () => {
+      updateDimensions();
+      requestPaintIfStill();
+      // The framing measures the page, and a window being dragged is a resize
+      // every frame. Once, when it stops.
+      clearTimeout(resizeSettled);
+      resizeSettled = setTimeout(reframe, 150);
+    };
+
+    /*
+     * Keeping the moon out from behind the hero.
+     *
+     * The moon is where the ephemeris puts it, and around first quarter at
+     * sunset that is due south and half way up: the centre of a south-facing
+     * frame, which is where the headline is. Six nights in thirty on a laptop,
+     * and on those nights the first screen had a half moon behind the name or
+     * straddling a button.
+     *
+     * Nothing honest can be done to the moon. But "the view faces south" was a
+     * choice, so on those nights it faces a little to one side instead: the
+     * smallest turn that puts the whole disc in clear sky, found by skyFraming
+     * from the hero's own measured boxes. Usually a few degrees. Where no turn
+     * of a reasonable size works — a phone, mostly, where the type fills the
+     * frame and the turn pivots about a zenith that is also in it — the moon is
+     * left where it is and held back to a ghost until the type has scrolled
+     * off it, which is the same thing a photographer does with exposure.
+     *
+     * It measures what is on the page rather than knowing the layout, so it
+     * has to be run again when the layout moves: on resize, and when the fonts
+     * arrive. The answer in effect before anything has been painted is taken
+     * whole; any later one is eased to, and solvePan only gives a different
+     * answer when the one in effect has stopped working.
+     *
+     * What it measures is where things are laid out, not where they are. The
+     * first look happens while the hero is on its way in — blocks sprung up
+     * from below, words rising into their lines, a scroll offset if the page
+     * was reloaded half way down — and a moon parked neatly above where the
+     * tagline is passing through is a moon touching where it comes to rest.
+     * See laidOut.
+     */
+    const MOON_VEIL = 0.82;
+    const FRAMING_GAP = 20;
+    /**
+     * An element's box as layout placed it, in page coordinates, before any
+     * transform. offsetTop and offsetLeft do not see transforms — its own or
+     * an ancestor's — which is the whole reason to add them up by hand.
+     */
+    const laidOut = (element) => {
+      let left = 0;
+      let top = 0;
+      for (let node = element; node; node = node.offsetParent) {
+        left += node.offsetLeft + (node === element ? 0 : node.clientLeft);
+        top += node.offsetTop + (node === element ? 0 : node.clientTop);
+      }
+      return { left, top, right: left + element.offsetWidth, bottom: top + element.offsetHeight };
+    };
+    const frameHero = () => {
+      if (still) return;
+
+      const moon = moonHorizontal(new Date(nightAt), OBSERVER);
+      const rects = [];
+      if (moon.altitude >= MOON_SET_ALTITUDE) {
+        if (headerHeight) rects.push({ left: 0, top: 0, right: width, bottom: headerHeight });
+        const range = document.createRange();
+        for (const element of document.querySelectorAll('[data-sky-clear]')) {
+          // offsetParent is an HTMLElement idea; an SVG has no offsets to add.
+          if (!(element instanceof HTMLElement) || !element.offsetWidth) continue;
+          const box = laidOut(element);
+          if (element.dataset.skyClear === 'text') {
+            // Type is measured as type: a centred headline's box is the width
+            // of its column, and most of that is sky. Only the width, though.
+            // The words inside are animated into place one at a time, so the
+            // height of the ink is not to be trusted until they have landed,
+            // and the element's own height is the lines it will fill.
+            range.selectNodeContents(element);
+            const ink = range.getBoundingClientRect();
+            const drift = element.getBoundingClientRect().left - box.left;
+            if (ink.width) {
+              box.left = ink.left - drift;
+              box.right = ink.right - drift;
+            }
+          }
+          rects.push(box);
+        }
+      }
+
+      let pan = 0;
+      let clear = true;
+      if (rects.length) {
+        ({ pan, clear } = solvePan({
+          project: (turn) => projectBody(moon.altitude, moon.azimuth, cameraBasis(0, VIEW_AZIMUTH + turn)),
+          radius: moonRadius(moon.distance, cameraBasis().scale),
+          rects,
+          width,
+          height,
+          margin: FRAMING_GAP,
+          // A turn chosen for last night's moon has no claim on tonight's.
+          current: framedNight === nightAt ? heroPanTarget : null,
+        }));
+      }
+
+      framedNight = nightAt;
+      heroPanTarget = pan;
+      moonVeilTarget = clear ? 0 : 1;
+      if (!painted) {
+        heroPan = heroPanTarget;
+        moonVeil = moonVeilTarget;
+      }
+    };
+    const reframe = () => {
+      framingStale = true;
+      requestPaintIfStill();
+    };
+    let mounted = true;
+    document.fonts?.ready.then(() => { if (mounted) reframe(); });
+
     // Initialize
     updateDimensions();
-    fillBackground(getDepth()); // Ensure the background is filled immediately
-    window.addEventListener('resize', updateDimensions);
+    window.addEventListener('resize', onResize);
     // Touch devices have no hover, and a label that appears under your thumb
     // and follows it around is not the feature.
     if (finePointer) {
@@ -2391,7 +2669,10 @@ const AnimatedBackground = ({ children, still = false }) => {
       // Module state outlives this component; leaving a scrolled time behind
       // would have the next mount's readouts open on a stale hour.
       resetSkyTime();
-      window.removeEventListener('resize', updateDimensions);
+      setSunDisc(null);
+      mounted = false;
+      clearTimeout(resizeSettled);
+      window.removeEventListener('resize', onResize);
       window.removeEventListener('pointermove', onPointerMove);
       document.documentElement.removeEventListener('pointerleave', onPointerLeave);
       window.removeEventListener('pointerdown', onPointerDown);

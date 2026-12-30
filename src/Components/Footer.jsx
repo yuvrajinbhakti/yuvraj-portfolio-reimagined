@@ -7,6 +7,7 @@ import { HAS_PRESENCE_RELAY } from '../utils/presenceTransport';
 // The same city and the same clock the sky in the background is drawn for.
 // Two independent copies of "where he is" is how one of them ends up wrong.
 import { OBSERVER, formatLocalTime } from '../constants/observer';
+import useSunWindow from '../hooks/useSunWindow';
 
 // The nav links that used to live here duplicated a bar that is fixed to the
 // top of every page — the visitor could already see them without scrolling. A
@@ -112,6 +113,8 @@ const Footer = () => {
   const currentYear = new Date().getFullYear();
   const [copied, setCopied] = useState(false);
   const timer = useRef(null);
+  const scrimRef = useRef(null);
+  useSunWindow(scrimRef);
 
   // Ticks on the minute rather than every second: a seconds display is a
   // moving element in the corner of every page, which is exactly the kind of
@@ -178,18 +181,22 @@ const Footer = () => {
           nothing. Full-white type sits at 14:1. The fainter decorative type is
           under AA either way and moves by a third of a point.
 
-          It also stops thickening and thins out again over the last stretch,
-          which is the part that stops looking like a scrim and starts looking
-          like a horizon. The sun is drawn where the sun actually is at the
-          moment the bottom of the page represents, and at full depth that is
-          sitting on the horizon — below the last line of type, which measures
-          out at 88% of this element's height. A scrim that went on deepening to
-          the bottom edge was covering only the sunrise by then, and covering it
-          at seventy per cent: the disc composited to rgb(95,75,45), a khaki
-          smudge. Everything above 86% still gets the full weight, because that
-          is where the words are. */}
+          It also thins out again over the last stretch, so the water at the
+          very bottom of the page keeps some of its light.
+
+          That thinning was once meant to uncover the sun as well, and it never
+          could. It is a percentage of this element's height, and the sun is
+          wherever the ephemeris and the projection put it: on a 1440x900
+          window the horizon crosses at 71% and the closing sentence sits on
+          the 90% stop, so the disc was under the thickest part of the scrim
+          and came through as rgb(112,93,70) — khaki, on the frame the whole
+          page is a run-up to. No set of stops fixes that for more than one
+          window size. So the gradient no longer tries: useSunWindow cuts a
+          hole in it where the canvas says the disc is, as far as the nearest
+          line of type allows. See the hook, and .footer-scrim in index.css. */}
       <div
-        className="pointer-events-none absolute inset-0 -top-24 bg-[linear-gradient(to_bottom,transparent_0%,rgba(26,14,12,0.5)_55%,rgba(26,14,12,0.8)_90%,rgba(26,14,12,0.2)_95%,rgba(26,14,12,0.16)_100%)]"
+        ref={scrimRef}
+        className="footer-scrim pointer-events-none absolute inset-0 -top-24 bg-[linear-gradient(to_bottom,transparent_0%,rgba(26,14,12,0.5)_55%,rgba(26,14,12,0.8)_90%,rgba(26,14,12,0.2)_95%,rgba(26,14,12,0.16)_100%)]"
         aria-hidden="true"
       />
       <div className="relative">

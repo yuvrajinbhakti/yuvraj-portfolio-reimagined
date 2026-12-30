@@ -1262,6 +1262,32 @@ body:has(.card[data-color="green"]:hover) {
   opacity: 0;
 }
 
+/* The footer's scrim, with a window in it for the sunrise. The variables are
+   written by useSunWindow from where the canvas has drawn the disc; without
+   the attribute there is no mask and the scrim is whole, which is the state
+   for every page and every moment that has no sun behind it.
+
+   Two layers, added together. The first is the hole: see-through to
+   --sun-veil at the disc, feathering back to solid. The second is solid from
+   the waterline down, which closes the lower half of the hole — the sea is in
+   front of the sun there, and the footer's last lines are in front of the sea. */
+.footer-scrim[data-sun] {
+  --sun-window: radial-gradient(
+    circle at var(--sun-x) var(--sun-y),
+    rgb(0 0 0 / var(--sun-veil)) var(--sun-inner),
+    #000 var(--sun-outer)
+  );
+  --sun-waterline: linear-gradient(
+    to bottom,
+    transparent calc(var(--sun-horizon) - 1px),
+    #000 var(--sun-horizon)
+  );
+  -webkit-mask-image: var(--sun-window), var(--sun-waterline);
+  mask-image: var(--sun-window), var(--sun-waterline);
+  -webkit-mask-composite: source-over;
+  mask-composite: add;
+}
+
 /*
  * The timeline icons sat outside their own circles.
  *
