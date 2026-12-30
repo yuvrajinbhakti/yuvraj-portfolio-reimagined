@@ -228,21 +228,29 @@ const Home = () => {
             </motion.div>
 
             {/* What the background actually is.
-                Bottom-left of the hero, in the container's own gutter — which
-                also clears the fixed audio button in the page corner, the
-                reason this is not simply pinned to the viewport edge. Desktop
-                only: on a phone the two would collide, and the hover naming it
-                hints at needs a pointer anyway. */}
+                Bottom-left of the hero, beside the audio button rather than in
+                the container's gutter. The gutter was the first answer and it
+                only clears the button on a window comfortably wider than a
+                breakpoint: at 768, 1024, 1280 and 1536 exactly — which is most
+                laptops — the gutter is 32px and the button occupies 24 to 68,
+                so the caption's link sat underneath it. Offset from the hero's
+                own edge instead, it is the same distance from the button at
+                every width.
+
+                The width is whatever is left before the scroll hint in the
+                middle of the same row, so a long moon line wraps on a tablet
+                instead of running into it.
+
+                md and up. Below that the space between the audio button and
+                the scroll hint is too narrow to hold the caption at all. */}
             <motion.div
-              className="absolute bottom-8 left-0 right-0 hidden md:block"
+              className="absolute bottom-8 left-[5.5rem] max-w-[calc(50vw-10.5rem)] hidden md:block"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 2.4, duration: 0.8 }}
               style={{ zIndex: 20 }}
             >
-              <div className="container mx-auto px-4 md:px-8">
-                <SkyReadout />
-              </div>
+              <SkyReadout />
             </motion.div>
 
             {/* Scroll Indicator */}
@@ -318,10 +326,9 @@ const Home = () => {
           <section id="contact" className="scroll-mt-20"><Contact /></section>
         </div>
         
-        {/* Sound control — the only persistent floating element left, and
-            deliberately quiet about it. It used to be a solid blue disc when
-            playing, which made a secondary control the loudest thing on the
-            page. Now it recedes until you look for it.
+        {/* Sound control — deliberately quiet about it. It used to be a solid
+            blue disc when playing, which made a secondary control the loudest
+            thing on the page. Now it recedes until you look for it.
             alt="" because the button already carries the accessible name;
             labelling the image too made screen readers announce it twice. */}
         <div className="fixed bottom-4 left-4 md:bottom-6 md:left-6 z-50">

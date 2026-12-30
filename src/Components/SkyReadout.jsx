@@ -123,12 +123,12 @@ const SkyReadout = () => {
   }, []);
 
   return (
-    <div className="font-mono text-[11px] leading-relaxed text-white/40 select-none">
+    <div className="font-mono text-[11px] leading-relaxed text-white/65 select-none">
       <p>
         {OBSERVER.city}
-        <span className="text-white/25"> · </span>
+        <span className="text-white/40"> · </span>
         <span className="tabular-nums">{state.time}</span>
-        <span className="text-white/25"> IST</span>
+        <span className="text-white/55"> IST</span>
         {/* The one word that keeps this honest. Without it the line reads as a
             report of the current time, and it is not one: the page shows the
             night that ends at the next sunrise, so the hour named here is an
@@ -137,14 +137,14 @@ const SkyReadout = () => {
             it — that stopped being true when the top of the page became
             nightfall, and a label that survives the thing it described is just
             a wrong label. */}
-        {state.shifted && <span className="text-white/25"> · tonight</span>}
+        {state.shifted && <span className="text-white/55"> · tonight</span>}
       </p>
       {/* Nothing bright enough is up — which happens, and saying so is better
           than promoting a star nobody has heard of to keep the line full. The
           two wordings exist because "right now" stops being true the moment the
           scroll has moved the sky, and this is the sentence whose whole job is
           to be true. */}
-      <p className="text-white/30">
+      <p className="text-white/60">
         {state.star
           ? `${state.star.name}, ${state.star.altitude}° above the ${state.star.direction}`
           : 'the sky above, at that hour'}
@@ -153,7 +153,7 @@ const SkyReadout = () => {
           is the one carried away. Only rendered while the moon is up — see
           currentMoon. */}
       {state.moon && (
-        <p className="text-white/30">
+        <p className="text-white/60">
           {`${state.moon.phase}, ${state.moon.percent}% lit, ${state.moon.altitude}° above the ${state.moon.direction}`}
         </p>
       )}
@@ -162,7 +162,7 @@ const SkyReadout = () => {
           instruction anyone reaching this by keyboard or voice can follow. The
           two lines above stay readable, because what the background *is* is
           worth knowing however you are reading. */}
-      <p aria-hidden="true" className="mt-1 hidden text-white/20 [@media(pointer:fine)]:block">
+      <p aria-hidden="true" className="mt-1 hidden text-white/55 [@media(pointer:fine)]:block">
         point at a star to name it
       </p>
       {/* The claim, and where it is substantiated. The two lines above assert
@@ -172,7 +172,7 @@ const SkyReadout = () => {
       <p className="mt-1">
         <Link
           to="/work/the-sky"
-          className="inline-flex items-center min-h-[44px] -my-3 text-white/35 hover:text-white transition-colors underline decoration-white/15 underline-offset-4 hover:decoration-blue-400"
+          className="inline-flex items-center min-h-[44px] -my-3 text-white/65 hover:text-white transition-colors underline decoration-white/30 underline-offset-4 hover:decoration-blue-400"
         >
           what this sky is, and how to check it →
         </Link>

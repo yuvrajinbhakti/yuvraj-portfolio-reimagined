@@ -136,7 +136,7 @@ const MoneyZoldMark = () => (
 /* --------------------------------------------------------------- diagrams */
 
 const frame = 'w-full rounded-xl border border-white/10 bg-white/[0.03] p-4 md:p-6';
-const caption = 'mt-3 text-[11px] leading-relaxed text-white/45';
+const caption = 'mt-3 text-[11px] leading-relaxed text-white/60';
 const label = 'fill-white/45 text-[9px]';
 const stroke = 'stroke-white/25';
 

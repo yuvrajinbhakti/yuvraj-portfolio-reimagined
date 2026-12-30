@@ -252,7 +252,7 @@ const AlsoBuilt = () => {
   const rest = projects.slice(FEATURED_COUNT).filter((p) => p.source_code_link);
   if (rest.length === 0) return null;
   return (
-    <p className="mt-10 text-center text-sm text-white/45 leading-relaxed">
+    <p className="mt-10 text-center text-sm text-white/60 leading-relaxed">
       <span className="text-white/60">Also on GitHub:</span>{' '}
       {rest.map((p, i) => (
         <span key={p.id}>

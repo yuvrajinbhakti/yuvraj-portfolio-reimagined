@@ -1245,6 +1245,23 @@ body:has(.card[data-color="green"]:hover) {
   .cursor-pill__body { transition: none; }
 }
 
+/* The sky clock shares this corner. It follows the pill in the document, so
+   the sibling combinator is all the coordination the two need: beside the pill
+   while the pill exists, out of the way while it is open. 4rem is the pill's
+   own footprint — 1rem of inset, two of width — and one more of air. */
+.cursor-pill ~ .sky-clock {
+  right: 4rem;
+}
+
+.sky-clock__words {
+  transition: opacity var(--dur-fast) linear;
+}
+
+.cursor-pill:hover ~ .sky-clock .sky-clock__words,
+.cursor-pill:focus-within ~ .sky-clock .sky-clock__words {
+  opacity: 0;
+}
+
 /*
  * The timeline icons sat outside their own circles.
  *

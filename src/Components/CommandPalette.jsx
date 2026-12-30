@@ -520,7 +520,7 @@ const CommandPalette = ({ onClose }) => {
             onChange={(event) => setQuery(event.target.value)}
             onKeyDown={onKeyDown}
             placeholder={listening ? 'Listening… say where you want to go' : 'Search pages, projects, case studies…'}
-            className="command-palette__input flex-1 bg-transparent py-4 text-base text-white placeholder:text-white/35 outline-none"
+            className="command-palette__input flex-1 bg-transparent py-4 text-base text-white placeholder:text-white/50 outline-none"
             role="combobox"
             aria-expanded="true"
             aria-controls="command-palette-list"
@@ -545,7 +545,7 @@ const CommandPalette = ({ onClose }) => {
               className={`relative shrink-0 w-7 h-7 rounded-md flex items-center justify-center transition-colors ${
                 listening
                   ? 'bg-blue-500/20 text-blue-300'
-                  : 'text-white/40 hover:text-white/80 hover:bg-white/5'
+                  : 'text-white/60 hover:text-white/80 hover:bg-white/5'
               }`}
             >
               <svg
@@ -578,7 +578,7 @@ const CommandPalette = ({ onClose }) => {
           <button
             type="button"
             onClick={onClose}
-            className="shrink-0 text-[11px] text-white/40 hover:text-white/80 border border-white/15 hover:border-white/30 rounded px-1.5 h-[1.375rem] transition-colors"
+            className="shrink-0 text-[11px] text-white/60 hover:text-white/80 border border-white/15 hover:border-white/30 rounded px-1.5 h-[1.375rem] transition-colors"
           >
             esc
           </button>
@@ -596,7 +596,7 @@ const CommandPalette = ({ onClose }) => {
             </p>
           )}
           {flat.length === 0 ? (
-            <p className="px-4 py-8 text-center text-sm text-white/45">
+            <p className="px-4 py-8 text-center text-sm text-white/60">
               Nothing matches <span className="text-white/80">“{query.trim()}”</span>. Try a project
               name, a technology, or a word from a case study.
             </p>
@@ -611,7 +611,7 @@ const CommandPalette = ({ onClose }) => {
                 {heading && (
                   <p
                     id={`cmd-group-${heading}`}
-                    className="px-4 pt-2 pb-1 text-[11px] uppercase tracking-label text-white/35 font-semibold"
+                    className="px-4 pt-2 pb-1 text-[11px] uppercase tracking-label text-white/60 font-semibold"
                   >
                     {heading}
                   </p>
@@ -654,7 +654,7 @@ const CommandPalette = ({ onClose }) => {
                           <Highlighted text={entry.item.title} ranges={entry.ranges} />
                         </span>
                         {entry.item.subtitle && (
-                          <span className="block truncate text-xs text-white/45 mt-0.5">
+                          <span className="block truncate text-xs text-white/60 mt-0.5">
                             {entry.item.subtitle}
                           </span>
                         )}
@@ -664,7 +664,7 @@ const CommandPalette = ({ onClose }) => {
                       ) : (
                         <>
                           {entry.item.hint && (
-                            <span className="shrink-0 hidden sm:block text-[11px] text-white/30">
+                            <span className="shrink-0 hidden sm:block text-[11px] text-white/55">
                               {entry.item.hint}
                             </span>
                           )}
@@ -679,7 +679,7 @@ const CommandPalette = ({ onClose }) => {
           )}
         </div>
 
-        <div className="hidden sm:flex items-center gap-4 px-4 py-2.5 border-t border-white/10 text-[11px] text-white/35">
+        <div className="hidden sm:flex items-center gap-4 px-4 py-2.5 border-t border-white/10 text-[11px] text-white/60">
           <span className="flex items-center gap-1.5">
             <Key>↑</Key>
             <Key>↓</Key>
@@ -693,7 +693,7 @@ const CommandPalette = ({ onClose }) => {
             <Key>esc</Key>
             close
           </span>
-          {SPEECH_SUPPORTED && <span className="ml-auto text-white/30">or say it</span>}
+          {SPEECH_SUPPORTED && <span className="ml-auto text-white/55">or say it</span>}
         </div>
       </motion.div>
 

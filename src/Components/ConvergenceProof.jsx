@@ -41,12 +41,12 @@ const Example = ({ example }) => {
 
   return (
     <div className="mt-4 rounded-lg border border-rose-400/25 bg-rose-950/25 p-3 sm:p-4 text-left font-mono text-[11px] sm:text-xs leading-relaxed">
-      <div className="text-white/45">document</div>
+      <div className="text-white/60">document</div>
       <div className="text-white/90 break-all">{JSON.stringify(doc)}</div>
-      <div className="mt-2 text-white/45">the two edits, made at the same moment</div>
+      <div className="mt-2 text-white/60">the two edits, made at the same moment</div>
       <div className="text-white/80">you · {op(a)}</div>
       <div className="text-white/80">them · {op(b)}</div>
-      <div className="mt-2 text-white/45">and where each of you ended up</div>
+      <div className="mt-2 text-white/60">and where each of you ended up</div>
       <div className="text-rose-300 break-all">yours · {JSON.stringify(left)}</div>
       <div className="text-rose-300 break-all">theirs · {JSON.stringify(right)}</div>
     </div>
@@ -124,11 +124,11 @@ const ConvergenceProof = () => {
       </p>
 
       <div className="mt-4 rounded-lg border border-white/10 bg-black/30 p-3 sm:p-4 font-mono text-[11px] sm:text-xs leading-relaxed">
-        <div className="text-white/45">both of you start from</div>
+        <div className="text-white/60">both of you start from</div>
         <div className="text-white/90">&quot;cat&quot;</div>
         <div className="mt-2 text-white/80">you · insert &quot;s&quot; at 3</div>
         <div className="text-white/80">them · delete 1 at 0</div>
-        <div className="mt-2 text-white/45">either order has to give</div>
+        <div className="mt-2 text-white/60">either order has to give</div>
         <div className="text-emerald-300">&quot;ats&quot;</div>
       </div>
 
@@ -221,7 +221,7 @@ const ConvergenceProof = () => {
         )}
       </div>
 
-      <p className="mt-4 text-white/40 text-xs leading-relaxed">
+      <p className="mt-4 text-white/60 text-xs leading-relaxed">
         Runs the published{' '}
         <a
           href="https://www.npmjs.com/package/ot-core"

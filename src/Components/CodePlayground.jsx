@@ -428,7 +428,7 @@ const CodePlayground = () => {
                 />
                 
                 {/* Professional Line Numbers */}
-                <div className="absolute top-0 left-0 w-14 h-full bg-white/5 border-r border-white/10 flex flex-col text-xs text-white/35 pt-4 overflow-hidden select-none">
+                <div className="absolute top-0 left-0 w-14 h-full bg-white/5 border-r border-white/10 flex flex-col text-xs text-white/50 pt-4 overflow-hidden select-none">
                   {code[activeTab].split('\n').map((_, index) => (
                     <div key={index} className="h-5 flex items-center justify-end pr-3 leading-relaxed font-mono">
                       {index + 1}
@@ -518,11 +518,11 @@ const CodePlayground = () => {
               it. On a phone they overflowed the footer and described keys the
               visitor does not have. */}
           <div className="hidden sm:flex items-center gap-4">
-            <div className="flex items-center gap-2 text-white/35">
+            <div className="flex items-center gap-2 text-white/60">
               <kbd className="px-1.5 py-0.5 bg-white/5 rounded text-xs">Ctrl+Enter</kbd>
               <span>Run</span>
             </div>
-            <div className="flex items-center gap-2 text-white/35">
+            <div className="flex items-center gap-2 text-white/60">
               <kbd className="px-1.5 py-0.5 bg-white/5 rounded text-xs">Ctrl+F</kbd>
               <span>Fullscreen</span>
             </div>

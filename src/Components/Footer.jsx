@@ -88,7 +88,7 @@ const CursorSetting = () => {
       role="switch"
       aria-checked={enabled}
       onClick={() => setEnabled(!enabled)}
-      className="group inline-flex items-center gap-2 py-1.5 -my-1.5 text-white/40 hover:text-white/80 transition-colors"
+      className="group inline-flex items-center gap-2 py-1.5 -my-1.5 text-white/60 hover:text-white/90 transition-colors"
       title={CURSOR_EXPLANATION}
     >
       <span
@@ -227,12 +227,12 @@ const Footer = () => {
               </p>
               {/* Real, and true right now — which is the whole reason it earns a
                   place here rather than another line of copy. */}
-              <p className="mt-4 text-white/35 text-xs flex items-center gap-2">
+              <p className="mt-4 text-white/65 text-xs flex items-center gap-2">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-400/70" aria-hidden="true" />
                 {OBSERVER.city}
                 <span aria-hidden="true">&middot;</span>
                 <time className="font-mono tabular-nums">{localTime}</time>
-                <span className="text-white/25">local time</span>
+                <span className="text-white/60">local time</span>
               </p>
             </div>
 
@@ -275,7 +275,7 @@ const Footer = () => {
                     rel="noopener noreferrer"
                     className="group inline-flex w-fit items-center gap-2.5 min-h-[44px] py-1 -my-1 text-white/65 hover:text-white transition-colors duration-200 text-sm"
                   >
-                    <span className="text-white/35 transition-colors group-hover:text-blue-300" aria-hidden="true">
+                    <span className="text-white/50 transition-colors group-hover:text-blue-300" aria-hidden="true">
                       {social.icon}
                     </span>
                     {social.name}
@@ -291,7 +291,7 @@ const Footer = () => {
               claims that would otherwise be hardest to believe. It sits here,
               last, because it is a summary and not a headline — a reader who
               has scrolled the whole night has already seen both proofs work. */}
-          <p className="mt-10 max-w-2xl text-sm text-white/45 leading-relaxed">
+          <p className="mt-10 max-w-2xl text-sm text-white/60 leading-relaxed">
             <span className="text-white/75">This site never asks you to trust it.</span>{' '}
             The sky behind it is a real catalogue at a real hour —{' '}
             <Link
@@ -331,7 +331,7 @@ const Footer = () => {
               <span
                 aria-live="polite"
                 className={`text-xs transition-opacity duration-200 ${
-                  copied ? 'text-emerald-300 opacity-100' : 'text-white/40 opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100'
+                  copied ? 'text-emerald-300 opacity-100' : 'text-white/60 opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100'
                 }`}
               >
                 {copied ? 'copied' : 'click to copy'}

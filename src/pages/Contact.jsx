@@ -50,12 +50,12 @@ const CAN_SEND = Boolean(isEmailJSConfigured());
 // inset shadow is what makes it read as a well to type into rather than a
 // tile, and focus lifts the border to the accent and adds a soft halo.
 const field =
-  "w-full min-h-[44px] px-4 py-3 rounded-lg bg-white/[0.05] border border-white/[0.14] text-white placeholder:text-white/30 shadow-[inset_0_1px_2px_rgba(0,0,0,0.28)] focus:outline-none focus:border-blue-400/70 focus:shadow-[inset_0_1px_2px_rgba(0,0,0,0.28),0_0_0_4px_rgba(96,165,250,0.14)] transition-[border-color,box-shadow] duration-200";
+  "w-full min-h-[44px] px-4 py-3 rounded-lg bg-white/[0.05] border border-white/[0.14] text-white placeholder:text-white/50 shadow-[inset_0_1px_2px_rgba(0,0,0,0.28)] focus:outline-none focus:border-blue-400/70 focus:shadow-[inset_0_1px_2px_rgba(0,0,0,0.28),0_0_0_4px_rgba(96,165,250,0.14)] transition-[border-color,box-shadow] duration-200";
 
 // The site's label voice — the footer's "Case studies", the eyebrow labels —
 // rather than sentence-case sans, which made the form look like a form from
 // somewhere else.
-const label = "block font-mono text-[11px] uppercase tracking-[0.14em] text-white/45 mb-2";
+const label = "block font-mono text-[11px] uppercase tracking-[0.14em] text-white/60 mb-2";
 
 const Contact = () => {
   const reduce = useReducedMotion();
@@ -248,7 +248,7 @@ const Contact = () => {
                   <button
                     type="button"
                     onClick={() => setOpen(false)}
-                    className="inline-flex items-center min-h-[44px] px-3 text-sm text-white/45 hover:text-white transition-colors"
+                    className="inline-flex items-center min-h-[44px] px-3 text-sm text-white/60 hover:text-white transition-colors"
                   >
                     Never mind
                   </button>

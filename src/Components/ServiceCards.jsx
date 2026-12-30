@@ -113,7 +113,7 @@ const ServiceCard = ({ service }) => {
           <span className="block text-sm font-semibold text-blue-300">{service.proof}</span>
           <span
             aria-hidden="true"
-            className="mt-2 text-xs text-white/40 group-hover:text-blue-300 transition-colors inline-flex items-center gap-1"
+            className="mt-2 text-xs text-white/60 group-hover:text-blue-300 transition-colors inline-flex items-center gap-1"
           >
             {service.linkLabel}
             <svg

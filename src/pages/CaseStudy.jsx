@@ -56,7 +56,7 @@ const Outline = ({ sections, activeId, className }) => (
               className={`block -ml-px border-l-2 pl-4 py-1.5 text-sm leading-snug transition-colors ${
                 isActive
                   ? 'border-blue-400 text-white'
-                  : 'border-transparent text-white/45 hover:text-white/80 hover:border-white/25'
+                  : 'border-transparent text-white/60 hover:text-white/80 hover:border-white/25'
               }`}
             >
               {section.heading}
@@ -349,7 +349,7 @@ const CaseStudy = () => {
                 <details className="rounded-xl border border-white/10 bg-white/5 overflow-hidden">
                   <summary className="cursor-pointer select-none px-5 py-3 text-sm font-medium text-white/75 hover:text-white transition-colors marker:text-white/30">
                     Contents
-                    <span className="text-white/40 font-normal">
+                    <span className="text-white/60 font-normal">
                       {' '}
                       · {study.sections.length} sections
                     </span>
@@ -432,7 +432,7 @@ const CaseStudy = () => {
                 above, so only ever one of the two is in the layout at a time. */}
             <aside className="hidden xl:block">
               <div className="sticky top-32">
-                <p className="text-[11px] uppercase tracking-label text-white/35 font-semibold mb-3 pl-4">
+                <p className="text-[11px] uppercase tracking-label text-white/60 font-semibold mb-3 pl-4">
                   On this page
                 </p>
                 <Outline sections={study.sections} activeId={activeId} />
