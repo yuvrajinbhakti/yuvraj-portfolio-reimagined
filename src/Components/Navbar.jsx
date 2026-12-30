@@ -322,7 +322,10 @@ const Navbar = () => {
             had its effects stripped out.
 
             aria-label carries the full name at all times, so the accessible
-            name never depends on a pointer being present. */}
+            name never depends on a pointer being present. It opens with the
+            initials because that is what is on screen: somebody driving the
+            page by voice says what they can see, and "click YSN" only finds a
+            control whose name contains it. */}
         {/* The underline only exists while the name is unpacked, which is the
             thing that makes it work here. At rest the wordmark is 42px and a
             hand-drawn line across it reads as a stub — that was the earlier
@@ -335,7 +338,7 @@ const Navbar = () => {
             retracts when the pointer leaves. */}
         <Link
           to="/"
-          aria-label="Yuvraj Singh Nain — home"
+          aria-label="YSN — Yuvraj Singh Nain, home"
           onMouseEnter={() => setMarkHovered(true)}
           onMouseLeave={() => setMarkHovered(false)}
           onFocus={() => setMarkHovered(true)}

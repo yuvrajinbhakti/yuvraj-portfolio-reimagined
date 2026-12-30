@@ -146,7 +146,33 @@ ${ROUTES.map(
 `
     writeFileSync(resolve(outDir, 'sitemap.xml'), sitemap)
 
-    console.log(`\n  prerendered ${written} routes + sitemap (og image: ${OG_IMAGE})`)
+    // llms.txt: the site as a page of Markdown, for a language model asked
+    // about it (llmstxt.org). The same array a third time, for the same reason.
+    //
+    // It has to exist as a file because of what happens when it does not: the
+    // host answers every unknown path with index.html, so a reader asking for
+    // /llms.txt was handed the app shell with a 200 and told it was a summary.
+    const home = ROUTES.find((r) => r.path === '/')
+    const llms = `# Yuvraj Singh Nain
+
+> ${home.description}
+
+## Site
+
+- [Portfolio](${SITE_URL}/): work, experience, an in-browser code playground and contact details.
+
+## Case studies
+
+${ROUTES.filter((r) => r.slug)
+  .map((r) => {
+    const study = caseStudies.find((c) => c.slug === r.slug)
+    return `- [${study.title}](${SITE_URL}${r.path}): ${r.description}`
+  })
+  .join('\n')}
+`
+    writeFileSync(resolve(outDir, 'llms.txt'), llms)
+
+    console.log(`\n  prerendered ${written} routes + sitemap + llms.txt (og image: ${OG_IMAGE})`)
   },
 })
 

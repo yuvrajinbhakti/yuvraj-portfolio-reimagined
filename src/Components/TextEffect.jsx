@@ -238,7 +238,13 @@ const AnimatedText = ({
         // re-run splits an element that is already split — the new words nest
         // inside the old ones, the outer set keeps the opacity: 0 written
         // below and is never animated, and the line renders blank forever.
-        splitRef.current = new SplitText(element, { type: "words" });
+        //
+        // aria: "none" because SplitText's default is to put an aria-label on
+        // the element and hide the words from assistive technology, and these
+        // are plain divs: a label on an element with no role is not allowed,
+        // and what a screen reader does with one varies. The words are
+        // ordinary text, so they can simply be read.
+        splitRef.current = new SplitText(element, { type: "words", aria: "none" });
         const words = splitRef.current.words;
 
         // Set initial state
@@ -251,6 +257,12 @@ const AnimatedText = ({
           stagger: staggerDelay * 3,
           duration: duration,
           ease: "power2.out"
+        });
+        // The split exists for the entrance. Once it has played, the line goes
+        // back to being one run of text rather than a box per word.
+        tl.call(() => {
+          splitRef.current?.revert();
+          splitRef.current = null;
         });
         break;
       }
