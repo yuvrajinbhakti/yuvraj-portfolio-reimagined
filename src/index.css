@@ -769,6 +769,80 @@ body:has(.card[data-color="green"]:hover) {
 }
 
 /* ---------------------------------------------------------------------------
+   Featured work: a card arrives, then shows its evidence
+
+   Two beats. Coming up from the fold a card rises and grows into place, tied
+   to the scroll like the stack it is about to join. Once it is properly on
+   screen (data-live, set once by ProjectCard) it performs: the mark lands,
+   the number runs up (CountUp), and the drawing assembles part by part in the
+   order it is read — --i is each part's place in that order.
+
+   `translate` / `scale` / `rotate`, never `transform`. The rise sits on the
+   element whose child is scaled by the stack; the mark and the drawing's
+   parts are SVG, one of them positioned by a transform attribute that a CSS
+   transform would replace. The individual properties compose with all of it.
+
+   No opacity on the rise: the cards are glass, and an ancestor at less than
+   full opacity becomes what their backdrop-filter blurs — nothing — so the
+   surface would change character on the way in and snap back at the end.
+
+   All of it is behind the motion preference; without it the cards are simply
+   there, finished.
+--------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .card-rise {
+      animation: linear card-rise both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 90%;
+    }
+
+    @keyframes card-rise {
+      from {
+        translate: 0 4rem;
+        scale: 0.93;
+      }
+    }
+  }
+
+  .project-card__mark {
+    opacity: 0;
+    scale: 0.55;
+    rotate: -14deg;
+    transition:
+      opacity var(--dur-base) var(--ease-out),
+      /* Past its size and back: the one part of the card that lands. */
+      scale 620ms cubic-bezier(0.34, 1.56, 0.64, 1),
+      rotate 620ms var(--ease-out);
+  }
+
+  .project-card__art svg > :not(defs),
+  .project-card__art svg > g > circle {
+    opacity: 0;
+    translate: 0 7px;
+    transition:
+      opacity var(--dur-slow) var(--ease-out),
+      translate var(--dur-slow) var(--ease-out);
+    /* After the mark. The last part of the longest drawing (12) starts inside
+       a second. Which elements are parts is DRAWN_PARTS in
+       StackingProjectCards.jsx; this selector and the one below must match it. */
+    transition-delay: calc(180ms + var(--i, 0) * 65ms);
+  }
+
+  .project-card[data-live] .project-card__mark {
+    opacity: 1;
+    scale: 1;
+    rotate: 0deg;
+  }
+
+  .project-card[data-live] .project-card__art svg > :not(defs),
+  .project-card[data-live] .project-card__art svg > g > circle {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+/* ---------------------------------------------------------------------------
    A project card opening into its case study (see utils/morph)
 
    The title, the mark and the drawing each travel from the card to their

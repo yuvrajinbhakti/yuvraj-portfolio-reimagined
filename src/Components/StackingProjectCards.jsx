@@ -1,6 +1,6 @@
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { useReducedMotion } from 'framer-motion';
+import { useInView, useReducedMotion } from 'framer-motion';
 import PropTypes from 'prop-types';
 import { projects } from '../constants';
 import { caseStudyForProject, headlineMetric } from '../constants/caseStudies';
@@ -8,6 +8,7 @@ import { prewarm } from '../utils/prewarm';
 import { canMorph, morphTo } from '../utils/morph';
 import useMediaQuery from '../hooks/useMediaQuery';
 import { CaseStudyDrawing, CaseStudyMark } from './CaseStudyArt';
+import CountUp from './CountUp';
 import GlassCard from './GlassCard';
 
 /**
@@ -39,11 +40,65 @@ const preloadCaseStudy = () => import('../pages/CaseStudy');
 const isPlainClick = (event) =>
   event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
 
+/*
+ * The headline figure, running up to its value when the card arrives.
+ *
+ * The metrics are strings, written to be read — "16.2%", "4s", "14" — so the
+ * number is taken off the front and whatever follows it is kept as written.
+ *
+ * Two kinds of value are shown as written instead. A zero: nought counting up
+ * to nought is a number that sits still for a second, with machinery behind
+ * it. And anything that does not start with a plain number — "5,044" would
+ * otherwise run to 5 and have ",044" appended.
+ */
+const LEADING_NUMBER = /^(?<digits>\d+(?:\.(?<fraction>\d+))?)(?![\d,.])(?<unit>.*)$/;
+
+const HeadlineValue = ({ value, play }) => {
+  const { digits, fraction = '', unit } = LEADING_NUMBER.exec(value)?.groups ?? {};
+  const to = Number(digits);
+  if (!to) return value;
+  return (
+    <>
+      <CountUp to={to} decimals={fraction.length} play={play} />
+      {unit}
+    </>
+  );
+};
+
+HeadlineValue.propTypes = {
+  value: PropTypes.string.isRequired,
+  play: PropTypes.bool.isRequired,
+};
+
+// Everything in a card's drawing that arrives on its own beat: the top-level
+// shapes, and the points along MoneyZold's curve. The same selector hides and
+// reveals them in index.css; the two have to name the same elements.
+const DRAWN_PARTS = '.project-card__art svg > :not(defs), .project-card__art svg > g > circle';
+
 const ProjectCard = ({ project }) => {
   const study = caseStudyForProject(project.id);
   const headline = headlineMetric(study);
   const navigate = useNavigate();
   const cardRef = useRef(null);
+  /*
+   * A card performs once, when it is properly on screen: the mark lands, the
+   * number runs up, the drawing assembles in the order it is read. Until this,
+   * the section had nothing in it that moved unless it was hovered or clicked —
+   * four cards of evidence, presented as four still images.
+   *
+   * Just under half, so a card is committed to the screen before it starts
+   * and nobody watches the performance through a 40px slot at the fold.
+   */
+  const live = useInView(cardRef, { once: true, amount: 0.45 });
+
+  // The drawings are shared with the case studies and know nothing of this;
+  // the order of their parts in the markup is already the order they are read
+  // in, so each part is simply told its place in the queue (see index.css).
+  useEffect(() => {
+    cardRef.current.querySelectorAll(DRAWN_PARTS).forEach((part, i) => {
+      part.style.setProperty('--i', i);
+    });
+  }, []);
   // Same lookup the Projects page cards use, and for the same reason: the
   // working demo URLs live on the case studies, so a card reading only
   // project.demo_link finds null and offers nothing — on two projects whose
@@ -84,8 +139,9 @@ const ProjectCard = ({ project }) => {
           project's mark beside its name. */}
       <div
         ref={cardRef}
+        data-live={live || undefined}
         onPointerEnter={preloadCaseStudy}
-        className="grid h-full lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]"
+        className="project-card grid h-full lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]"
       >
         <div className="p-5 md:px-7 md:py-6 flex flex-col justify-center">
           <div className="flex items-start justify-between gap-4 mb-2">
@@ -98,7 +154,7 @@ const ProjectCard = ({ project }) => {
               <CaseStudyMark
                 slug={study.slug}
                 data-morph="mark"
-                className="w-12 h-12 md:w-14 md:h-14 flex-none -mt-1 -mr-1"
+                className="project-card__mark w-12 h-12 md:w-14 md:h-14 flex-none -mt-1 -mr-1"
               />
             )}
           </div>
@@ -115,7 +171,7 @@ const ProjectCard = ({ project }) => {
           {headline && (
             <p className="lg:hidden mb-4 text-sm text-white/70">
               <strong className="mr-1.5 text-lg font-bold tabular-nums text-blue-300">
-                {headline.value}
+                <HeadlineValue value={headline.value} play={live} />
               </strong>
               {headline.label}
             </p>
@@ -221,10 +277,12 @@ const ProjectCard = ({ project }) => {
         {headline && (
           <div className="hidden lg:flex flex-col justify-center gap-4 border-l border-white/10 bg-white/[0.025] px-6 py-5">
             <p className="flex items-baseline gap-3">
-              <strong className="text-4xl font-bold tabular-nums text-blue-300">{headline.value}</strong>
+              <strong className="text-4xl font-bold tabular-nums text-blue-300">
+                <HeadlineValue value={headline.value} play={live} />
+              </strong>
               <span className="text-sm leading-snug text-white/60">{headline.label}</span>
             </p>
-            <CaseStudyDrawing slug={study.slug} data-morph="art" />
+            <CaseStudyDrawing slug={study.slug} data-morph="art" className="project-card__art" />
           </div>
         )}
       </div>
@@ -330,7 +388,7 @@ const StackingProjectCards = () => {
         {stacked ? (
           <ul className="card-stack grid" style={{ '--numcards': featured.length }}>
             {featured.map((project, i) => (
-              <li key={project.id} className="card-stack__item" style={{ '--index': i + 1 }}>
+              <li key={project.id} className="card-stack__item card-rise" style={{ '--index': i + 1 }}>
                 <div className="card-stack__card">
                   <ProjectCard project={project} />
                 </div>
@@ -340,7 +398,9 @@ const StackingProjectCards = () => {
         ) : (
           <div className="grid grid-cols-1 gap-6">
             {featured.map((project) => (
-              <ProjectCard key={project.id} project={project} />
+              <div key={project.id} className="card-rise">
+                <ProjectCard project={project} />
+              </div>
             ))}
           </div>
         )}
