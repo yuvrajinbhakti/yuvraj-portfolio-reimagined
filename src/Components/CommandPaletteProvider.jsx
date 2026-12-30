@@ -2,6 +2,7 @@ import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react
 import { AnimatePresence } from 'framer-motion';
 import PropTypes from 'prop-types';
 import { CommandPaletteContext } from '../contexts/commandPalette';
+import { isTypingTarget } from '../utils/keyboard';
 
 /**
  * Owns the palette's open state and the shortcuts that reach it, without
@@ -19,12 +20,6 @@ import { CommandPaletteContext } from '../contexts/commandPalette';
 // later resolve to the same import.
 const loadPalette = () => import('./CommandPalette');
 const CommandPalette = lazy(loadPalette);
-
-const isTypingTarget = (element) => {
-  if (!element) return false;
-  const tag = element.tagName;
-  return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || element.isContentEditable;
-};
 
 const CommandPaletteProvider = ({ children }) => {
   const [isOpen, setIsOpen] = useState(false);

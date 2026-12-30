@@ -6,6 +6,7 @@ import DrawnUnderline from './DrawnUnderline'
 import { useCommandPalette } from '../contexts/commandPalette'
 import { MOD_KEY } from '../utils/platform'
 import { RESUME_URL } from '../constants'
+import { SECTIONS } from '../constants/sections'
 
 /*
  * The resume, in the bar.
@@ -53,34 +54,11 @@ ResumeLink.propTypes = {
   className: PropTypes.string
 }
 
-/*
- * Work first, then the person.
- *
- * About used to lead, and it is 3,300px of prose, three cards and a full
- * timeline — so the first project landed 4,300px down, past the halfway mark
- * of the page. A reader who came to see what he has built had to read about
- * him first, and most of them stop before they get there.
- *
- * The hero already says who he is and where he works, which is what About was
- * doing first. The projects are the evidence for it, and About reads better as
- * the thing that explains work you have already seen.
- *
- * This order is load-bearing twice over: useActiveSection marks the last
- * section whose top has crossed the bar, so this array has to stay in the
- * document's order, and Home.jsx renders the sections in it. Change one and
- * change the other.
- */
-const navItems = [
-  { to: '/#projects', label: 'Projects' },
-  { to: '/#about', label: 'About' },
-  { to: '/#playground', label: 'Playground' },
-  { to: '/#contact', label: 'Contact' }
-]
-
-// Module scope so the array identity is stable — as a literal inside the
-// component it would be a new array every render and re-subscribe the scroll
+// Module scope so the arrays' identities are stable — as literals inside the
+// component they would be new every render and re-subscribe the scroll
 // listener each time.
-const navSectionIds = navItems.map((item) => item.to.replace('/#', ''))
+const navItems = SECTIONS.map(({ id, label }) => ({ to: `/#${id}`, label }))
+const navSectionIds = SECTIONS.map(({ id }) => id)
 
 // Declared at module scope, not inside Navbar. Defining a component inside
 // another component gives it a new type on every render, so React unmounts and

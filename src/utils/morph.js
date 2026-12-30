@@ -1,4 +1,5 @@
 import { flushSync } from 'react-dom';
+import { prefersReducedMotion } from './motion';
 
 /*
  * A project card opening into its case study.
@@ -35,7 +36,7 @@ export const isMorphing = () => morphing;
 
 export const canMorph = () =>
   typeof document.startViewTransition === 'function' &&
-  !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  !prefersReducedMotion();
 
 const until = (test, ms) =>
   new Promise((resolve) => {

@@ -80,7 +80,12 @@ const Interactive = () => {
           section in the middle of a page does not need to fill a screen on its
           own, and nothing above it is a fixed bar to duck under. */}
       <div>
-        <section className="relative pt-12 md:pt-20 pb-20 px-4 overflow-hidden">
+        {/* overflow-clip, not hidden. Hidden makes this section a scroll
+            container — one that never scrolls — and a scroll-driven animation
+            inside it (the heading's entrance) then measures progress against
+            that instead of the page, and never moves. Clip cuts the same
+            pixels without becoming anything's scroller. */}
+        <section className="relative pt-12 md:pt-20 pb-8 px-4 overflow-clip">
           <div className="max-w-6xl mx-auto text-center relative z-10">
             <motion.div
               initial={{ opacity: 0, y: -20 }}
@@ -91,7 +96,7 @@ const Interactive = () => {
                     per document is the whole point of h1 — five of them on one page
                     leaves a screen reader's heading list with five competing titles
                     and no outline. The hero keeps the only h1 on the page. */}
-                <h2 className="text-3xl md:text-4xl font-bold mb-6 text-white">
+                <h2 className="chapter-heading text-3xl md:text-4xl font-bold mb-6 text-white">
                 Developer Playground
               </h2>
               <motion.p 

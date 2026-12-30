@@ -1,8 +1,7 @@
 import { experiences } from "../constants";
-import { Link } from "react-router-dom";
+import AboutReadAlong from "../Components/AboutReadAlong";
 import ScrollReveal from "../Components/ScrollReveal";
 import ServiceCards from "../Components/ServiceCards";
-import { motion } from "framer-motion";
 
 // Education — kept in sync with resume.tex
 //
@@ -57,7 +56,7 @@ const About = () => {
   return (
     <div className="w-full">
       <div>
-        <section className="w-full pt-12 md:pt-20 px-4 md:px-8 mb-12 md:mb-20">
+        <section className="w-full pt-12 md:pt-20 px-4 md:px-8 mb-8 md:mb-10">
           <div className="max-w-6xl mx-auto">
             <ScrollReveal animation="fade">
               <div className="flex flex-col items-center">
@@ -65,31 +64,9 @@ const About = () => {
                     per document is the whole point of h1 — five of them on one page
                     leaves a screen reader's heading list with five competing titles
                     and no outline. The hero keeps the only h1 on the page. */}
-                {/*
-                  * "About" with a line under it — the heading was never the
-                  * real problem.
-                  *
-                  * It has been wrong twice. It said "Hello, I'm Yuvraj" one
-                  * screen below a hero reading "I'm Yuvraj Singh Nain", which
-                  * is the same introduction twice; that became a bare "About",
-                  * which was the only one of the four section titles with
-                  * nothing beneath it — Featured work, Developer Playground
-                  * and Get in touch all carry a second line. A bare word
-                  * centred over prose is what looked plain, not the word.
-                  *
-                  * So the standard heading stays, and the line beneath does
-                  * the work it does in the other three: says what is in the
-                  * section. Here that is its three parts, in order — the
-                  * prose, the cards, the timeline.
-                  */}
-                <motion.h2
-                  className="text-3xl md:text-4xl font-bold mb-6 text-center text-white"
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.5 }}
-                >
+                <h2 className="chapter-heading text-3xl md:text-4xl font-bold mb-8 md:mb-10 text-center text-white">
                   About
-                </motion.h2>
+                </h2>
                 {/*
                   * No subtitle line here, deliberately — the third attempt at
                   * this heading, and the first one to identify what was
@@ -107,73 +84,11 @@ const About = () => {
                   * This section's content is prose, and prose is its own
                   * subtitle. What made it look plain was not a missing label
                   * but missing hierarchy: a heading dropping straight into
-                  * three paragraphs of identical size and colour. So the
-                  * first paragraph is a lede — larger, brighter, the sentence
-                  * that has to land — and the two that follow are body. That
-                  * is the ordinary editorial answer and it adds no words.
+                  * paragraphs of identical size and colour. The read-along
+                  * below is the answer to that, and it adds no words.
                   */}
 
-                {/* Yuvraj's own copy, used as written bar two changes noted
-                    below. Every claim in it traces to the Impact Inventory:
-                    ~15,000 merchants is D1 (measured), the self-serve
-                    onboarding D2/C1, timezone handling B9, the E2E work B10,
-                    and the pipelines clause is FY27 §2 and §8 — the Datasink →
-                    Prism cutover and the 90-DAG Airflow 3 migration, which
-                    "the occasional backend rabbit hole" undersold by most of a
-                    year's work. No figure here appears
-                    anywhere else on the page; the cards below carry their own
-                    and the experience block is the record they link to. */}
-                <div className="w-full max-w-2xl mx-auto">
-                  <motion.div
-                    className="text-base md:text-lg text-white/65 mb-12 space-y-5 leading-relaxed"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    transition={{ delay: 0.2, duration: 0.5 }}
-                  >
-                    {/* The lede. One step up in size and brightness — enough to
-                        give the block a top, not enough to become a second
-                        heading. */}
-                    <p className="text-lg md:text-xl text-white/85">
-                      I&apos;m a frontend engineer at Razorpay, working on reporting and data
-                      products. I joined as an intern in July 2024 and went full-time a year
-                      later. Since then I&apos;ve been the sole frontend engineer across parts of
-                      the data platform, shipping everything from self-serve onboarding and
-                      reporting workflows to timezone edge cases, E2E infrastructure, and —
-                      for most of this year — the change-data-capture and Airflow pipelines
-                      underneath all of it.
-                    </p>
-                    <p>
-                      Earlier, I built the frontend for an embedded analytics product now live
-                      for{" "}
-                      <strong className="text-white font-semibold">~15,000 merchants</strong>.
-                      These days I spend as much time understanding what happens behind the UI
-                      as I do building the UI itself — migrations, APIs, distributed systems,
-                      failures, and all the unglamorous machinery that makes a data product
-                      actually work.
-                    </p>
-                    <p>
-                      Outside work, I build things mostly because I&apos;m curious. I built a
-                      real-time collaborative editor, discovered that my merge logic was wrong,
-                      tore it apart, and eventually extracted the corrected operational-transform
-                      core into an npm package. I also built this site — including the page
-                      about{" "}
-                      {/* A router Link, not the absolute localhost URL from the
-                          draft: that would have shipped a dead link to anyone
-                          not running the dev server. */}
-                      <Link
-                        to="/work/the-sky"
-                        className="text-white underline decoration-white/25 underline-offset-4 hover:decoration-blue-400 transition-colors"
-                      >
-                        the sky
-                      </Link>
-                      , which is, fortunately, real.
-                    </p>
-                    <p>
-                      I like building things, breaking them, figuring out why they broke, and
-                      writing about what I learned.
-                    </p>
-                  </motion.div>
-                </div>
+                <AboutReadAlong />
 
                 {/* The three cards that were their own "What I Do" section. */}
                 <div className="w-full mb-16">

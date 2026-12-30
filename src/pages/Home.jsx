@@ -13,6 +13,7 @@ import Interactive from "./Interactive";
 import Contact from "./Contact";
 import SkyReadout from "../Components/SkyReadout";
 import HeroProof from "../Components/HeroProof";
+import Handoff from "../Components/Handoff";
 
 // The three.js hero globe used to be lazy-loaded here. It is gone, and with it
 // three.js, @react-three/fiber and drei — 225 kB gzip that was the largest
@@ -22,13 +23,20 @@ import HeroProof from "../Components/HeroProof";
 
 // Icons and media
 import { socialLinks } from "../constants";
+import { SECTIONS } from "../constants/sections";
 import sakura from '../assets/sakura.mp3';
 import useDocumentMeta from '../hooks/useDocumentMeta';
+import useChapterKeys from '../hooks/useChapterKeys';
 
 // The three "What I Do" cards and their data moved to Components/ServiceCards
 // and render inside About now — see the note where that section is mounted.
 
+// The page, in the order it is told. Module scope so the array is the same
+// one every render and the key listener is attached once.
+const CHAPTERS = ['hero', ...SECTIONS.map((section) => section.id)];
+
 const Home = () => {
+  useChapterKeys(CHAPTERS);
   useDocumentMeta({ path: '/' });
 
   const [isPlayingMusic, setIsPlayingMusic] = useState(false);
@@ -158,6 +166,7 @@ const Home = () => {
               above, and the row with the audio button, the sky caption and the
               scroll hint below. */}
           <motion.section
+            id="hero"
             className="relative min-h-screen supports-[min-height:100svh]:min-h-[100svh] flex flex-col items-center justify-center px-4 md:px-8 bg-transparent"
           >
             {/* Content Overlay — parallax foreground (moves fast) */}
@@ -311,10 +320,17 @@ const Home = () => {
               stack, which is all a Docker template and a rental site rebuild
               can carry next to a platform sixteen thousand merchants use.
 
-              It sits above About now. See navItems in Navbar.jsx for why, and
-              keep the two arrays in the same order — the active-section marker
-              assumes this order is the document's. */}
+              It sits above About now. See constants/sections.js for why, and
+              keep the sections here in that list's order — the active-section
+              marker assumes it is the document's. */}
           <section id="projects" className="scroll-mt-20"><StackingProjectCards /></section>
+
+          {/* The handoffs are the page's connective tissue: see Handoff. Each
+              sentence says only what the sections either side of it already
+              establish, so none of them is a claim that needs a source. */}
+          <Handoff to="about">
+            Those are the side projects. The day job is next.
+          </Handoff>
 
           {/* "What I Do" used to sit here as its own section — three cards —
               followed one screen later by "Hello, I'm Yuvraj", which said the
@@ -322,6 +338,9 @@ const Home = () => {
               live inside About (see ServiceCards), and the page introduces its
               author once. */}
           <section id="about" className="scroll-mt-20"><About /></section>
+          <Handoff to="playground">
+            Everything so far is me telling you. Next is something you can run.
+          </Handoff>
 
           {/*
            * The rest of the site, in order, under one sky.
@@ -343,6 +362,9 @@ const Home = () => {
            * here would double a page that is already four and a half screens.
            */}
           <section id="playground" className="scroll-mt-20"><Interactive /></section>
+          <Handoff to="contact">
+            That is all of it. If it held up, the last part is short.
+          </Handoff>
           <section id="contact" className="scroll-mt-20"><Contact /></section>
         </div>
         

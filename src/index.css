@@ -843,6 +843,55 @@ body:has(.card[data-color="green"]:hover) {
 }
 
 /* ---------------------------------------------------------------------------
+   One page, told in order
+
+   Every section title rises into place the same way, and the thread of a
+   handoff (see Handoff.jsx) draws down toward the section it leads to. Both
+   are tied to the scroll, like everything else that moves on this page without
+   being asked: the reader sets the pace and scrolling back up plays it in
+   reverse.
+
+   Sameness is the point: one entrance shared by four headings is part of what
+   makes four sections read as one page. It is layered on whatever reveal a
+   section's wrapper already has, not a replacement for it.
+--------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    /* Timeline after the shorthand, which would otherwise reset it. */
+    .chapter-heading,
+    .handoff__thread {
+      animation: linear both;
+      animation-timeline: view();
+    }
+
+    .chapter-heading {
+      animation-name: chapter-heading;
+      animation-range: entry 0% cover 28%;
+    }
+
+    @keyframes chapter-heading {
+      from {
+        opacity: 0;
+        translate: 0 2.5rem;
+        scale: 0.96;
+      }
+    }
+
+    .handoff__thread {
+      transform-origin: 50% 0;
+      animation-name: handoff-thread;
+      animation-range: entry 0% cover 40%;
+    }
+
+    @keyframes handoff-thread {
+      from {
+        scale: 1 0;
+      }
+    }
+  }
+}
+
+/* ---------------------------------------------------------------------------
    A project card opening into its case study (see utils/morph)
 
    The title, the mark and the drawing each travel from the card to their

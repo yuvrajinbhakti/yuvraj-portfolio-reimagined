@@ -106,7 +106,7 @@ const Contact = () => {
       <section className="w-full pt-12 md:pt-20 px-4 md:px-8 mb-24 md:mb-36">
         <div className="max-w-xl mx-auto text-center">
           <ScrollReveal animation="fade">
-            <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">Get in touch</h2>
+            <h2 className="chapter-heading text-3xl md:text-4xl font-bold text-white mb-4">Get in touch</h2>
             <p className="text-base md:text-lg text-white/70 leading-relaxed mb-8">
               If something on this page made you want to talk — about the work, a role, or a
               bug you found — this is the address.

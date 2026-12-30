@@ -304,7 +304,7 @@ ProjectCard.propTypes = {
 
 const SectionHeading = () => (
   <div className="text-center mb-10 md:mb-14">
-    <h2 className="text-3xl md:text-4xl font-bold text-white mb-3">
+    <h2 className="chapter-heading text-3xl md:text-4xl font-bold text-white mb-3">
       {/* One white heading, like the other three. This was the only section
           title with a word picked out in blue — an accent on one of four is
           not an accent, it is an inconsistency, and the eye reads it as the
