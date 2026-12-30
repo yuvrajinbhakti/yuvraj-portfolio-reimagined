@@ -104,7 +104,7 @@ const CursorSetting = () => {
           }`}
         />
       </span>
-      <span className="text-xs">Cursor trails</span>
+      <span className="text-sm">Cursor trails</span>
     </button>
   );
 };
@@ -234,7 +234,7 @@ const Footer = () => {
               </p>
               {/* Real, and true right now — which is the whole reason it earns a
                   place here rather than another line of copy. */}
-              <p className="mt-4 text-white/65 text-xs flex items-center gap-2">
+              <p className="mt-4 text-white/65 text-sm flex items-center gap-2">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-400/70" aria-hidden="true" />
                 {OBSERVER.city}
                 <span aria-hidden="true">&middot;</span>

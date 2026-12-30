@@ -139,7 +139,7 @@ const SkyReadout = () => {
   }, []);
 
   return (
-    <div data-sky-clear className="font-mono text-[11px] leading-relaxed text-white/65 select-none">
+    <div data-sky-clear className="font-mono text-xs leading-relaxed text-white/65 select-none">
       <p>
         {OBSERVER.city}
         <span className="text-white/40"> · </span>

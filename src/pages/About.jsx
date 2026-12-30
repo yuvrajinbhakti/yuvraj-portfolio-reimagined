@@ -1,289 +1,59 @@
-import { useState, useRef, useEffect } from "react";
-import PropTypes from "prop-types";
 import { experiences } from "../constants";
-import {
-  VerticalTimeline,
-  VerticalTimelineElement,
-} from "react-vertical-timeline-component";
-import "react-vertical-timeline-component/style.min.css";
 import { Link } from "react-router-dom";
 import ScrollReveal from "../Components/ScrollReveal";
 import ServiceCards from "../Components/ServiceCards";
 import { motion } from "framer-motion";
 
-// Self-drawing animated SVG timeline accent line
-const AnimatedTimelineLine = ({ itemCount = 4 }) => {
-  const svgRef = useRef(null);
-  const lineRef = useRef(null);
+// Education — kept in sync with resume.tex
+//
+// The 9.24 CGPA below and the CodeChef rank under achievements both sit in
+// the FY27 inventory's "could not be verified" list, which only means the
+// inventory was compiled from GitHub, DevRev and Slack and a transcript is
+// in none of them. Yuvraj confirmed both directly (Dec 2026). Not a gap to
+// re-open.
+const EDUCATION = [
+  {
+    title: "B.E. Computer Science, Chitkara University",
+    date: "June 2021 - July 2025",
+    lead: "CGPA 9.24 / 10.",
+    text: "Machine learning, data structures and full-stack development. Rajpura, Punjab.",
+  },
+  {
+    title: "Amazon Machine Learning Summer School",
+    date: "July 2024",
+    lead: "Top 0.2% of 91,000+ applicants.",
+    text: "Supervised and unsupervised learning, deep neural networks, reinforcement learning and generative AI, applied in Python with pandas and scikit-learn.",
+  },
+];
 
-  useEffect(() => {
-    const line = lineRef.current;
-    if (!line) return;
-    const length = line.getTotalLength();
-    line.style.strokeDasharray = length;
-    line.style.strokeDashoffset = length;
+// Achievements — kept in sync with resume.tex
+const ACHIEVEMENTS = [
+  {
+    title: "Adobe GenSolve Hackathon",
+    date: "2024",
+    lead: "Top 5 percentile",
+    text: "among thousands of participants nationwide.",
+  },
+  {
+    title: "Tata Imagination Challenge",
+    date: "2024",
+    lead: "National semi-finalist,",
+    text: "and part of a Top 10 team at Smart India Hackathon (SIH) 2024.",
+  },
+  {
+    title: "Competitive programming",
+    date: "Ongoing",
+    lead: "LeetCode 1661 · CodeChef rank 131 (Starters 138).",
+    text: "5-star HackerRank in C++ and SQL, and 500+ problems solved across platforms.",
+  },
+];
 
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          line.style.transition = 'stroke-dashoffset 2.5s cubic-bezier(0.4, 0, 0.2, 1)';
-          line.style.strokeDashoffset = '0';
-          observer.disconnect();
-        }
-      },
-      { threshold: 0.1 }
-    );
-    if (svgRef.current) observer.observe(svgRef.current);
-    return () => observer.disconnect();
-  }, []);
-
-  const height = itemCount * 180;
-  return (
-    <svg
-      ref={svgRef}
-      width="4"
-      height={height}
-      viewBox={`0 0 4 ${height}`}
-      className="absolute left-1/2 -translate-x-1/2 pointer-events-none"
-      style={{ zIndex: 2, top: 0 }}
-    >
-      <defs>
-        <linearGradient id="timelineGrad" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%"   stopColor="#60a5fa" stopOpacity="0.7" />
-          <stop offset="100%" stopColor="#60a5fa" stopOpacity="0.15" />
-        </linearGradient>
-      </defs>
-      <path
-        ref={lineRef}
-        d={`M 2 0 L 2 ${height}`}
-        stroke="url(#timelineGrad)"
-        strokeWidth="3"
-        fill="none"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
-};
-
-AnimatedTimelineLine.propTypes = { itemCount: PropTypes.number };
+const RECORD = [
+  { id: "education", heading: "Education", items: EDUCATION },
+  { id: "achievements", heading: "Achievements", items: ACHIEVEMENTS },
+];
 
 const About = () => {
-
-  const [activeTab, setActiveTab] = useState("experience");
-
-  // Education data — kept in sync with resume.tex
-  //
-  // The 9.24 CGPA below and the CodeChef rank under achievements both sit in
-  // the FY27 inventory's "could not be verified" list, which only means the
-  // inventory was compiled from GitHub, DevRev and Slack and a transcript is
-  // in none of them. Yuvraj confirmed both directly (Dec 2026). Not a gap to
-  // re-open.
-  const education = [
-    {
-      degree: "Bachelor of Engineering in Computer Science",
-      institution: "Chitkara University, Rajpura, Punjab",
-      date: "June 2021 - July 2025",
-      description: "Focused on machine learning, data structures, and full-stack development. Graduated with a 9.24/10 CGPA.",
-      iconBg: "#e6f0ff"
-    },
-    {
-      degree: "Machine Learning Specialization",
-      institution: "Amazon Machine Learning Summer School",
-      date: "July 2024",
-      description: "Selected from 91,000+ applicants — the top 0.2%. Gained expertise in deep learning and reinforcement learning algorithms.",
-      iconBg: "#ffeee6"
-    }
-  ];
-
-  // Achievements data — kept in sync with resume.tex
-  const achievements = [
-    {
-      title: "Top 5 Percentile — Adobe GenSolve Hackathon",
-      date: "2024",
-      description: "Placed in the top 5 percentile among thousands of participants nationwide.",
-      iconBg: "#e6fff0"
-    },
-    {
-      title: "Amazon ML Summer School — Top 0.2%",
-      date: "2024",
-      description: "Selected out of 91,000+ applicants for Amazon's Machine Learning Summer School.",
-      iconBg: "#ffeee6"
-    },
-    {
-      title: "National Semi-Finalist — Tata Imagination Challenge",
-      date: "2024",
-      description: "National semi-finalist at the Tata Imagination Challenge, and part of a Top 10 team at Smart India Hackathon (SIH) 2024.",
-      iconBg: "#f0e6ff"
-    },
-    {
-      title: "Competitive Programming",
-      date: "Ongoing",
-      description: "LeetCode rating 1661, CodeChef rank 131 (Starters 138), 5-star HackerRank in C++ and SQL, and 500+ problems solved across platforms.",
-      iconBg: "#ffe6e6"
-    }
-  ];
-
-  // Section to render based on active tab
-  const renderTabContent = () => {
-    switch(activeTab) {
-      case "experience":
-        return (
-          <div className="mt-12 relative">
-            {/* Animated self-drawing SVG connector behind the timeline */}
-            <AnimatedTimelineLine itemCount={experiences.length} />
-            <VerticalTimeline animate={true} lineColor="rgba(74, 144, 226, 0.3)">
-              {experiences.map((experience) => (
-                <VerticalTimelineElement
-                  // Company alone is not unique: two of these are Razorpay, so
-                  // React saw duplicate keys and warned that it may duplicate
-                  // or omit either one. A role held once at one company is the
-                  // smallest honest identity here.
-                  key={`${experience.company_name}-${experience.date}`}
-                  date={experience.date}
-                  icon={
-                    <div className="flex justify-center items-center w-full h-full">
-                      {/* Roughly 6,100px down a 12,000px page. Nothing here is
-                          on screen when the page loads, so none of it belongs
-                          in the first wave of requests. */}
-                      <img
-                        src={experience.icon}
-                        alt={experience.company_name}
-                        loading="lazy"
-                        decoding="async"
-                        className="w-[60%] h-[60%] object-contain"
-                      />
-                    </div>
-                  }
-                  iconStyle={{ background: experience.iconBg, boxShadow: "0 0 0 4px #4a90e2" }}
-                  contentStyle={{
-                    borderRadius: "16px",
-                    boxShadow: "0 4px 20px rgba(0,0,0,0.1)",
-                    border: "1px solid rgba(74, 144, 226, 0.2)",
-                    backgroundColor: "rgba(15, 23, 42, 0.8)",
-                    backdropFilter: "blur(10px)",
-                    padding: "24px"
-                  }}
-                  contentArrowStyle={{ borderRight: "10px solid rgba(15, 23, 42, 0.8)" }}
-                >
-                  <div>
-                    <h3 className="text-xl font-bold text-white mb-1">
-                      {experience.title}
-                    </h3>
-                    <p className="text-blue-400 font-medium text-base m-0">
-                      {experience.company_name}
-                    </p>
-                    {/* Shown only in the library's one-column layout, where
-                        its own date would otherwise sit at the very bottom of
-                        the card. index.css owns the swap — see
-                        .timeline-inline-date there for why the breakpoint is
-                        1170px and not Tailwind's lg. */}
-                    <p className="timeline-inline-date mt-1 m-0 text-sm text-white/55">
-                      {experience.date}
-                    </p>
-                  </div>
-                  <ul className="mt-4 space-y-2 list-disc ml-5">
-                    {experience.points.map((point, index) => (
-                      <li
-                        key={`experience-point-${index}`}
-                        className="text-gray-300 font-normal text-sm"
-                      >
-                        {point}
-                      </li>
-                    ))}
-                  </ul>
-                </VerticalTimelineElement>
-              ))}
-            </VerticalTimeline>
-          </div>
-        );
-      case "education":
-        return (
-          <div className="mt-12">
-            <VerticalTimeline animate={true} lineColor="rgba(74, 144, 226, 0.3)">
-              {education.map((item, index) => (
-                <VerticalTimelineElement
-                  key={`education-${index}`}
-                  date={item.date}
-                  icon={
-                    <div className="flex justify-center items-center w-full h-full text-blue-400">
-                      <svg xmlns="http://www.w3.org/2000/svg" className="!h-8 !w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path d="M12 14l9-5-9-5-9 5 9 5z" />
-                        <path d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998a12.078 12.078 0 01.665-6.479L12 14z" />
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998a12.078 12.078 0 01.665-6.479L12 14zm-4 6v-7.5l4-2.222" />
-                      </svg>
-                    </div>
-                  }
-                  iconStyle={{ background: "#0f172a", boxShadow: "0 0 0 4px #4a90e2" }}
-                  contentStyle={{
-                    borderRadius: "16px",
-                    boxShadow: "0 4px 20px rgba(0,0,0,0.1)",
-                    border: "1px solid rgba(74, 144, 226, 0.2)",
-                    backgroundColor: "rgba(15, 23, 42, 0.8)",
-                    backdropFilter: "blur(10px)",
-                    padding: "24px"
-                  }}
-                  contentArrowStyle={{ borderRight: "10px solid rgba(15, 23, 42, 0.8)" }}
-                >
-                  <div>
-                    <h3 className="text-xl font-bold text-white mb-1">
-                      {item.degree}
-                    </h3>
-                    <p className="text-blue-400 font-medium text-base m-0">
-                      {item.institution}
-                    </p>
-                  </div>
-                  <p className="mt-4 text-gray-300">
-                    {item.description}
-                  </p>
-                </VerticalTimelineElement>
-              ))}
-            </VerticalTimeline>
-          </div>
-        );
-      case "achievements":
-        return (
-          <div className="mt-12">
-            <VerticalTimeline animate={true} lineColor="rgba(74, 144, 226, 0.3)">
-              {achievements.map((item, index) => (
-                <VerticalTimelineElement
-                  key={`achievement-${index}`}
-                  date={item.date}
-                  icon={
-                    <div className="flex justify-center items-center w-full h-full text-blue-400">
-                      <svg xmlns="http://www.w3.org/2000/svg" className="!h-8 !w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
-                      </svg>
-                    </div>
-                  }
-                  iconStyle={{ background: "#0f172a", boxShadow: "0 0 0 4px #4a90e2" }}
-                  contentStyle={{
-                    borderRadius: "16px",
-                    boxShadow: "0 4px 20px rgba(0,0,0,0.1)",
-                    border: "1px solid rgba(74, 144, 226, 0.2)",
-                    backgroundColor: "rgba(15, 23, 42, 0.8)",
-                    backdropFilter: "blur(10px)",
-                    padding: "24px"
-                  }}
-                  contentArrowStyle={{ borderRight: "10px solid rgba(15, 23, 42, 0.8)" }}
-                >
-                  <div>
-                    <h3 className="text-xl font-bold text-white mb-1">
-                      {item.title}
-                    </h3>
-                  </div>
-                  <p className="mt-4 text-gray-300">
-                    {item.description}
-                  </p>
-                </VerticalTimelineElement>
-              ))}
-            </VerticalTimeline>
-          </div>
-        );
-      default:
-        return null;
-    }
-  };
-
   return (
     <div className="w-full">
       <div>
@@ -352,7 +122,7 @@ const About = () => {
                     "the occasional backend rabbit hole" undersold by most of a
                     year's work. No figure here appears
                     anywhere else on the page; the cards below carry their own
-                    and the experience tab is the record they link to. */}
+                    and the experience block is the record they link to. */}
                 <div className="w-full max-w-2xl mx-auto">
                   <motion.div
                     className="text-base md:text-lg text-white/65 mb-12 space-y-5 leading-relaxed"
@@ -421,59 +191,98 @@ const About = () => {
                 case studies — which is the only place a technology means
                 anything. */}
 
-            {/* Experience/Education/Achievements Tabs.
-                id, so the cards above can point at the evidence for their
-                numbers — the Razorpay role in full is the first tab. */}
+            {/*
+              * Experience, education and achievements — all three on the page.
+              *
+              * They were three tabs, and a tab is a place to put things nobody
+              * needs at the same time. These are the opposite: the CGPA and
+              * the contest ranking are what a screener is looking for, and
+              * both were behind a click that nothing on the page suggested
+              * making. Hidden panels also are not in the document, so neither
+              * was in a text search of the page or in the prerendered HTML.
+              *
+              * And one column, read top to bottom. The timeline library set
+              * the roles either side of a centre line, so the current job was
+              * a 430px column of nine-line bullets beside 600px of empty sky,
+              * with the next role diagonally below it. Two roles are not a
+              * timeline that needs a spine: the dates are in the headings and
+              * the order says the rest.
+              *
+              * The id is what the service cards above link to, so their
+              * numbers have somewhere to be checked.
+              */}
             <ScrollReveal animation="fade">
-              {/* max-w-4xl capped this at 896px, which left each timeline card
-                  355px wide on a 1440px screen — bullets ran eight and nine
-                  lines in a 280px column while 634px of width sat empty, and
-                  the current role stood 1,130px tall. max-w-6xl matches the
-                  service cards directly above and the section's own wrapper,
-                  so the two blocks finally line up. */}
-              <div id="experience" className="w-full max-w-6xl mx-auto scroll-mt-24">
-                {/* Three tabs at space-x-8 plus px-4 each overflowed a 375px
-                    viewport by 14px, which pushed the whole document wider than
-                    the screen. Tighter gaps on small screens, and the strip
-                    scrolls on its own rather than dragging the page with it. */}
-                <div className="mb-8 flex justify-center max-w-full overflow-x-auto">
-                  <div className="border-b border-gray-700 flex space-x-2 sm:space-x-8 shrink-0">
-                    <button
-                      onClick={() => setActiveTab("experience")}
-                      className={`py-4 px-4 font-medium text-sm border-b-2 transition-colors duration-300 ${
-                        activeTab === "experience" 
-                          ? "border-blue-500 text-blue-400" 
-                          : "border-transparent text-gray-400 hover:text-gray-200"
-                      }`}
-                    >
-                      Experience
-                    </button>
-                    
-                    <button
-                      onClick={() => setActiveTab("education")}
-                      className={`py-4 px-4 font-medium text-sm border-b-2 transition-colors duration-300 ${
-                        activeTab === "education" 
-                          ? "border-blue-500 text-blue-400" 
-                          : "border-transparent text-gray-400 hover:text-gray-200"
-                      }`}
-                    >
-                      Education
-                    </button>
-                    
-                    <button
-                      onClick={() => setActiveTab("achievements")}
-                      className={`py-4 px-4 font-medium text-sm border-b-2 transition-colors duration-300 ${
-                        activeTab === "achievements" 
-                          ? "border-blue-500 text-blue-400" 
-                          : "border-transparent text-gray-400 hover:text-gray-200"
-                      }`}
-                    >
-                      Achievements
-                    </button>
-                  </div>
+              <div className="w-full max-w-3xl mx-auto">
+                <div id="experience" className="scroll-mt-24">
+                  <h3 className="text-xl md:text-2xl font-bold text-white mb-6">Experience</h3>
+                  <ol className="space-y-6">
+                    {experiences.map((experience) => (
+                      <li
+                        // Company alone is not unique: both of these are
+                        // Razorpay. A role held once at one company is the
+                        // smallest honest identity here.
+                        key={`${experience.company_name}-${experience.date}`}
+                        className="rounded-2xl border border-white/10 bg-[#0b1020]/70 p-5 md:p-7"
+                      >
+                        <div className="flex items-start gap-4">
+                          <span
+                            className="shrink-0 w-11 h-11 rounded-full flex items-center justify-center"
+                            style={{ background: experience.iconBg }}
+                          >
+                            {/* Far below the fold, so not in the first wave
+                                of requests. alt is empty because the company
+                                is named in the line beside it. */}
+                            <img
+                              src={experience.icon}
+                              alt=""
+                              width="26"
+                              height="26"
+                              loading="lazy"
+                              decoding="async"
+                              className="w-[60%] h-[60%] object-contain"
+                            />
+                          </span>
+                          <div className="min-w-0 flex-1 sm:flex sm:items-baseline sm:justify-between sm:gap-4">
+                            <div>
+                              <h4 className="text-lg md:text-xl font-bold text-white">{experience.title}</h4>
+                              <p className="text-blue-300 font-medium text-base">{experience.company_name}</p>
+                            </div>
+                            <p className="text-sm text-white/60 sm:shrink-0">{experience.date}</p>
+                          </div>
+                        </div>
+                        <ul className="mt-5 space-y-3">
+                          {experience.points.map((point) => (
+                            <li key={point.text} className="text-white/70 text-[15px] md:text-base leading-relaxed">
+                              {point.lead && (
+                                <strong className="font-semibold text-white">{point.lead} </strong>
+                              )}
+                              {point.text}
+                            </li>
+                          ))}
+                        </ul>
+                      </li>
+                    ))}
+                  </ol>
                 </div>
-                
-                {renderTabContent()}
+
+                <div className="mt-12 grid gap-10 md:grid-cols-2 md:gap-8">
+                  {RECORD.map((block) => (
+                    <div key={block.id} id={block.id} className="scroll-mt-24">
+                      <h3 className="text-xl md:text-2xl font-bold text-white mb-5">{block.heading}</h3>
+                      <ul className="space-y-5">
+                        {block.items.map((item) => (
+                          <li key={item.title} className="border-l border-white/15 pl-4">
+                            <h4 className="text-base font-semibold text-white">{item.title}</h4>
+                            <p className="text-sm text-white/60">{item.date}</p>
+                            <p className="mt-1.5 text-[15px] text-white/70 leading-relaxed">
+                              <strong className="font-semibold text-white">{item.lead}</strong> {item.text}
+                            </p>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
               </div>
             </ScrollReveal>
 

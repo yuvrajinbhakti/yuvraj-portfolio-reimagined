@@ -30,7 +30,7 @@ const SERVICES = [
       'React and TypeScript in production at Razorpay — an embedded-analytics product, the reporting UI across two dashboards, and the end-to-end suite that gates their deploys.',
     // B8 — report exports extended from 95 days to five years.
     proof: 'Exports: 95 days → 5 years of history',
-    // The role in full is the experience tab directly below these cards.
+    // The role in full is the experience block directly below these cards.
     to: '/#experience',
     linkLabel: 'The role, in full',
   },
@@ -69,7 +69,7 @@ const SERVICES = [
     description:
       'Amazon ML Summer School alumnus — supervised and unsupervised learning, deep neural networks, reinforcement learning and generative AI.',
     proof: 'Top 0.2% of 91,000 applicants',
-    to: '/#experience',
+    to: '/#education',
     linkLabel: 'Background and coursework',
   },
 ];
@@ -113,7 +113,7 @@ const ServiceCard = ({ service }) => {
           <span className="block text-sm font-semibold text-blue-300">{service.proof}</span>
           <span
             aria-hidden="true"
-            className="mt-2 text-xs text-white/60 group-hover:text-blue-300 transition-colors inline-flex items-center gap-1"
+            className="mt-2 text-sm text-white/60 group-hover:text-blue-300 transition-colors inline-flex items-center gap-1"
           >
             {service.linkLabel}
             <svg

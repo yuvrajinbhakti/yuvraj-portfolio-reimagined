@@ -55,7 +55,7 @@ const field =
 // The site's label voice — the footer's "Case studies", the eyebrow labels —
 // rather than sentence-case sans, which made the form look like a form from
 // somewhere else.
-const label = "block font-mono text-[11px] uppercase tracking-[0.14em] text-white/60 mb-2";
+const label = "block font-mono text-xs uppercase tracking-[0.14em] text-white/60 mb-2";
 
 const Contact = () => {
   const reduce = useReducedMotion();

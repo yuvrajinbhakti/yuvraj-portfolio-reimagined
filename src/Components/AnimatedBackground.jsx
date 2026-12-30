@@ -408,8 +408,31 @@ const AnimatedBackground = ({ children, still = false }) => {
     const measureScrollRange = () => {
       scrollRange = document.documentElement.scrollHeight - window.innerHeight;
     };
+    /*
+     * How much of what is in view is there to be read.
+     *
+     * The hero is laid out around the sky: the moon is steered clear of its
+     * type and there is nothing under the stars but a name. Everything after
+     * it is paragraphs, and the sky went on at the same exposure behind them —
+     * magnitude-1 stars between the lines of the About prose, meteors drawn
+     * through sentences, a half moon inside a card of code. A backdrop that is
+     * as bright as the text is not behind it.
+     *
+     * So the sky is stopped down once the hero has gone, the way the moon is
+     * already held back on the nights it cannot be framed (see frameHero).
+     * Nothing moves and nothing is removed; it is the same sky at about half
+     * the light, and the sunrise at the bottom is not part of this at all.
+     * A case study pins the sky and reads at the top of it, so `still` is
+     * left alone.
+     */
+    const READING_DIM = { stars: 0.5, meteors: 0.75, moon: 0.7 };
+    const readingAt = (y) => (still ? 0 : smoothstep(height * 0.3, height * 0.85, y));
     const onPageScroll = () => {
+      const before = scrollTop;
       scrollTop = window.scrollY;
+      // The held frame is the one thing a scroll does repaint under reduced
+      // motion: an exposure, not a movement, and only while it is changing.
+      if (reduce && readingAt(before) !== readingAt(scrollTop)) requestPaintIfStill();
     };
     const getDepth = () => {
       if (scrollRange <= 0) return 0;
@@ -2221,7 +2244,10 @@ const AnimatedBackground = ({ children, still = false }) => {
       // The same, less whatever is left of the stars' own arrival. Kept apart
       // because the moon and the meteors dim with twilight too, and neither of
       // them is waiting on the catalogue.
-      const starLight = starVisibility * smoothstep(0, 600, performance.now() - starsSince);
+      const reading = readingAt(scrollTop);
+      const starLight = starVisibility
+        * (1 - READING_DIM.stars * reading)
+        * smoothstep(0, 600, performance.now() - starsSince);
 
       fillBackground(depth, dawn, when, cam);
 
@@ -2431,7 +2457,7 @@ const AnimatedBackground = ({ children, still = false }) => {
       // the ones bright enough to survive a brightening sky are rare enough that
       // drawing them at full strength over a dawn horizon would look like a
       // scratch on the screen rather than a meteor.
-      context.globalAlpha = starVisibility;
+      context.globalAlpha = starVisibility * (1 - READING_DIM.meteors * reading);
       meteors.forEach(meteor => {
         meteor.update();
         meteor.draw(context);
@@ -2447,7 +2473,10 @@ const AnimatedBackground = ({ children, still = false }) => {
       // held at the top of the page, so on those nights it stays a ghost.
       if (moon) {
         const veiled = moonVeil * (1 - smoothstep(0, height * 0.55, scrollY));
-        drawMoon(moon, (0.35 + starVisibility * 0.65) * (1 - MOON_VEIL * veiled));
+        drawMoon(
+          moon,
+          (0.35 + starVisibility * 0.65) * (1 - MOON_VEIL * veiled) * (1 - READING_DIM.moon * reading)
+        );
       }
       // Bloom and disc both follow the twilight exposure. See drawSun.
       const sun = drawSun(when, cam, dawn);

@@ -1,4 +1,4 @@
-import { amazon, razorpay } from "../assets/images";
+import { razorpay } from "../assets/images";
 import {
     realtimeCodeEditorIcon,
     fileSharingAppIcon,
@@ -140,6 +140,13 @@ export const experiences = [
     // recipient. Everything here is marked Measured in the inventory; the old
     // bullets' 25%, 40%, 70%, the A/B framework and the RBI Hackathon placing
     // appeared in no source and are gone.
+    //
+    // Each point is `lead` then `text`: the result, then how. They were single
+    // sentences that opened on the activity ("Reporting codeowner across…",
+    // "Took a collapsed suite…") with the number somewhere in the second
+    // clause, and a reader skimming the left edge of a list reads the first
+    // four words of each line and nothing else. Same facts, same row ids, the
+    // other way round.
     {
         title: "Frontend Engineer",
         company_name: "Razorpay",
@@ -149,23 +156,44 @@ export const experiences = [
         points: [
             // E1 + B6 + §15 — codeowner in both dashboards and in four data-platform
             // repos; field onboarding 4–5 days → 1 day, PRs 6 → 3–4 (Oct 2025).
-            "Reporting codeowner across the merchant and admin dashboards, and in four data-platform repositories. Rebuilt report onboarding as a config-driven admin UI, taking a new field from four or five days down to one and a new entity from six PRs to three.",
+            {
+                lead: "A new report field: four or five days → one.",
+                text: "Rebuilt report onboarding as a config-driven admin UI, which also took a new entity from six PRs to three. Reporting codeowner across the merchant and admin dashboards, and in four data-platform repositories.",
+            },
             // B8 + B7 — exports 95 days → 5 years; annual reports to 100% of India merchants (Apr 2026).
-            "Extended report exports from 95 days to five years of history, and rolled annual reports out to 100% of India merchants behind feature-flag experiments.",
+            {
+                lead: "Report exports: 95 days → 5 years of history.",
+                text: "Rolled annual reports out to 100% of India merchants behind feature-flag experiments.",
+            },
             // §2 — the year's largest project, and absent from this site until now.
             // The dedup gap (ISS-3722001, prism#205) is the bullet's real content:
             // the number of PRs is activity, catching it before cutover is not.
-            "Replaced Datasink, Razorpay's legacy change-data-capture sink, with Prism — spec, production shadow mode, then cutover under live traffic. Caught a deduplication gap first: Prism kept the newest change per destination row, where the system it replaced deduplicated per source table, so a whole payments row could be dropped.",
+            {
+                lead: "Razorpay's legacy change-data-capture sink replaced under live traffic.",
+                text: "Datasink out, Prism in — spec, production shadow mode, then cutover. Caught a deduplication gap first: Prism kept the newest change per destination row, where the system it replaced deduplicated per source table, so a whole payments row could be dropped.",
+            },
             // §8 + §3 — 90 DAGs over five batches, verified DAG by DAG; spot reclaim
             // killing the output committer, fleet fix shipped.
-            "Moved 90 reporting ETL DAGs to Airflow 3 across five batches with zero data gaps or duplicate writes, verified DAG by DAG, and root-caused a class of Spark/EMR failures written off as flakiness — spot reclaim killing the output committer — then shipped the fleet fix.",
+            {
+                lead: "90 reporting ETL DAGs moved to Airflow 3 with zero data gaps or duplicate writes.",
+                text: "Five batches, verified DAG by DAG. Root-caused a class of Spark/EMR failures written off as flakiness — spot reclaim killing the output committer — then shipped the fleet fix.",
+            },
             // §10 — 35.87% (61/108 failing) on 10 Jul → 87.5% on 443 tests by 8 Oct,
             // sustained 90%+ after; Dashboard E2E Bot in #tech_quality_metrics.
-            "Took a collapsed reporting end-to-end suite from a 36% pass rate to a sustained 90%+ while the suite itself grew from 108 tests to 443 — the failures were 500s wrapped in HTTP 200s that the retry classifier never inspected — then used it to gate a zero-incident redeploy across India, the US and Singapore.",
+            {
+                lead: "End-to-end pass rate: 36% → a sustained 90%+,",
+                text: "while the suite grew from 108 tests to 443. The failures were 500s wrapped in HTTP 200s that the retry classifier never inspected. Then used the suite to gate a zero-incident redeploy across India, the US and Singapore.",
+            },
             // E3 — four people, named in the inventory.
-            "Mentored four engineers through PR process, canary-gated merges and API testing.",
+            {
+                lead: "Mentored four engineers",
+                text: "through PR process, canary-gated merges and API testing.",
+            },
             // §15 — production code only. Java and Scala were missing here.
-            "Shipped production code in React, TypeScript, Go, PHP, Java, Scala, Spark and Terraform."
+            {
+                lead: "Production code shipped in",
+                text: "React, TypeScript, Go, PHP, Java, Scala, Spark and Terraform.",
+            },
         ],
     },
     {
@@ -176,26 +204,27 @@ export const experiences = [
         date: "July 2024 - July 2025",
         points: [
             // D1 — measured: "currently live for ~15k merchants".
-            "Sole frontend engineer on the embedded-analytics product now live for ~15,000 merchants — a React micro-app scoping every query to the requesting merchant, shipped across three repositories.",
+            {
+                lead: "Embedded analytics, now live for ~15,000 merchants.",
+                text: "Sole frontend engineer on it — a React micro-app scoping every query to the requesting merchant, shipped across three repositories.",
+            },
             // D2 — turnaround weeks → 24 hours (May 2025).
-            "Shipped self-serve onboarding that replaced hand-raised PRs with a guided flow, cutting turnaround from weeks to 24 hours.",
+            {
+                lead: "Onboarding turnaround: weeks → 24 hours.",
+                text: "Self-serve onboarding that replaced hand-raised PRs with a guided flow.",
+            },
             // D3 — the team's first attribution signal; product name left out.
-            "Built a tracked growth campaign into the report emails behind a feature-flag experiment — the team's first attribution signal for its data-sync product.",
-            "Converted to a full-time Frontend Engineer in July 2025."
+            {
+                lead: "The team's first attribution signal for its data-sync product:",
+                text: "a tracked growth campaign built into the report emails behind a feature-flag experiment.",
+            },
+            { text: "Converted to a full-time Frontend Engineer in July 2025." },
         ],
     },
-    {
-        title: "Amazon Machine Learning Summer School",
-        company_name: "Amazon",
-        icon: amazon,
-        iconBg: "#ffeedb",
-        date: "July 2024",
-        points: [
-            "Selected from 91,000+ applicants — the top 0.2% — for Amazon's Machine Learning Summer School.",
-            "Studied supervised and unsupervised learning, deep neural networks, reinforcement learning and generative AI.",
-            "Applied machine learning models to real-world projects using Python, pandas and scikit-learn."
-        ],
-    },
+    // The Amazon ML Summer School sat here as a third job. It is a selective
+    // course, not employment, and with the tabs gone it would have been on
+    // screen three times at once — here, under Education and under
+    // Achievements. It is under Education, once. See About.jsx.
 ];
 
 

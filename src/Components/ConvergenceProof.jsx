@@ -40,7 +40,7 @@ const Example = ({ example }) => {
       : `delete ${o.length} at ${o.position}`;
 
   return (
-    <div className="mt-4 rounded-lg border border-rose-400/25 bg-rose-950/25 p-3 sm:p-4 text-left font-mono text-[11px] sm:text-xs leading-relaxed">
+    <div className="mt-4 rounded-lg border border-rose-400/25 bg-rose-950/25 p-3 sm:p-4 text-left font-mono text-xs sm:text-[13px] leading-relaxed">
       <div className="text-white/60">document</div>
       <div className="text-white/90 break-all">{JSON.stringify(doc)}</div>
       <div className="mt-2 text-white/60">the two edits, made at the same moment</div>
@@ -123,7 +123,7 @@ const ConvergenceProof = () => {
         whole job.
       </p>
 
-      <div className="mt-4 rounded-lg border border-white/10 bg-black/30 p-3 sm:p-4 font-mono text-[11px] sm:text-xs leading-relaxed">
+      <div className="mt-4 rounded-lg border border-white/10 bg-black/30 p-3 sm:p-4 font-mono text-xs sm:text-[13px] leading-relaxed">
         <div className="text-white/60">both of you start from</div>
         <div className="text-white/90">&quot;cat&quot;</div>
         <div className="mt-2 text-white/80">you · insert &quot;s&quot; at 3</div>
@@ -188,11 +188,11 @@ const ConvergenceProof = () => {
             transition={{ duration: 0.3 }}
             className="rounded-lg border border-emerald-400/25 bg-emerald-950/25 p-3 sm:p-4"
           >
-            <p className="font-mono text-xs sm:text-sm text-emerald-200">
+            <p className="font-mono text-[13px] sm:text-sm text-emerald-200">
               {result.pairs.toLocaleString()} pairs · 0 divergences ·{' '}
               {result.ms}ms · seed {result.seed}
             </p>
-            <p className="mt-1.5 text-white/55 text-xs sm:text-sm">
+            <p className="mt-1.5 text-white/60 text-sm">
               Every pair landed on the same string in both orders.
             </p>
           </motion.div>
@@ -205,12 +205,12 @@ const ConvergenceProof = () => {
             transition={{ duration: 0.3 }}
           >
             <div className="rounded-lg border border-rose-400/25 bg-rose-950/25 p-3 sm:p-4">
-              <p className="font-mono text-xs sm:text-sm text-rose-200">
+              <p className="font-mono text-[13px] sm:text-sm text-rose-200">
                 {result.pairs.toLocaleString()} pairs ·{' '}
                 {result.divergences.toLocaleString()} divergences · {result.ms}ms
                 · seed {result.seed}
               </p>
-              <p className="mt-1.5 text-white/55 text-xs sm:text-sm">
+              <p className="mt-1.5 text-white/60 text-sm">
                 {result.broken
                   ? 'That run used a transform that returns both edits untouched — what you get without operational transformation. The check can fail, which is what makes it worth passing.'
                   : 'A real divergence. This should not happen; the seed above reproduces it exactly.'}
@@ -221,7 +221,7 @@ const ConvergenceProof = () => {
         )}
       </div>
 
-      <p className="mt-4 text-white/60 text-xs leading-relaxed">
+      <p className="mt-4 text-white/60 text-sm leading-relaxed">
         Runs the published{' '}
         <a
           href="https://www.npmjs.com/package/ot-core"

@@ -12,6 +12,7 @@ import About from "./About";
 import Interactive from "./Interactive";
 import Contact from "./Contact";
 import SkyReadout from "../Components/SkyReadout";
+import HeroProof from "../Components/HeroProof";
 
 // The three.js hero globe used to be lazy-loaded here. It is gone, and with it
 // three.js, @react-three/fiber and drei — 225 kB gzip that was the largest
@@ -22,7 +23,6 @@ import SkyReadout from "../Components/SkyReadout";
 // Icons and media
 import { socialLinks } from "../constants";
 import sakura from '../assets/sakura.mp3';
-import { soundoff, soundon } from "../assets/icons";
 import useDocumentMeta from '../hooks/useDocumentMeta';
 
 // The three "What I Do" cards and their data moved to Components/ServiceCards
@@ -117,8 +117,8 @@ const Home = () => {
     visible: {
       opacity: 1,
       transition: {
-        staggerChildren: 0.2,
-        delayChildren: 0.3
+        staggerChildren: 0.12,
+        delayChildren: 0.1
       }
     }
   };
@@ -136,6 +136,8 @@ const Home = () => {
     }
   };
 
+  const soundLabel = isPlayingMusic ? 'Mute background music' : 'Play background music';
+
   return (
     <div className="min-h-screen w-full bg-transparent text-white">
       <AnimatedBackground>
@@ -148,12 +150,19 @@ const Home = () => {
               sky behind it everywhere else. */}
 
           {/* Hero Section */}
+          {/* min-height, not height. The hero holds one more block than it
+              did (the proof lines), and on a short window a fixed 100vh box
+              would push the last of it out through the bottom, over whatever
+              comes next. svh, so a phone's address bar is not counted as
+              screen. The padding is what the fixed things need: the navbar
+              above, and the row with the audio button, the sky caption and the
+              scroll hint below. */}
           <motion.section
-            className="relative h-screen flex flex-col items-center justify-center px-4 md:px-8 bg-transparent"
+            className="relative min-h-screen supports-[min-height:100svh]:min-h-[100svh] flex flex-col items-center justify-center px-4 md:px-8 bg-transparent"
           >
             {/* Content Overlay — parallax foreground (moves fast) */}
             <motion.div
-              className="relative z-20 container mx-auto px-4 sm:px-6 md:px-8 bg-transparent pt-32 md:pt-40"
+              className="relative z-20 container mx-auto px-4 sm:px-6 md:px-8 bg-transparent pt-24 pb-24 md:pb-28"
               style={{ y, opacity }}
             >
               <motion.div
@@ -163,10 +172,14 @@ const Home = () => {
                 animate="visible"
               >
                 {/* Main Title & Subtitle with Text Effects */}
-                <motion.div variants={itemVariants} className="mb-6 md:mb-8 bg-transparent">
+                <motion.div variants={itemVariants} className="mb-5 md:mb-6 bg-transparent">
                   <TextEffect />
                 </motion.div>
-                
+
+                <div className="mb-7 md:mb-9">
+                  <HeroProof />
+                </div>
+
                 {/* CTA Buttons — mid-speed parallax layer */}
                 <motion.div variants={itemVariants} className="flex flex-col sm:flex-row gap-3 sm:gap-4 md:gap-4 justify-center mb-6 sm:mb-8 md:mb-10 px-2 sm:px-4" style={{ y: midY }}>
                   {/* data-sky-clear, here and on everything else in the hero
@@ -193,7 +206,7 @@ const Home = () => {
                 </motion.div>
                 
                 {/* Social Links */}
-                <motion.div variants={itemVariants} className="flex justify-center gap-3 sm:gap-4 flex-wrap mb-8 sm:mb-10 md:mb-12 px-2">
+                <motion.div variants={itemVariants} className="flex justify-center gap-3 sm:gap-4 flex-wrap px-2">
                   {socialLinks.map((link, index) => (
                     <motion.a
                       data-sky-clear
@@ -209,7 +222,7 @@ const Home = () => {
                       aria-label={link.name}
                       initial={{ opacity: 0, y: 20 }}
                       animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: 0.8 + index * 0.1, duration: 0.4, ease: "easeOut" }}
+                      transition={{ delay: 0.5 + index * 0.08, duration: 0.4, ease: "easeOut" }}
                       whileHover={{ y: -2, transition: { duration: 0.2 } }}
                       whileTap={{ scale: 0.97 }}
                     >
@@ -254,7 +267,7 @@ const Home = () => {
               className="absolute bottom-8 left-[5.5rem] max-w-[calc(50vw-10.5rem)] hidden md:block"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              transition={{ delay: 2.4, duration: 0.8 }}
+              transition={{ delay: 1.6, duration: 0.6 }}
               style={{ zIndex: 20 }}
             >
               <SkyReadout />
@@ -265,7 +278,7 @@ const Home = () => {
               className="absolute bottom-6 md:bottom-10 left-0 right-0 flex justify-center"
               initial={{ opacity: 0, y: -20 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 2, duration: 0.5 }}
+              transition={{ delay: 1.6, duration: 0.5 }}
               style={{ zIndex: 20 }}
             >
               <div className="flex flex-col items-center">
@@ -336,31 +349,44 @@ const Home = () => {
         {/* Sound control — deliberately quiet about it. It used to be a solid
             blue disc when playing, which made a secondary control the loudest
             thing on the page. Now it recedes until you look for it.
-            alt="" because the button already carries the accessible name;
-            labelling the image too made screen readers announce it twice. */}
+
+            A speaker, drawn here, rather than the bitmap it was: a 16px purple
+            disc at 40% opacity that read as a stray dot, and gave no hint of
+            what pressing it did until it had been pressed. The title is for
+            the same reason — hover names it before it makes a noise. */}
         <div className="fixed bottom-4 left-4 md:bottom-6 md:left-6 z-50">
           <button
             onClick={() => setIsPlayingMusic(!isPlayingMusic)}
-            /* 36x36. A 12px backdrop blur under a button this size frosts a
+            /* No backdrop blur. A 12px blur under a button this size frosts a
                region smaller than the blur radius, and this one is position:
                fixed over the sky canvas — so it was re-blurring a repainting
                surface for every frame of the whole visit. */
-            className={`w-11 h-11 rounded-full flex items-center justify-center border transition-all duration-300 ${
+            className={`w-11 h-11 rounded-full flex items-center justify-center border text-white transition-all duration-300 ${
               isPlayingMusic
                 ? 'bg-white/15 border-white/25 opacity-90'
-                : 'bg-white/10 border-white/10 opacity-40 hover:opacity-90 hover:border-white/25'
+                : 'bg-white/10 border-white/10 opacity-60 hover:opacity-90 hover:border-white/25'
             }`}
-            aria-label={isPlayingMusic ? 'Mute background music' : 'Play background music'}
+            aria-label={soundLabel}
             aria-pressed={isPlayingMusic}
+            title={soundLabel}
           >
-            <img
-              src={!isPlayingMusic ? soundoff : soundon}
-              alt=""
+            <svg
+              className="w-[18px] h-[18px]"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
               aria-hidden="true"
-              width="16"
-              height="16"
-              className="w-4 h-4 object-contain"
-            />
+            >
+              <path d="M11 5 6 9H3v6h3l5 4V5z" />
+              {isPlayingMusic ? (
+                <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" />
+              ) : (
+                <path d="m16 9.5 5 5m0-5-5 5" />
+              )}
+            </svg>
           </button>
         </div>
       </AnimatedBackground>

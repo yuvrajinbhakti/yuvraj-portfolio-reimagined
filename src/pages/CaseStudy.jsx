@@ -240,7 +240,7 @@ const CaseStudy = () => {
                   {study.stack.map((tech) => (
                     <span
                       key={tech}
-                      className="text-xs bg-white/10 text-white/70 px-2.5 py-1 rounded-full border border-white/10"
+                      className="text-sm bg-white/10 text-white/70 px-2.5 py-1 rounded-full border border-white/10"
                     >
                       {tech}
                     </span>

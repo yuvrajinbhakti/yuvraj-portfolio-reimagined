@@ -340,8 +340,8 @@ const TextEffect = () => {
           // own line-height would suggest. Three steps, not six: nothing
           // between 640 and 768 or above 1024 needed its own size.
           className="text-4xl sm:text-5xl md:text-6xl font-bold text-white"
-          delay={0.5}
-          staggerDelay={0.05}
+          delay={0.2}
+          staggerDelay={0.03}
         />
       </div>
 
@@ -351,9 +351,9 @@ const TextEffect = () => {
           type="split-words"
           data-sky-clear="text"
           className="text-base sm:text-lg md:text-xl lg:text-2xl text-blue-300 mb-4 leading-relaxed"
-          delay={1.5}
-          duration={0.7}
-          staggerDelay={0.06}
+          delay={0.8}
+          duration={0.5}
+          staggerDelay={0.03}
         />
       </div>
 
@@ -365,7 +365,12 @@ const TextEffect = () => {
           meant nothing could know where the hero's type would end up until it
           had moved, and the sky behind it now needs to (see frameHero in
           AnimatedBackground).
-          The delay is the old one plus the timer's half second. */}
+
+          The three lines overlap rather than queue. Each used to wait for the
+          one before it to finish, which put the last word of this sentence on
+          screen 5.4 seconds after the fonts arrived — and this sentence is the
+          one that says what the job is. It lands at about 2.5 now: the name is
+          down inside a second, and the other two are already on their way. */}
       <div className="mt-6 overflow-hidden bg-transparent px-2 sm:px-4">
         {/* The dashboards were only ever half of it. The same line, carried
             one clause further, is the whole job: the reporting UI and the
@@ -376,8 +381,9 @@ const TextEffect = () => {
           type="split-words"
           data-sky-clear="text"
           className="text-sm sm:text-base md:text-lg lg:text-xl text-gray-300 leading-relaxed"
-          delay={3}
-          duration={1}
+          delay={1.2}
+          duration={0.6}
+          staggerDelay={0.015}
         />
       </div>
 

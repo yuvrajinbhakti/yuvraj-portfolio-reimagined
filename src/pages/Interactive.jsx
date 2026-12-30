@@ -117,7 +117,7 @@ const Interactive = () => {
                   key={feature.id}
                   id={feature.id}
                   variants={itemVariants}
-                  className="scroll-mt-24 md:scroll-mt-28 bg-white/[0.04] rounded-xl p-6 md:p-8 border border-white/10 relative overflow-hidden max-w-5xl mx-auto"
+                  className="scroll-mt-24 md:scroll-mt-28 bg-white/[0.04] rounded-xl p-4 sm:p-6 md:p-8 border border-white/10 relative overflow-hidden max-w-5xl mx-auto"
                 >
                   <div className="text-center mb-8 relative z-10">
                     {/* The heading used to open with a wobbling emoji. Emoji as

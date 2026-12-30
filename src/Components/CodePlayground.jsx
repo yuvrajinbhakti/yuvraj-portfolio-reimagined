@@ -4,10 +4,17 @@ import { motion } from 'framer-motion';
 // Examples live in their own module — a 1,500-line object of template
 // literals is content, not component logic.
 import { EXAMPLES, BLANK_PROJECT } from '../constants/playgroundExamples';
+import useMediaQuery from '../hooks/useMediaQuery';
 
 // The one example that opens by default. Named rather than repeated, because
 // it is referenced twice below and the second reference is easy to miss.
 const DEFAULT_EXAMPLE = 'operational-transform';
+
+// The two things a phone can show, one at a time. See `view` below.
+const PANES = [
+  { value: 'preview', label: 'Preview' },
+  { value: 'code', label: 'Code' },
+];
 
 const CodePlayground = () => {
   const [activeTab, setActiveTab] = useState('html');
@@ -32,6 +39,18 @@ const CodePlayground = () => {
   const [theme, setTheme] = useState('dark');
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [layout, setLayout] = useState('horizontal');
+  /*
+   * A phone gets one pane at a time, and the result first.
+   *
+   * Side by side on a 390px screen is a 150px editor beside a 150px preview:
+   * neither the code nor the thing it builds could be read, and the three
+   * layout buttons only offered other ways to divide the same width. The
+   * point of this card is that the demo runs, so that is what opens; the code
+   * is one tap away for whoever wants it.
+   */
+  const isNarrow = useMediaQuery('(max-width: 767px)');
+  const [pane, setPane] = useState('preview');
+  const view = isNarrow ? (pane === 'preview' ? 'output-only' : 'editor-only') : layout;
   const [editorWidth, setEditorWidth] = useState(50);
   const [playgroundHeight, setPlaygroundHeight] = useState(500);
   const iframeRef = useRef(null);
@@ -40,10 +59,12 @@ const CodePlayground = () => {
 
   // Professional example configuration
 
+  // `divider` is the line drawn inside the frame: where the two panes meet.
+  // The third had an empty string for an icon and rendered as a blank button.
   const LAYOUT_OPTIONS = [
-    { value: 'horizontal', icon: '⬌', label: 'Side by Side', shortcut: 'H' },
-    { value: 'vertical', icon: '⬍', label: 'Top & Bottom', shortcut: 'V' },
-    { value: 'output-only', icon: '', label: 'Preview Only', shortcut: 'P' }
+    { value: 'horizontal', divider: 'M12 5v14', label: 'Side by Side', shortcut: 'H' },
+    { value: 'vertical', divider: 'M4 12h16', label: 'Top & Bottom', shortcut: 'V' },
+    { value: 'output-only', divider: null, label: 'Preview Only', shortcut: 'P' }
   ];
 
   const TABS = [
@@ -228,19 +249,27 @@ const CodePlayground = () => {
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        className={`bg-[#0b1020] rounded-xl border border-white/10 shadow-2xl overflow-hidden ${
+        className={`flex flex-col bg-[#0b1020] rounded-xl border border-white/10 shadow-2xl overflow-hidden ${
           isFullscreen ? 'fixed inset-4 z-50' : ''
         }`}
-        style={{ height: isFullscreen ? 'calc(100vh - 2rem)' : `${playgroundHeight}px` }}
+        // The slider that sets the height is hidden on a phone, so there it is
+        // a share of the screen instead of a number nobody can change.
+        style={{
+          height: isFullscreen
+            ? 'calc(100vh - 2rem)'
+            : isNarrow
+              ? 'min(640px, 78vh)'
+              : `${playgroundHeight}px`,
+        }}
       >
         {/* Professional Header */}
-        <div className="bg-[#0b1020] border-b border-white/10">
+        <div className="shrink-0 bg-[#0b1020] border-b border-white/10">
           {/* Compact Top Bar */}
           {/* flex-wrap, and the height slider only from sm up. On a 375px phone
               the run button, three layout toggles, theme, fullscreen and the
               slider came to 450px on one unwrapping line, so the last controls
               sat past the right edge where nothing could reach them. */}
-          <div className="px-4 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-y-2">
+          <div className="px-3 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-y-2">
             {/* <div className="flex items-center gap-3"> */}
               {/* <div className="flex items-center gap-2"> */}
                 {/* <div>
@@ -255,7 +284,7 @@ const CodePlayground = () => {
               <button
                 onClick={runCode}
                 disabled={isRunning}
-                className="bg-blue-600 hover:bg-blue-500 disabled:bg-white/10 text-white px-3 py-1.5 rounded-md text-sm font-medium transition-all duration-200 flex items-center gap-2 shadow-lg min-w-[70px]"
+                className="bg-blue-600 hover:bg-blue-500 disabled:bg-white/10 text-white px-3 py-1.5 min-h-[44px] min-w-[44px] md:min-h-0 md:min-w-[70px] rounded-md text-sm font-medium transition-all duration-200 flex items-center justify-center gap-2 shadow-lg"
                 title="Run Code (Ctrl+Enter)"
               >
                 {isRunning ? (
@@ -267,51 +296,82 @@ const CodePlayground = () => {
                 ) : (
                   <span className="text-sm">▶</span>
                 )}
-                <span className="text-sm">{isRunning ? 'Running' : 'Run'}</span>
+                {/* The word is for a pointer; a thumb gets the triangle and
+                    the room it frees for the pane switch beside it. */}
+                <span className="text-sm max-md:sr-only">{isRunning ? 'Running' : 'Run'}</span>
               </button>
 
               {/* Compact Layout Controls */}
-              <div className="flex items-center gap-1 bg-white/5 rounded-md p-0.5">
-                {LAYOUT_OPTIONS.map((option) => (
-                  <button
-                    key={option.value}
-                    onClick={() => setLayout(option.value)}
-                    className={`min-w-[36px] min-h-[36px] inline-flex items-center justify-center p-1.5 text-xs rounded transition-all duration-200 ${
-                      layout === option.value
-                        ? 'bg-blue-600 text-white shadow-sm'
-                        : 'text-white/50 hover:text-white hover:bg-white/10'
-                    }`}
-                    title={`${option.label} (Ctrl+${option.shortcut})`}
-                  >
-                    {option.icon}
-                  </button>
-                ))}
-              </div>
+              {isNarrow ? (
+                <div className="flex items-center gap-1 bg-white/5 rounded-md p-0.5" role="group" aria-label="Pane">
+                  {PANES.map((option) => (
+                    <button
+                      key={option.value}
+                      onClick={() => setPane(option.value)}
+                      aria-pressed={pane === option.value}
+                      className={`min-h-[44px] px-3 text-sm font-medium rounded transition-all duration-200 ${
+                        pane === option.value
+                          ? 'bg-blue-600 text-white shadow-sm'
+                          : 'text-white/60 hover:text-white hover:bg-white/10'
+                      }`}
+                    >
+                      {option.label}
+                    </button>
+                  ))}
+                </div>
+              ) : (
+                <div className="flex items-center gap-1 bg-white/5 rounded-md p-0.5">
+                  {LAYOUT_OPTIONS.map((option) => (
+                    <button
+                      key={option.value}
+                      onClick={() => setLayout(option.value)}
+                      className={`min-w-[36px] min-h-[36px] inline-flex items-center justify-center p-1.5 text-xs rounded transition-all duration-200 ${
+                        layout === option.value
+                          ? 'bg-blue-600 text-white shadow-sm'
+                          : 'text-white/50 hover:text-white hover:bg-white/10'
+                      }`}
+                      title={`${option.label} (Ctrl+${option.shortcut})`}
+                      aria-label={option.label}
+                      aria-pressed={layout === option.value}
+                    >
+                      <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                        <rect x="4" y="5" width="16" height="14" rx="2" />
+                        {option.divider && <path d={option.divider} />}
+                      </svg>
+                    </button>
+                  ))}
+                </div>
+              )}
 
               {/* Compact Settings */}
               <div className="flex items-center gap-1">
-                <button
-                  onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-                  className="min-w-[36px] min-h-[36px] inline-flex items-center justify-center p-1.5 text-white/50 hover:text-white hover:bg-white/10 rounded-md transition-all duration-200"
-                  title="Toggle editor theme"
-                  aria-label={theme === 'dark' ? 'Switch editor to light theme' : 'Switch editor to dark theme'}
-                >
-                  {theme === 'dark' ? (
-                    <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-                      <circle cx="12" cy="12" r="4" />
-                      <path strokeLinecap="round" d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
-                    </svg>
-                  ) : (
-                    <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z" />
-                    </svg>
-                  )}
-                </button>
+                {/* The theme is the editor's, so it is offered where the
+                    editor is: not on a phone that is showing the preview. */}
+                {!(isNarrow && view === 'output-only') && (
+                  <button
+                    onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+                    className="min-w-[44px] min-h-[44px] md:min-w-[36px] md:min-h-[36px] inline-flex items-center justify-center p-1.5 text-white/50 hover:text-white hover:bg-white/10 rounded-md transition-all duration-200"
+                    title="Toggle editor theme"
+                    aria-label={theme === 'dark' ? 'Switch editor to light theme' : 'Switch editor to dark theme'}
+                  >
+                    {theme === 'dark' ? (
+                      <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                        <circle cx="12" cy="12" r="4" />
+                        <path strokeLinecap="round" d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+                      </svg>
+                    ) : (
+                      <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z" />
+                      </svg>
+                    )}
+                  </button>
+                )}
 
                 <button
                   onClick={toggleFullscreen}
-                  className="min-w-[36px] min-h-[36px] inline-flex items-center justify-center p-1.5 text-white/50 hover:text-white hover:bg-white/10 rounded-md transition-all duration-200"
+                  className="min-w-[44px] min-h-[44px] md:min-w-[36px] md:min-h-[36px] inline-flex items-center justify-center p-1.5 text-white/50 hover:text-white hover:bg-white/10 rounded-md transition-all duration-200"
                   title="Toggle Fullscreen (Ctrl+F)"
+                  aria-label={isFullscreen ? 'Exit fullscreen' : 'Fullscreen'}
                 >
                   {isFullscreen ? '⤓' : '⤢'}
                 </button>
@@ -336,9 +396,9 @@ const CodePlayground = () => {
           </div>
 
           {/* Compact Scrollable Examples Bar */}
-          <div className="px-6 py-1.5 bg-white/[0.03] border-t border-white/10">
+          <div className="px-4 sm:px-6 py-1.5 bg-white/[0.03] border-t border-white/10">
             <div className="flex items-center gap-3">
-              <span className="text-white/50 text-xs font-medium shrink-0">Try it:</span>   
+              <span className="text-white/60 text-sm font-medium shrink-0">Try it:</span>   
               
               {/* Horizontally Scrollable Examples */}
               <div className="flex-1 overflow-x-auto scrollbar-hide">
@@ -347,7 +407,7 @@ const CodePlayground = () => {
                     <button
                       key={key}
                       onClick={() => handleExampleLoad(key)}
-                      className="group flex items-center gap-2 min-h-[36px] px-2.5 py-1 bg-white/5 hover:bg-white/10 text-white/70 hover:text-white rounded-md transition-all duration-200 text-xs whitespace-nowrap shrink-0"
+                      className="group flex items-center gap-2 min-h-[44px] md:min-h-[36px] px-3 py-1 bg-white/5 hover:bg-white/10 text-white/70 hover:text-white rounded-md transition-all duration-200 text-sm whitespace-nowrap shrink-0"
                       title={example.description}
                     >
                       {/* The emoji that used to sit here was removed a while
@@ -362,7 +422,7 @@ const CodePlayground = () => {
                   
                   <button
                     onClick={handleFreshStart}
-                    className="flex items-center gap-2 min-h-[36px] px-2.5 py-1 bg-blue-600 hover:bg-blue-500 text-white rounded-md transition-all duration-200 text-xs font-medium whitespace-nowrap shrink-0"
+                    className="flex items-center gap-2 min-h-[44px] md:min-h-[36px] px-3 py-1 bg-blue-600 hover:bg-blue-500 text-white rounded-md transition-all duration-200 text-sm font-medium whitespace-nowrap shrink-0"
                     title="Start with clean template"
                   >
                     <span>New Project</span>
@@ -374,19 +434,23 @@ const CodePlayground = () => {
         </div>
 
         {/* Main Content */}
-        <div 
-          className={`flex h-full ${
-            layout === 'vertical' ? 'flex-col' : 'flex-row'
+        {/* flex-1, not a height worked out from the bars around it. That
+            was `calc(100% - 4rem)` against a header that is 97px on a laptop
+            and taller once its buttons are thumb-sized, so the footer and the
+            bottom of the preview were pushed out through the frame's
+            overflow. */}
+        <div
+          className={`flex flex-1 min-h-0 ${
+            view === 'vertical' ? 'flex-col' : 'flex-row'
           }`}
-          style={{ height: 'calc(100% - 4rem)' }}
         >
           {/* Code Editor */}
-          {layout !== 'output-only' && (
+          {view !== 'output-only' && (
             <div 
-              className={`flex flex-col ${layout === 'vertical' ? 'w-full' : ''} bg-white/[0.03]`}
+              className={`flex flex-col ${view === 'vertical' ? 'w-full' : ''} bg-white/[0.03]`}
               style={{ 
-                width: layout === 'horizontal' ? `${editorWidth}%` : '100%',
-                height: layout === 'vertical' ? '50%' : '100%'
+                width: view === 'horizontal' ? `${editorWidth}%` : '100%',
+                height: view === 'vertical' ? '50%' : '100%'
               }}
             >
               {/* Enhanced Tabs */}
@@ -395,7 +459,7 @@ const CodePlayground = () => {
                   <button
                     key={tab.id}
                     onClick={() => setActiveTab(tab.id)}
-                    className={`px-4 py-2.5 text-sm font-medium transition-all duration-200 flex items-center gap-2 border-b-2 whitespace-nowrap shrink-0 ${
+                    className={`px-4 py-2.5 min-h-[44px] text-sm font-medium transition-all duration-200 flex items-center gap-2 border-b-2 whitespace-nowrap shrink-0 ${
                       activeTab === tab.id
                         ? `bg-white/10 text-white border-blue-500 ${tab.color}`
                         : 'text-white/50 hover:text-white hover:bg-white/5 border-transparent'
@@ -440,7 +504,7 @@ const CodePlayground = () => {
           )}
 
           {/* Professional Resizer */}
-          {layout === 'horizontal' && (
+          {view === 'horizontal' && (
             <div
               ref={resizerRef}
               className="cursor-col-resize hover:bg-blue-500/20 transition-all duration-200 flex items-center justify-center group relative"
@@ -456,14 +520,17 @@ const CodePlayground = () => {
           )}
 
           {/* Enhanced Output */}
+          {/* Hidden rather than unmounted when the phone is showing code.
+              The frame is written through a ref, so a frame that is not in
+              the document misses the run and comes back blank. */}
           <div 
-            className={`border-l border-white/10 ${layout === 'output-only' ? 'w-full' : ''} bg-[#0b1020]`}
+            className={`${view === 'editor-only' ? 'hidden' : 'flex'} flex-col border-l border-white/10 ${view === 'output-only' ? 'w-full' : ''} bg-[#0b1020]`}
             style={{ 
-              width: layout === 'horizontal' ? `${100 - editorWidth}%` : '100%',
-              height: layout === 'vertical' ? '50%' : '100%'
+              width: view === 'horizontal' ? `${100 - editorWidth}%` : '100%',
+              height: view === 'vertical' ? '50%' : '100%'
             }}
           >
-            <div className="bg-white/5 px-4 py-3 text-white text-sm font-medium flex items-center justify-between border-b border-white/10">
+            <div className="shrink-0 bg-white/5 px-4 py-3 text-white text-sm font-medium flex items-center justify-between border-b border-white/10">
               <div className="flex items-center gap-2">
                 <span>Live Preview</span>
                 {isRunning && (
@@ -475,10 +542,10 @@ const CodePlayground = () => {
                 )}
               </div>
               
-              {layout === 'output-only' && (
+              {view === 'output-only' && !isNarrow && (
                 <button
                   onClick={() => setLayout('horizontal')}
-                  className="text-xs text-white/70 hover:text-white bg-white/10 hover:bg-white/15 px-3 py-1 rounded transition-all duration-200"
+                  className="text-sm text-white/70 hover:text-white bg-white/10 hover:bg-white/15 px-3 py-1 rounded transition-all duration-200"
                 >
                   Show Editor
                 </button>
@@ -497,8 +564,7 @@ const CodePlayground = () => {
                 opaque origin and the isolation is real. */}
             <iframe
               ref={iframeRef}
-              className="w-full bg-white"
-              style={{ height: 'calc(100% - 3rem)' }}
+              className="w-full flex-1 min-h-0 bg-white"
               title="Code Playground Output"
               sandbox="allow-scripts"
             />
@@ -506,7 +572,7 @@ const CodePlayground = () => {
         </div>
 
         {/* Professional Footer */}
-        <div className="bg-[#0b1020] px-6 py-2 text-xs text-white/50 flex items-center justify-between border-t border-white/10">
+        <div className="shrink-0 bg-[#0b1020] px-4 sm:px-6 py-2 text-xs text-white/50 flex items-center justify-between border-t border-white/10">
           <div className="flex items-center gap-4">
             <div className="flex items-center gap-2">
               <span className="w-1.5 h-1.5 bg-emerald-500 rounded-full"></span>

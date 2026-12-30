@@ -24,8 +24,6 @@ import summiz from './summiz.svg'
 import threads from './threads.svg'
 import arrow from './arrow.svg'
 import contact from './contact.svg'
-import soundon from './soundon.webp'
-import soundoff from './soundoff.webp'
 import golang from './golang.svg'
 import docker from './docker.svg'
 import kubernets from './kubernets.svg'
@@ -72,8 +70,6 @@ export {
     threads,
     arrow,
     contact,
-    soundon,
-    soundoff,
     golang,
     docker,
     kubernets,
