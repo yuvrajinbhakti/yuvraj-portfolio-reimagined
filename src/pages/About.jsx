@@ -1,5 +1,5 @@
-import { experiences } from "../constants";
 import AboutReadAlong from "../Components/AboutReadAlong";
+import Experience from "../Components/Experience";
 import ScrollReveal from "../Components/ScrollReveal";
 import ServiceCards from "../Components/ServiceCards";
 
@@ -119,9 +119,7 @@ const About = () => {
               * And one column, read top to bottom. The timeline library set
               * the roles either side of a centre line, so the current job was
               * a 430px column of nine-line bullets beside 600px of empty sky,
-              * with the next role diagonally below it. Two roles are not a
-              * timeline that needs a spine: the dates are in the headings and
-              * the order says the rest.
+              * with the next role diagonally below it. See Experience.
               *
               * The id is what the service cards above link to, so their
               * numbers have somewhere to be checked.
@@ -130,54 +128,7 @@ const About = () => {
               <div className="w-full max-w-3xl mx-auto">
                 <div id="experience" className="scroll-mt-24">
                   <h3 className="text-xl md:text-2xl font-bold text-white mb-6">Experience</h3>
-                  <ol className="space-y-6">
-                    {experiences.map((experience) => (
-                      <li
-                        // Company alone is not unique: both of these are
-                        // Razorpay. A role held once at one company is the
-                        // smallest honest identity here.
-                        key={`${experience.company_name}-${experience.date}`}
-                        className="rounded-2xl border border-white/10 bg-[#0b1020]/70 p-5 md:p-7"
-                      >
-                        <div className="flex items-start gap-4">
-                          <span
-                            className="shrink-0 w-11 h-11 rounded-full flex items-center justify-center"
-                            style={{ background: experience.iconBg }}
-                          >
-                            {/* Far below the fold, so not in the first wave
-                                of requests. alt is empty because the company
-                                is named in the line beside it. */}
-                            <img
-                              src={experience.icon}
-                              alt=""
-                              width="26"
-                              height="26"
-                              loading="lazy"
-                              decoding="async"
-                              className="w-[60%] h-[60%] object-contain"
-                            />
-                          </span>
-                          <div className="min-w-0 flex-1 sm:flex sm:items-baseline sm:justify-between sm:gap-4">
-                            <div>
-                              <h4 className="text-lg md:text-xl font-bold text-white">{experience.title}</h4>
-                              <p className="text-blue-300 font-medium text-base">{experience.company_name}</p>
-                            </div>
-                            <p className="text-sm text-white/60 sm:shrink-0">{experience.date}</p>
-                          </div>
-                        </div>
-                        <ul className="mt-5 space-y-3">
-                          {experience.points.map((point) => (
-                            <li key={point.text} className="text-white/70 text-[15px] md:text-base leading-relaxed">
-                              {point.lead && (
-                                <strong className="font-semibold text-white">{point.lead} </strong>
-                              )}
-                              {point.text}
-                            </li>
-                          ))}
-                        </ul>
-                      </li>
-                    ))}
-                  </ol>
+                  <Experience />
                 </div>
 
                 <div className="mt-12 grid gap-10 md:grid-cols-2 md:gap-8">
