@@ -1,6 +1,7 @@
 import { memo } from 'react';
 import PropTypes from 'prop-types';
-import CountUp from './CountUp';
+import FigureCount from './FigureCount';
+import { figureShape } from '../utils/figureShape';
 
 /*
  * The figure beside a line of the experience record.
@@ -150,11 +151,7 @@ const ExperienceFigure = ({ figure, live }) => {
           <Drawing />
         </svg>
       ) : (
-        <p className="text-3xl font-bold leading-none text-white">
-          {figure.before}
-          {typeof figure.value === 'number' ? <CountUp to={figure.value} play={live} /> : figure.value}
-          {figure.after}
-        </p>
+        <FigureCount figure={figure} live={live} />
       )}
       <p className="mt-1.5 text-xs text-white/55">{figure.caption}</p>
     </div>
@@ -166,11 +163,7 @@ ExperienceFigure.propTypes = {
     // A drawing by name, or "count" for `value` set large.
     kind: PropTypes.oneOf([...Object.keys(DRAWINGS), 'count']).isRequired,
     caption: PropTypes.string.isRequired,
-    // A number runs up to itself; a string ("1st") is printed as it is.
-    value: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
-    // Printed either side of the value, as in HeroProof.
-    before: PropTypes.string,
-    after: PropTypes.string,
+    ...figureShape,
   }).isRequired,
   // True once the row is on screen. The CSS reads the row; a count needs telling.
   live: PropTypes.bool.isRequired,

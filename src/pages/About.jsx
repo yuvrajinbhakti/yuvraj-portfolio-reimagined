@@ -1,5 +1,6 @@
 import AboutReadAlong from "../Components/AboutReadAlong";
 import Experience from "../Components/Experience";
+import RecordItem from "../Components/RecordItem";
 import ScrollReveal from "../Components/ScrollReveal";
 import ServiceCards from "../Components/ServiceCards";
 
@@ -10,17 +11,25 @@ import ServiceCards from "../Components/ServiceCards";
 // inventory was compiled from GitHub, DevRev and Slack and a transcript is
 // in none of them. Yuvraj confirmed both directly (Dec 2026). Not a gap to
 // re-open.
+//
+// `standing` is what RecordItem draws above each entry: the figure, and `at`,
+// where it sits on its scale (1 is the top). Every `at` is the entry's own
+// number restated: 9.24 of 10, ahead of 99.8% for a top 0.2%, ahead of 95%
+// for a top 5 percentile. The two without one have no scale to sit on.
 const EDUCATION = [
   {
     title: "B.E. Computer Science, Chitkara University",
     date: "June 2021 - July 2025",
     lead: "CGPA 9.24 / 10.",
+    standing: { value: 9.24, decimals: 2, caption: "CGPA, out of 10", at: 0.924 },
     text: "Machine learning, data structures and full-stack development. Rajpura, Punjab.",
   },
   {
     title: "Amazon Machine Learning Summer School",
     date: "July 2024",
     lead: "Top 0.2% of 91,000+ applicants.",
+    // Downwards, as in the hero: a smaller top percentile is the better one.
+    standing: { before: "Top ", value: 0.2, from: 9.9, decimals: 1, after: "%", caption: "of 91,000+ applicants", at: 0.998 },
     text: "Supervised and unsupervised learning, deep neural networks, reinforcement learning and generative AI, applied in Python with pandas and scikit-learn.",
   },
 ];
@@ -31,18 +40,21 @@ const ACHIEVEMENTS = [
     title: "Adobe GenSolve Hackathon",
     date: "2024",
     lead: "Top 5 percentile",
+    standing: { before: "Top ", value: 5, from: 9, after: "%", caption: "of participants, nationwide", at: 0.95 },
     text: "among thousands of participants nationwide.",
   },
   {
     title: "Tata Imagination Challenge",
     date: "2024",
     lead: "National semi-finalist,",
+    standing: { value: "Semi-finalist", caption: "national round · Top 10 team at SIH 2024" },
     text: "and part of a Top 10 team at Smart India Hackathon (SIH) 2024.",
   },
   {
     title: "Competitive programming",
     date: "Ongoing",
     lead: "LeetCode 1661 · CodeChef rank 131 (Starters 138).",
+    standing: { value: 1661, from: 1200, caption: "LeetCode rating" },
     text: "5-star HackerRank in C++ and SQL, and 500+ problems solved across platforms.",
   },
 ];
@@ -137,13 +149,7 @@ const About = () => {
                       <h3 className="text-xl md:text-2xl font-bold text-white mb-5">{block.heading}</h3>
                       <ul className="space-y-5">
                         {block.items.map((item) => (
-                          <li key={item.title} className="border-l border-white/15 pl-4">
-                            <h4 className="text-base font-semibold text-white">{item.title}</h4>
-                            <p className="text-sm text-white/60">{item.date}</p>
-                            <p className="mt-1.5 text-[15px] text-white/70 leading-relaxed">
-                              <strong className="font-semibold text-white">{item.lead}</strong> {item.text}
-                            </p>
-                          </li>
+                          <RecordItem key={item.title} item={item} />
                         ))}
                       </ul>
                     </div>

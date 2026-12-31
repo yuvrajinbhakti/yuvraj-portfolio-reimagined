@@ -896,7 +896,8 @@ html:not(.no-hero-shell) [data-hero-shell] + .initial-loading {
 @media (prefers-reduced-motion: no-preference) {
   /* When a figure's main stroke starts and how long it runs. What follows a
      line (the point it reaches, the lane it replaces) is timed off these. */
-  .experience-point {
+  .experience-point,
+  .record-item {
     --figure-starts: 250ms;
     --figure-runs: 1000ms;
   }
@@ -1188,6 +1189,72 @@ html:not(.no-hero-shell) [data-hero-shell] + .initial-loading {
 }
 
 /* ---------------------------------------------------------------------------
+   The record: where each result stands (RecordItem.jsx)
+
+   --at is the result's place on its scale, 0 to 1. What is written here first
+   is the finished state: the scale lit as far as the star, and the star on
+   its mark. The state before, and the run between the two, are behind the
+   motion preference and start when the entry goes live (data-live), timed as
+   an experience figure is.
+--------------------------------------------------------------------------- */
+.record-item__reach {
+  transform-origin: 0 50%;
+  scale: var(--at) 1;
+}
+
+/* By `left`, not by moving a box the width of the scale as the story line
+   does: that box, pushed most of its own width to the right, is wider than a
+   phone and the page scrolled sideways to reach it. It moves once. */
+.record-item__star {
+  left: calc(var(--at) * 100%);
+  translate: -50% -50%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .record-item__reach {
+    transition: scale var(--figure-runs) var(--ease-out) var(--figure-starts);
+  }
+
+  .record-item:not([data-live]) .record-item__reach {
+    scale: 0 1;
+  }
+
+  /* Not shown until it runs. A figure waiting at its starting value is a
+     false one, "Top 50%" over an entry that says top 5, for as long as the
+     entry sits half on screen. */
+  .record-item__figure {
+    transition: opacity var(--dur-base) var(--ease-out) var(--figure-starts);
+  }
+
+  .record-item:not([data-live]) .record-item__figure {
+    opacity: 0;
+  }
+
+  /* The star is there once it starts moving, and flares once as it lands. */
+  .record-item__star {
+    transition:
+      left var(--figure-runs) var(--ease-out) var(--figure-starts),
+      opacity var(--dur-base) var(--ease-out) var(--figure-starts);
+  }
+
+  .record-item:not([data-live]) .record-item__star {
+    left: 0;
+    opacity: 0;
+  }
+
+  .record-item[data-live] .record-item__star {
+    animation: record-item-land 700ms var(--ease-out) calc(var(--figure-starts) + var(--figure-runs) * 0.9);
+  }
+
+  @keyframes record-item-land {
+    50% {
+      scale: 1.7;
+      rotate: 90deg;
+    }
+  }
+}
+
+/* ---------------------------------------------------------------------------
    The story line (StoryLine.jsx)
 
    --story is how far down the line the page is, 0 to 1, written by the
@@ -1206,10 +1273,11 @@ html:not(.no-hero-shell) [data-hero-shell] + .initial-loading {
   translate: 0 calc(var(--story, 0) * 100%);
 }
 
-/* Both move on every scroll event. On layers of their own that is the
+/* All three move on every scroll event. On layers of their own that is the
    compositor's work, and the star's glow is drawn once instead of each time. */
 .story-line__fill,
-.story-line__travel {
+.story-line__travel,
+.story-line__star {
   will-change: transform;
 }
 
@@ -1219,12 +1287,40 @@ html:not(.no-hero-shell) [data-hero-shell] + .initial-loading {
   translate: -50% -50%;
 }
 
+/* The trail grows out of the star over the first tenth of the page, so there
+   is none above the line at the top, where there is nowhere to have come
+   from. */
+.story-line__tail {
+  transform-origin: 50% 100%;
+  scale: 1 min(1, calc(var(--story, 0) * 10));
+}
+
+.story-line__ring {
+  display: none;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   /* A quarter turn a chapter, so a four-pointed star is upright on every
      dot. It is turned by the hand on the scroll wheel, not by a clock: it is
      still whenever the reader is. */
   .story-line__star {
     rotate: calc(var(--story, 0) * 360deg);
+  }
+
+  .story-line__ring {
+    display: block;
+    animation: story-line-ring 900ms var(--ease-out) both;
+  }
+
+  @keyframes story-line-ring {
+    from {
+      opacity: 0.9;
+      scale: 1;
+    }
+    to {
+      opacity: 0;
+      scale: 5;
+    }
   }
 }
 

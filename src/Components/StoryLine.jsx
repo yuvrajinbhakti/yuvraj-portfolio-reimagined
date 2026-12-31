@@ -5,6 +5,7 @@ import { motion } from 'framer-motion';
 import PropTypes from 'prop-types';
 import { ARRIVAL_SLACK, CHAPTERS, LANDS_AT } from '../constants/sections';
 import useMediaQuery from '../hooks/useMediaQuery';
+import StarMark from './StarMark';
 
 const LAST = CHAPTERS.length - 1;
 
@@ -59,19 +60,21 @@ const progressAt = (y, stops) => {
  * One thread down the left edge, from under the navbar to above the sound
  * button, with a star that travels it as the page is scrolled and a dot for each
  * chapter that lights as the star reaches it. It is the page's five sections
- * made into one object: where you are, how much is left, and what the parts
- * are called, in the corner of the eye the whole way down.
+ * made into one object: where you are and how much is left, in the corner of
+ * the eye the whole way down, and what the parts are called wherever there is
+ * room to say so.
  *
  * It takes the place of the bar across the top (.scroll-progress), which said
  * only how far; see index.css for how the bar steps aside.
  *
- * On a wide window it stands in the gutter, on the axis of the sound button
- * beneath it, and the dots are links with their names beside them. Wide is
- * 1440: below that the footer's first column starts 32px from the edge and
- * About's 64px, under where the line and its names would be. There, and on
- * anything narrower, it is a hairline against the edge itself and nothing on
- * it can be pressed: a 6px dot is not a target, and the nav is one thumb
- * away.
+ * Three widths. From 1440 it stands in the gutter, on the axis of the sound
+ * button beneath it, the dots are links and the chapter being read keeps its
+ * name beside its dot. From 1280 the gutter is not empty all the way down
+ * (the footer's first column starts 32px from the edge, About's 64px), so it
+ * stands 16px in, clear of both, and the names only come up when it is
+ * pointed at. Narrower than that there is no gutter at all: it is a hairline
+ * against the edge and nothing on it can be pressed, because a 6px dot is not
+ * a target and the nav is one thumb away.
  *
  * In a portal on the body because it is position: fixed and the page around
  * it is moved by a transform as it arrives and leaves (PageTransition), which
@@ -80,7 +83,7 @@ const progressAt = (y, stops) => {
 const StoryLine = ({ delay = 0 }) => {
   const line = useRef(null);
   const [reached, setReached] = useState(0);
-  const wide = useMediaQuery('(min-width: 1440px)');
+  const pressable = useMediaQuery('(min-width: 1280px)');
 
   useEffect(() => {
     let stops = measureStops();
@@ -121,24 +124,33 @@ const StoryLine = ({ delay = 0 }) => {
     <motion.nav
       ref={line}
       aria-label="Chapters"
-      aria-hidden={wide ? undefined : true}
-      className="story-line group/line fixed z-30 top-[5.5rem] bottom-[5.5rem] left-0 w-3.5 min-[1440px]:left-[1.875rem] min-[1440px]:w-8 min-[1440px]:bottom-36 pointer-events-none"
+      aria-hidden={pressable ? undefined : true}
+      className="story-line group/line fixed z-30 top-[5.5rem] bottom-[5.5rem] left-0 w-3.5 xl:w-8 xl:bottom-36 min-[1440px]:left-[1.875rem] pointer-events-none"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ delay, duration: 0.6 }}
     >
       <span className="absolute inset-y-0 left-1/2 w-px -translate-x-1/2 bg-white/15" aria-hidden="true" />
-      <span className="story-line__fill absolute inset-y-0 left-1/2 w-px -translate-x-1/2 bg-gradient-to-b from-blue-400/30 to-blue-300" aria-hidden="true" />
+      <span
+        className="story-line__fill absolute inset-y-0 left-1/2 w-px xl:w-0.5 -translate-x-1/2 rounded-full bg-gradient-to-b from-blue-400/30 to-blue-300 shadow-[0_0_8px_rgba(96,165,250,0.55)]"
+        aria-hidden="true"
+      />
 
       <ol className="absolute inset-0">
         {CHAPTERS.map(({ id, label }, index) => {
           const lit = index <= reached;
           const dot = (
             <span
-              className={`block rounded-full transition-[background-color,box-shadow,transform] duration-300 h-1.5 w-1.5 min-[1440px]:h-2 min-[1440px]:w-2 ${
+              className={`relative block rounded-full transition-[background-color,box-shadow,transform] duration-300 h-1.5 w-1.5 xl:h-2 xl:w-2 ${
                 lit ? 'bg-blue-200 shadow-[0_0_8px_rgba(147,197,253,0.8)]' : 'bg-slate-500'
-              } ${index === reached ? 'min-[1440px]:scale-125' : ''}`}
-            />
+              } ${index === reached ? 'xl:scale-125' : ''}`}
+            >
+              {/* A ring each time the star arrives: it is mounted with the
+                  chapter the star is on, so arriving is what plays it. */}
+              {index === reached && (
+                <span className="story-line__ring pointer-events-none absolute inset-0 rounded-full border border-blue-200" />
+              )}
+            </span>
           );
 
           return (
@@ -147,20 +159,22 @@ const StoryLine = ({ delay = 0 }) => {
               className="absolute left-1/2 -translate-x-1/2 -translate-y-1/2"
               style={{ top: `${(index / LAST) * 100}%` }}
             >
-              {wide ? (
+              {pressable ? (
                 <Link
                   to={index === 0 ? '/' : `/#${id}`}
                   aria-current={index === reached ? 'true' : undefined}
                   className="pointer-events-auto relative flex h-8 w-8 items-center justify-center rounded-full"
                 >
                   {dot}
-                  {/* Shown for the chapter being read, and all five while the
-                      line is pointed at or tabbed into. :focus-visible, not
-                      focus-within: a clicked link keeps focus, and the names
-                      would stay up until something else was clicked. */}
+                  {/* All five while the line is pointed at or tabbed into,
+                      on a plate because below 1440 they open over the page;
+                      from 1440 the chapter being read keeps its name up.
+                      :focus-visible, not focus-within: a clicked link keeps
+                      focus, and the names would stay up until something else
+                      was clicked. */}
                   <span
-                    className={`pointer-events-none absolute left-7 whitespace-nowrap font-mono text-[11px] transition-opacity duration-200 group-hover/line:opacity-100 group-has-[:focus-visible]/line:opacity-100 ${
-                      index === reached ? 'text-white opacity-100' : 'text-white/70 opacity-0'
+                    className={`pointer-events-none absolute left-7 whitespace-nowrap rounded bg-slate-950/85 px-1.5 py-0.5 font-mono text-[11px] opacity-0 transition-opacity duration-200 group-hover/line:opacity-100 group-has-[:focus-visible]/line:opacity-100 min-[1440px]:bg-transparent min-[1440px]:px-0 ${
+                      index === reached ? 'text-white min-[1440px]:opacity-100' : 'text-white/70'
                     }`}
                   >
                     {label}
@@ -176,15 +190,12 @@ const StoryLine = ({ delay = 0 }) => {
 
       {/* The star rides a box the height of the line, moved by a percentage
           of itself: a transform, where moving the star by `top` would lay
-          the page out again on every scroll event. */}
+          the page out again on every scroll event. Its glow and the trail
+          it leaves ride with it. */}
       <span className="story-line__travel absolute inset-0" aria-hidden="true">
-        <svg
-          className="story-line__star absolute left-1/2 top-0 h-3 w-3 min-[1440px]:h-3.5 min-[1440px]:w-3.5 text-white drop-shadow-[0_0_6px_rgba(147,197,253,0.95)]"
-          viewBox="0 0 24 24"
-          fill="currentColor"
-        >
-          <path d="M12 0c.9 6.6 4.5 10.2 12 12-7.5 1.8-11.1 5.4-12 12-.9-6.6-4.5-10.2-12-12 7.5-1.8 11.1-5.4 12-12z" />
-        </svg>
+        <span className="story-line__tail absolute bottom-full left-1/2 h-20 w-[3px] -translate-x-1/2 rounded-full bg-gradient-to-t from-blue-200/80 to-transparent blur-[1px]" />
+        <span className="absolute left-1/2 top-0 h-10 w-10 bg-[radial-gradient(closest-side,rgba(96,165,250,0.4),transparent)] [translate:-50%_-50%]" />
+        <StarMark className="story-line__star absolute left-1/2 top-0 h-3.5 w-3.5 xl:h-4 xl:w-4" />
       </span>
     </motion.nav>,
     document.body
