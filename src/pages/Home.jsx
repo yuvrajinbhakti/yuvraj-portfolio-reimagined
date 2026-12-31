@@ -11,6 +11,7 @@ import Contact from "./Contact";
 import SkyReadout from "../Components/SkyReadout";
 import Hero from "../Components/Hero";
 import Handoff from "../Components/Handoff";
+import StoryLine from "../Components/StoryLine";
 
 // The three.js hero globe used to be lazy-loaded here. It is gone, and with it
 // three.js, @react-three/fiber and drei — 225 kB gzip that was the largest
@@ -19,7 +20,7 @@ import Handoff from "../Components/Handoff";
 // real one.
 
 // Icons and media
-import { SECTIONS } from "../constants/sections";
+import { CHAPTERS } from "../constants/sections";
 import sakura from '../assets/sakura.mp3';
 import useDocumentMeta from '../hooks/useDocumentMeta';
 import useChapterKeys from '../hooks/useChapterKeys';
@@ -28,12 +29,12 @@ import { forgetShell, secondsUntil, shellElapsed } from '../utils/heroClock';
 // The three "What I Do" cards and their data moved to Components/ServiceCards
 // and render inside About now — see the note where that section is mounted.
 
-// The page, in the order it is told. Module scope so the array is the same
-// one every render and the key listener is attached once.
-const CHAPTERS = ['hero', ...SECTIONS.map((section) => section.id)];
+// Module scope so the array is the same one every render and the key
+// listener is attached once.
+const CHAPTER_IDS = CHAPTERS.map((chapter) => chapter.id);
 
 const Home = () => {
-  useChapterKeys(CHAPTERS);
+  useChapterKeys(CHAPTER_IDS);
   useDocumentMeta({ path: '/' });
 
   // How long a prerendered hero has been on screen, read once as this page
@@ -252,7 +253,9 @@ const Home = () => {
           </Handoff>
           <section id="contact" className="scroll-mt-20"><Contact /></section>
         </div>
-        
+
+        <StoryLine delay={lateArrival} />
+
         {/* Sound control — deliberately quiet about it. It used to be a solid
             blue disc when playing, which made a secondary control the loudest
             thing on the page. Now it recedes until you look for it.

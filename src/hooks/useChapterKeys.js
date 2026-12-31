@@ -1,10 +1,9 @@
 import { useEffect } from 'react';
 import { isTypingTarget } from '../utils/keyboard';
+import { LANDS_AT } from '../constants/sections';
 import { scrollBehavior } from '../utils/motion';
 
-// Where a section's top rests after a jump: its scroll-margin (scroll-mt-20).
-const LANDS_AT = 80;
-// How far from there still counts as being at the start of it.
+// How far from where a section lands still counts as being at its start.
 const SLACK = 40;
 
 /**

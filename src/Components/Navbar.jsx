@@ -6,7 +6,7 @@ import DrawnUnderline from './DrawnUnderline'
 import { useCommandPalette } from '../contexts/commandPalette'
 import { MOD_KEY } from '../utils/platform'
 import { RESUME_URL } from '../constants'
-import { SECTIONS } from '../constants/sections'
+import { ARRIVAL_SLACK, LANDS_AT, SECTIONS } from '../constants/sections'
 
 /*
  * The resume, in the bar.
@@ -136,7 +136,7 @@ const useActiveSection = (ids) => {
     // and it keeps working in a tab that is not being drawn — where rAF does
     // not run at all.
     const measure = () => {
-      const line = 96
+      const line = LANDS_AT + ARRIVAL_SLACK
       let current = null
       for (const id of ids) {
         const el = document.getElementById(id)
@@ -344,7 +344,7 @@ const Navbar = () => {
             nav into the middle of the bar instead of leaving it on the right
             where it has always been. */}
         <div className="hidden md:flex items-center gap-6">
-          <nav className="flex text-sm gap-7 font-medium">
+          <nav aria-label="Primary" className="flex text-sm gap-7 font-medium">
             {navItems.map((item) => (
               <NavItem key={item.to} {...item} active={activeSection === item.to.replace('/#', '')} />
             ))}

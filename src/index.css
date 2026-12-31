@@ -1187,6 +1187,51 @@ html:not(.no-hero-shell) [data-hero-shell] + .initial-loading {
   }
 }
 
+/* ---------------------------------------------------------------------------
+   The story line (StoryLine.jsx)
+
+   --story is how far down the line the page is, 0 to 1, written by the
+   component on scroll. The lit part of the line and the star both read it,
+   so one write moves both.
+
+   Where the line is on the page, the bar across the top is not: they say the
+   same thing, and the line says it with the chapters marked.
+--------------------------------------------------------------------------- */
+.story-line__fill {
+  transform-origin: 50% 0;
+  scale: 1 var(--story, 0);
+}
+
+.story-line__travel {
+  translate: 0 calc(var(--story, 0) * 100%);
+}
+
+/* Both move on every scroll event. On layers of their own that is the
+   compositor's work, and the star's glow is drawn once instead of each time. */
+.story-line__fill,
+.story-line__travel {
+  will-change: transform;
+}
+
+/* translate, not a transform, to centre it: the turn below is a rotate of
+   its own, and a transform would be carried round with it. */
+.story-line__star {
+  translate: -50% -50%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* A quarter turn a chapter, so a four-pointed star is upright on every
+     dot. It is turned by the hand on the scroll wheel, not by a clock: it is
+     still whenever the reader is. */
+  .story-line__star {
+    rotate: calc(var(--story, 0) * 360deg);
+  }
+}
+
+body:has(.story-line) .scroll-progress {
+  display: none;
+}
+
 /* Seams: a section that follows another gets a soft fade at its top edge, so
    the starfield reads as continuous rather than sliced. */
 .section-seam {

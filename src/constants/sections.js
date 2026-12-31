@@ -24,3 +24,16 @@ export const SECTIONS = [
   { id: 'playground', label: 'Playground' },
   { id: 'contact', label: 'Contact' },
 ];
+
+// The page as it is read: the first screen, then the sections. What J and K
+// step through and what the line down the edge marks (StoryLine). The hero is
+// not in the nav, which has the wordmark for it, so it is only here.
+export const CHAPTERS = [{ id: 'hero', label: 'Start' }, ...SECTIONS];
+
+// Where a section's top rests after a jump to it, in pixels from the top of
+// the window: its scroll-margin (scroll-mt-20 in Home.jsx), under the navbar.
+export const LANDS_AT = 80;
+
+// How far short of that a section already counts as the one being read. A
+// jump can stop a few pixels early, and the markers should not wait for it.
+export const ARRIVAL_SLACK = 16;
