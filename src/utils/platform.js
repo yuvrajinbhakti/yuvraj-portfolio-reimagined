@@ -10,9 +10,9 @@
  * the user agent string, which every browser still carries. Computed once:
  * nobody switches operating system mid-session.
  *
- * Safe to evaluate at module scope because this app has no server render — the
- * prerendered HTML is a meta-only shell with an empty root, so there is no
- * markup for a client/server disagreement to corrupt.
+ * Safe to evaluate at module scope because nothing that reads it is rendered
+ * outside a browser. The one thing that is, the hero the build writes into
+ * the home page, is replaced rather than hydrated and never imports this.
  */
 const isApplePlatform = () => {
   if (typeof navigator === 'undefined') return false;

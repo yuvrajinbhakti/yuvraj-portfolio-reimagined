@@ -844,6 +844,45 @@ body:has(.card[data-color="green"]:hover) {
 }
 
 /* ---------------------------------------------------------------------------
+   Hero: an entrance that needs no script
+
+   The hero is in the HTML before React is (see Hero.jsx), so what arrives in
+   it arrives by CSS: each part carries --at, the moment it starts after the
+   hero is first painted, and --dur.
+
+   --hero-elapsed is how React's copy carries on where the prerendered one was.
+   Set on the section when it takes over, it moves every delay back by the time
+   already spent: a part half-way in is half-way in, and one that has finished
+   has a delay so negative that it simply starts finished.
+
+   The name is not one of these. It is there from the first frame.
+
+   .no-hero-shell: the same HTML answers every address the host has no file
+   for (a 404, the old /about-style redirects), and there the prerendered copy
+   must not show at all. The script ahead of it in the document sets this
+   before the parser reaches it, and the page waits behind the spinner as
+   every other route does. On Home itself the spinner is the one hidden.
+--------------------------------------------------------------------------- */
+.no-hero-shell [data-hero-shell],
+html:not(.no-hero-shell) [data-hero-shell] + .initial-loading {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-in {
+    animation: hero-in var(--dur, 500ms) var(--ease-out) backwards;
+    animation-delay: calc(var(--at, 0ms) - var(--hero-elapsed, 0ms));
+  }
+
+  @keyframes hero-in {
+    from {
+      opacity: 0;
+      translate: 0 var(--rise, 20px);
+    }
+  }
+}
+
+/* ---------------------------------------------------------------------------
    Experience: each line draws its own evidence
 
    ExperienceFigure.jsx writes every figure finished. This is the state before

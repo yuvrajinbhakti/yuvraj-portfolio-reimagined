@@ -8,6 +8,7 @@ import SkyClock from './Components/SkyClock';
 import { useEffect, useRef, Suspense, lazy } from 'react';
 import { AnimatePresence, motion, MotionConfig, useReducedMotion } from 'framer-motion';
 import { isMorphing } from './utils/morph';
+import { adoptingShell } from './utils/heroClock';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ScrollToPlugin } from 'gsap/ScrollToPlugin';
@@ -63,7 +64,9 @@ const PageTransition = ({ children }) => {
   return (
     <motion.div
       className="w-full"
-      initial={isMorphing() ? false : { opacity: 0, y: reduce ? 0 : 16 }}
+      // No entrance over a prerendered hero either: it is already on screen,
+      // and fading the page in would take it away to bring it back.
+      initial={isMorphing() || adoptingShell() ? false : { opacity: 0, y: reduce ? 0 : 16 }}
       animate={{ opacity: 1, y: 0, transition: { duration: reduce ? 0.15 : 0.35, ease: [0.25, 0.46, 0.45, 0.94] } }}
       variants={{
         leave: (morphing) => ({

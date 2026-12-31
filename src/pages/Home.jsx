@@ -1,18 +1,15 @@
 import { useState, useEffect, useRef } from "react";
-import { Link } from "react-router-dom";
 import { motion, useScroll, useTransform, useReducedMotion } from "framer-motion";
 
 // New components
-import TextEffect from "../Components/TextEffect";
 import AnimatedBackground from "../Components/AnimatedBackground";
-import SocialIcon from "../Components/SocialIcon";
 import StackingProjectCards from "../Components/StackingProjectCards";
 // Former routes, now sections of this one. See where they are rendered below.
 import About from "./About";
 import Interactive from "./Interactive";
 import Contact from "./Contact";
 import SkyReadout from "../Components/SkyReadout";
-import HeroProof from "../Components/HeroProof";
+import Hero from "../Components/Hero";
 import Handoff from "../Components/Handoff";
 
 // The three.js hero globe used to be lazy-loaded here. It is gone, and with it
@@ -22,11 +19,11 @@ import Handoff from "../Components/Handoff";
 // real one.
 
 // Icons and media
-import { socialLinks } from "../constants";
 import { SECTIONS } from "../constants/sections";
 import sakura from '../assets/sakura.mp3';
 import useDocumentMeta from '../hooks/useDocumentMeta';
 import useChapterKeys from '../hooks/useChapterKeys';
+import { forgetShell, secondsUntil, shellElapsed } from '../utils/heroClock';
 
 // The three "What I Do" cards and their data moved to Components/ServiceCards
 // and render inside About now — see the note where that section is mounted.
@@ -38,6 +35,11 @@ const CHAPTERS = ['hero', ...SECTIONS.map((section) => section.id)];
 const Home = () => {
   useChapterKeys(CHAPTERS);
   useDocumentMeta({ path: '/' });
+
+  // How long a prerendered hero has been on screen, read once as this page
+  // first renders, and then forgotten so that coming back here starts fresh.
+  const [elapsed] = useState(shellElapsed);
+  useEffect(forgetShell, []);
 
   const [isPlayingMusic, setIsPlayingMusic] = useState(false);
   const audioRef = useRef(null);
@@ -119,30 +121,9 @@ const Home = () => {
     };
   }, []);
 
-  // Hero section variants for staggered animation
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.12,
-        delayChildren: 0.1
-      }
-    }
-  };
-  
-  const itemVariants = {
-    hidden: { y: 20, opacity: 0 },
-    visible: {
-      y: 0,
-      opacity: 1,
-      transition: {
-        type: "spring",
-        stiffness: 100,
-        damping: 10
-      }
-    }
-  };
+  // The sky caption and the scroll hint come last, 1.6 seconds after the hero
+  // is painted — less however long it has been up already.
+  const lateArrival = secondsUntil(1600, elapsed);
 
   const soundLabel = isPlayingMusic ? 'Mute background music' : 'Play background music';
 
@@ -157,105 +138,7 @@ const Home = () => {
               over a dense wireframe and which was, incidentally, dimming the
               sky behind it everywhere else. */}
 
-          {/* Hero Section */}
-          {/* min-height, not height. The hero holds one more block than it
-              did (the proof lines), and on a short window a fixed 100vh box
-              would push the last of it out through the bottom, over whatever
-              comes next. svh, so a phone's address bar is not counted as
-              screen. The padding is what the fixed things need: the navbar
-              above, and the row with the audio button, the sky caption and the
-              scroll hint below. */}
-          <motion.section
-            id="hero"
-            className="relative min-h-screen supports-[min-height:100svh]:min-h-[100svh] flex flex-col items-center justify-center px-4 md:px-8 bg-transparent"
-          >
-            {/* Content Overlay — parallax foreground (moves fast) */}
-            <motion.div
-              className="relative z-20 container mx-auto px-4 sm:px-6 md:px-8 bg-transparent pt-24 pb-24 md:pb-28"
-              style={{ y, opacity }}
-            >
-              <motion.div
-                className="text-center max-w-5xl mx-auto bg-transparent overflow-hidden"
-                variants={containerVariants}
-                initial="hidden"
-                animate="visible"
-              >
-                {/* Main Title & Subtitle with Text Effects */}
-                <motion.div variants={itemVariants} className="mb-5 md:mb-6 bg-transparent">
-                  <TextEffect />
-                </motion.div>
-
-                <div className="mb-7 md:mb-9">
-                  <HeroProof />
-                </div>
-
-                {/* CTA Buttons — mid-speed parallax layer */}
-                <motion.div variants={itemVariants} className="flex flex-col sm:flex-row gap-3 sm:gap-4 md:gap-4 justify-center mb-6 sm:mb-8 md:mb-10 px-2 sm:px-4" style={{ y: midY }}>
-                  {/* data-sky-clear, here and on everything else in the hero
-                      that is read or pressed: the sky keeps its moon out from
-                      behind whatever carries it. See frameHero in
-                      AnimatedBackground. */}
-                  <Link
-                    data-sky-clear
-                    to="/#projects"
-                    className="w-full sm:w-auto px-6 py-3 sm:px-7 md:px-8 sm:py-3 md:py-4 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-all duration-300 transform hover:translate-y-[-2px] hover:shadow-xl flex items-center justify-center gap-2 text-sm sm:text-base font-medium"
-                  >
-                    <span>View Projects</span>
-                    <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 sm:h-4 sm:w-4 md:h-5 md:w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
-                    </svg>
-                  </Link>
-                  <Link
-                    data-sky-clear
-                    to="/#contact"
-                    className="w-full sm:w-auto px-6 py-3 sm:px-7 md:px-8 sm:py-3 md:py-4 bg-transparent border border-white/30 text-white rounded-lg hover:bg-white/10 transition-all duration-300 transform hover:translate-y-[-2px] hover:shadow-xl text-sm sm:text-base font-medium"
-                  >
-                    Contact Me
-                  </Link>
-                </motion.div>
-                
-                {/* Social Links */}
-                <motion.div variants={itemVariants} className="flex justify-center gap-3 sm:gap-4 flex-wrap px-2">
-                  {socialLinks.map((link, index) => (
-                    <motion.a
-                      data-sky-clear
-                      key={link.name}
-                      href={link.link}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      // min-h-44 and justify-center are for the icon-only phone
-                      // layout: without a label to give it height the pill came
-                      // to 38px, and centring matters once the icon is the whole
-                      // content. Desktop already clears 44 from sm:py-3.
-                      className="group flex items-center justify-center gap-2 min-h-[44px] px-4 py-2.5 sm:px-5 sm:py-3 rounded-full bg-white/10 border border-white/10 hover:border-white/25 hover:bg-white/15 transition-all duration-300"
-                      aria-label={link.name}
-                      initial={{ opacity: 0, y: 20 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: 0.5 + index * 0.08, duration: 0.4, ease: "easeOut" }}
-                      whileHover={{ y: -2, transition: { duration: 0.2 } }}
-                      whileTap={{ scale: 0.97 }}
-                    >
-                      <SocialIcon
-                        name={link.name}
-                        className="w-4 h-4 sm:w-5 sm:h-5 text-white/70 group-hover:text-white transition-colors duration-300"
-                        animationIndex={index}
-                      />
-                      {/* Hidden below sm, where the three labelled pills need
-                          344px and the column is 305. They wrapped two-then-one,
-                          which centres as a visibly lopsided block under a hero
-                          that is otherwise symmetrical. Three icons fit on one
-                          line with room to spare, and it is the treatment the
-                          footer already uses. aria-label on the anchor carries
-                          the name for screen readers either way. */}
-                      <span className="hidden sm:inline text-sm sm:text-base text-white/70 group-hover:text-white transition-colors duration-300 font-medium">
-                        {link.name}
-                      </span>
-                    </motion.a>
-                  ))}
-                </motion.div>
-              </motion.div>
-            </motion.div>
-
+          <Hero parallax={{ y, midY, opacity }} elapsed={elapsed}>
             {/* What the background actually is.
                 Bottom-left of the hero, beside the audio button rather than in
                 the container's gutter. The gutter was the first answer and it
@@ -276,18 +159,20 @@ const Home = () => {
               className="absolute bottom-8 left-[5.5rem] max-w-[calc(50vw-10.5rem)] hidden md:block"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              transition={{ delay: 1.6, duration: 0.6 }}
+              transition={{ delay: lateArrival, duration: 0.6 }}
               style={{ zIndex: 20 }}
             >
               <SkyReadout />
             </motion.div>
 
-            {/* Scroll Indicator */}
+            {/* Scroll Indicator. pointer-events-none: this row spans the
+                hero and is drawn after the sky caption, so without it the
+                caption's link sat underneath and could not be clicked. */}
             <motion.div
-              className="absolute bottom-6 md:bottom-10 left-0 right-0 flex justify-center"
+              className="absolute bottom-6 md:bottom-10 left-0 right-0 flex justify-center pointer-events-none"
               initial={{ opacity: 0, y: -20 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 1.6, duration: 0.5 }}
+              transition={{ delay: lateArrival, duration: 0.5 }}
               style={{ zIndex: 20 }}
             >
               <div className="flex flex-col items-center">
@@ -309,7 +194,7 @@ const Home = () => {
                 </svg>
               </div>
             </motion.div>
-          </motion.section>
+          </Hero>
           
           {/* The one project section, and the first thing under the hero.
               There were two: this stack of four, and a second grid of seven

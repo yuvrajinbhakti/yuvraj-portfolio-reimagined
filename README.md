@@ -116,10 +116,18 @@ the tags, so `/about` is served from `dist/about/index.html` with About's own me
 the markup. Humans get the identical React app; the crawler gets the truth on the first
 request.
 
-It is deliberately meta-only. Rendering each route's *body* to static HTML needs a headless
-browser, which is slow, adds a heavy dependency, and breaks whenever a component touches
-`window` during render — and Google executes JS, so it already sees the content. The meta was
-the part that was actually broken.
+It is meta-only for every route but one. Rendering each route's *body* to static HTML needs a
+headless browser, which is slow, adds a heavy dependency, and breaks whenever a component
+touches `window` during render — and Google executes JS, so it already sees the content. The
+meta was the part that was actually broken.
+
+The exception is the home page's first screen, and it is there for speed. The same plugin
+renders the `Hero` component to HTML and writes it into `dist/index.html`, and the script tags
+are swapped for a few inline lines that load the app once that hero has been painted. The
+name is on screen as soon as the document and stylesheet arrive, instead of after 250 kB of
+JavaScript; React then replaces the copy with its own, and the hero's entrance (CSS, so it
+runs before any script) carries on from where it was. Mobile Lighthouse went from 90 to 100,
+with first and largest contentful paint from 2.4 s and 3.2 s to 0.9 s.
 
 Routes and the sitemap come from one array (`src/constants/routeMeta.js`), which the hook and
 the plugin both read, so a route cannot be prerendered and then forgotten in the sitemap —

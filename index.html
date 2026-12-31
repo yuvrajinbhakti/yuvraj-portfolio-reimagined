@@ -237,12 +237,14 @@
     </style>
   </head>
   <body>
-    <div id="root">
-      <!-- Initial loading state that will be replaced by React -->
+    <!-- On the home page the build puts the hero itself, already rendered,
+         ahead of the spinner and hides the spinner: see withHero in
+         vite.config.js. The markers are how it finds the place. -->
+    <div id="root"><!--shell-->
       <div class="initial-loading">
         <div class="spinner"></div>
       </div>
-    </div>
+    <!--/shell--></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
