@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { shiftScore } from '../utils/layoutShift.js';
 
 const supports = (type) =>
   typeof PerformanceObserver !== 'undefined' && (PerformanceObserver.supportedEntryTypes || []).includes(type);
@@ -40,31 +41,6 @@ const firstPaint = (entries) => {
     ? performance.getEntriesByType('visibility-state').some((state) => state.name === 'hidden' && state.startTime < paint.startTime)
     : wasHidden;
   return hidden ? undefined : paint.startTime;
-};
-
-/*
- * Cumulative layout shift as it is defined: shifts are gathered into bursts
- * (under a second apart, five seconds at most) and the score is the worst
- * burst, not the sum of the visit. Summed, a long visit would be held to a
- * threshold that was set for one burst.
- */
-const shiftScore = () => {
-  let worst = 0;
-  let burst = 0;
-  let began = 0;
-  let last = 0;
-  return (entries) => {
-    entries.forEach((entry) => {
-      // A shift just after a press is the page doing what it was asked.
-      if (entry.hadRecentInput) return;
-      const sameBurst = burst > 0 && entry.startTime - last < 1000 && entry.startTime - began < 5000;
-      if (!sameBurst) began = entry.startTime;
-      burst = sameBurst ? burst + entry.value : entry.value;
-      last = entry.startTime;
-      worst = Math.max(worst, burst);
-    });
-    return worst;
-  };
 };
 
 /*

@@ -48,6 +48,21 @@ export default [
     },
   },
   {
+    // The presence service is a Cloudflare Worker: it has the service-worker
+    // globals, plus the socket pair that only that runtime provides.
+    files: ['presence/src/**/*.js'],
+    languageOptions: {
+      globals: { ...globals.serviceworker, WebSocketPair: 'readonly' },
+    },
+  },
+  {
+    // The tests run under Node's own test runner.
+    files: ['tests/**/*.js'],
+    languageOptions: {
+      globals: globals.node,
+    },
+  },
+  {
     // react-three-fiber renders three.js objects, not DOM elements, so `args`,
     // `position`, `intensity`, `attach` and `transparent` are valid props that
     // this rule can only check against the HTML attribute list. Scoped to the
