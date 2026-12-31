@@ -383,6 +383,7 @@ const CodePlayground = () => {
                   <span className="text-white/50 text-xs">H:</span>
                   <input
                     type="range"
+                    aria-label="Playground height"
                     min="400"
                     max="800"
                     value={playgroundHeight}

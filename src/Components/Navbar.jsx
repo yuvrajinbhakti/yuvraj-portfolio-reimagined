@@ -361,7 +361,9 @@ const Navbar = () => {
             onClick={openPalette}
             onMouseEnter={prefetchPalette}
             onFocus={prefetchPalette}
-            aria-label={`Search this site — press ${MOD_KEY} K`}
+            // No aria-label: it read "Search this site — press ⌘ K", which
+            // is not what the button says, and someone using voice control
+            // says what they can see. Its own text names it.
             className="group inline-flex items-center gap-2 h-9 pl-2.5 pr-2 rounded-lg border border-transparent text-white/50 hover:text-white hover:border-white/15 hover:bg-white/5 transition-colors duration-200"
           >
             <svg
