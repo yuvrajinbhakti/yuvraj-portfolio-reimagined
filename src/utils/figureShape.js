@@ -6,7 +6,7 @@ export const figureShape = {
   // Where a running number starts, and how many decimals it shows.
   from: PropTypes.number,
   decimals: PropTypes.number,
-  // Printed either side of the value, as in HeroProof.
+  // Printed either side of the value.
   before: PropTypes.string,
   after: PropTypes.string,
 };

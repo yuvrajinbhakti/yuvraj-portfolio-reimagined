@@ -11,6 +11,7 @@ import Contact from "./Contact";
 import SkyReadout from "../Components/SkyReadout";
 import Hero from "../Components/Hero";
 import Handoff from "../Components/Handoff";
+import PageVitals from "../Components/PageVitals";
 import StoryLine from "../Components/StoryLine";
 
 // The three.js hero globe used to be lazy-loaded here. It is gone, and with it
@@ -248,6 +249,7 @@ const Home = () => {
            * here would double a page that is already four and a half screens.
            */}
           <section id="playground" className="scroll-mt-20"><Interactive /></section>
+          <PageVitals />
           <Handoff to="contact">
             That is all of it. If it held up, the last part is short.
           </Handoff>

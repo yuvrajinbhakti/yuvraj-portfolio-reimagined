@@ -1,5 +1,6 @@
 import PropTypes from 'prop-types';
 import CountUp from './CountUp';
+import ProofFigure from './ProofFigure';
 import { arrives, secondsUntil } from '../utils/heroClock';
 
 // When the row fades in, and so when its numbers start moving, in
@@ -15,22 +16,25 @@ const ARRIVES = 1500;
  * the first screen, and the first screen said a name, a title and a sentence —
  * all of which anyone can write.
  *
- * The wording is the service cards' own (see ServiceCards), so this is the
- * same claim made early, and the cards are where it is backed up. Plain lines
- * rather than three boxed statistics: the hero already has a headline, two
- * buttons and three pills, and a fourth kind of object would make it a
- * dashboard.
+ * The claims are the service cards' own (see ServiceCards), so this is the
+ * same claim made early, and the cards are where it is backed up.
+ *
+ * Each is a figure over its caption (ProofFigure), the way a role's evidence
+ * and a result are set further down. As one grey sentence between rules the
+ * three were the quietest thing on the screen. Still no boxes. The hero
+ * already has a headline, two buttons and three pills, and a fourth kind of
+ * object would make it a dashboard.
  */
-// `count` is the one number in each figure that runs; `before` and `after`
-// are the words around it.
+// `count` is the number that runs and `sign` what is printed against it;
+// `lead` and `unit` are the small words either side. See ProofFigure.
 const PROOF = [
   // B8 — report exports extended from 95 days to five years.
-  { before: '95 days → ', count: { to: 5 }, after: ' years', rest: 'of export history' },
+  { count: { to: 5 }, unit: ' years', caption: 'of export history, up from 95 days' },
   // FY27 inventory §8 — 90 DAGs over five batches, verified DAG by DAG.
-  { count: { to: 90 }, after: ' pipelines migrated,', rest: 'zero data gaps' },
-  // The 91,000 it is 0.2% of is on the card; here it wrapped the line.
+  { count: { to: 90 }, caption: 'pipelines migrated, zero data gaps' },
+  // The 91,000 it is 0.2% of is on the card; here it wrapped the caption.
   // Downwards, because a smaller top percentile is the better one.
-  { before: 'Top ', count: { from: 9.9, to: 0.2, decimals: 1 }, after: '%', rest: 'at Amazon ML Summer School' },
+  { lead: 'Top ', count: { from: 9.9, to: 0.2, decimals: 1 }, sign: '%', caption: 'at Amazon ML Summer School' },
 ];
 
 /*
@@ -47,25 +51,27 @@ const HeroProof = ({ elapsed = 0 }) => {
     <ul
       // One box for the sky to keep its moon out of. See frameHero.
       data-sky-clear="text"
-      // A row only where all three fit on it (about 940px of text). Wrapped,
-      // the third sat alone on a second line behind a divider dividing nothing.
-      className="hero-in flex flex-col xl:flex-row items-center justify-center gap-y-1.5 sm:px-4 text-sm md:text-base text-white/70 text-balance xl:whitespace-nowrap xl:divide-x xl:divide-white/20"
+      // Three across at every width: a phone has room for a figure and three
+      // short lines under it, and stacked they were a paragraph again.
+      className="hero-in mx-auto grid max-w-3xl grid-cols-3"
       // A fade only: this is a row of facts, and it does not travel.
       style={{ ...arrives(ARRIVES, 600), '--rise': '0px' }}
     >
       {PROOF.map((item) => (
-        <li key={item.rest} className="xl:px-5">
-          <strong className="font-semibold text-white">
-            {item.before}
-            <CountUp
-              {...item.count}
-              from={alreadyShown ? item.count.to : item.count.from}
-              delay={secondsUntil(ARRIVES, elapsed)}
-            />
-            {item.after}
-          </strong>{' '}
-          {item.rest}
-        </li>
+        <ProofFigure
+          key={item.caption}
+          lead={item.lead}
+          unit={item.unit}
+          caption={item.caption}
+          spoken={`${item.lead ?? ''}${item.count.to.toFixed(item.count.decimals)}${item.sign ?? ''}${item.unit ?? ''}`}
+        >
+          <CountUp
+            {...item.count}
+            from={alreadyShown ? item.count.to : item.count.from}
+            delay={secondsUntil(ARRIVES, elapsed)}
+          />
+          {item.sign}
+        </ProofFigure>
       ))}
     </ul>
   );

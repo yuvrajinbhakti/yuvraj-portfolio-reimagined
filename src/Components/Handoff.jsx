@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import PropTypes from 'prop-types';
+import DownArrow from './DownArrow';
 import { SECTIONS } from '../constants/sections';
 
 /*
@@ -24,15 +25,7 @@ const Handoff = ({ to, children }) => (
         className="group inline-flex items-center gap-2 min-h-[44px] rounded-full border border-white/15 bg-white/[0.03] px-5 text-sm font-semibold text-white transition-colors hover:border-blue-400/60 hover:bg-blue-400/10"
       >
         {SECTIONS.find((section) => section.id === to).label}
-        <svg
-          className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-y-0.5 motion-reduce:transform-none"
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke="currentColor"
-          aria-hidden="true"
-        >
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 14l-7 7m0 0l-7-7m7 7V3" />
-        </svg>
+        <DownArrow className="h-3.5 w-3.5" />
       </Link>
       {/* There is no asking a browser whether a keyboard is attached. A
           pointer that hovers is the nearest thing: it rules out phones and

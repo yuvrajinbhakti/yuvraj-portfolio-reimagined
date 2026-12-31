@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import PropTypes from 'prop-types';
+import DownArrow from './DownArrow';
 import HeroLines from './HeroLines';
 import HeroProof from './HeroProof';
 import SocialIcon from './SocialIcon';
@@ -70,17 +71,20 @@ const Hero = ({ parallax = {}, elapsed = 0, children }) => {
             <Link
               data-sky-clear
               to="/#projects"
-              className="w-full sm:w-auto px-6 py-3 sm:px-7 md:px-8 sm:py-3 md:py-4 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-all duration-300 transform hover:translate-y-[-2px] hover:shadow-xl flex items-center justify-center gap-2 text-sm sm:text-base font-medium"
+              // Lit from above and glowing underneath, like everything else
+              // that shines on this page. Blue 600 at its lightest, because
+              // white on anything paler falls short of 4.5:1.
+              className="group w-full sm:w-auto px-6 py-3 sm:px-7 md:px-8 sm:py-3 md:py-4 bg-gradient-to-b from-blue-600 to-blue-700 text-white rounded-xl shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_10px_28px_-8px_rgba(59,130,246,0.75)] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.4),0_14px_36px_-8px_rgba(96,165,250,0.95)] transition-all duration-300 transform hover:translate-y-[-2px] flex items-center justify-center gap-2 text-sm sm:text-base font-semibold"
             >
               <span>View Projects</span>
-              <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 sm:h-4 sm:w-4 md:h-5 md:w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
-              </svg>
+              {/* Down, because down is where it goes: the projects are the
+                  next thing on this page, not another page. */}
+              <DownArrow className="h-4 w-4 md:h-5 md:w-5" />
             </Link>
             <Link
               data-sky-clear
               to="/#contact"
-              className="w-full sm:w-auto px-6 py-3 sm:px-7 md:px-8 sm:py-3 md:py-4 bg-transparent border border-white/30 text-white rounded-lg hover:bg-white/10 transition-all duration-300 transform hover:translate-y-[-2px] hover:shadow-xl text-sm sm:text-base font-medium"
+              className="w-full sm:w-auto px-6 py-3 sm:px-7 md:px-8 sm:py-3 md:py-4 bg-white/[0.06] border border-white/25 text-white rounded-xl shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] hover:bg-white/[0.12] hover:border-white/45 transition-all duration-300 transform hover:translate-y-[-2px] text-sm sm:text-base font-semibold"
             >
               Contact Me
             </Link>
