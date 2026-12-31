@@ -162,6 +162,7 @@ const CommandPalette = ({ onClose }) => {
   const [voiceError, setVoiceError] = useState(null);
 
   const inputRef = useRef(null);
+  const voiceRef = useRef(null);
   const optionRefs = useRef([]);
   // Captured on mount, because by the time this unmounts the element that had
   // focus is whatever the browser fell back to — usually <body>.
@@ -463,10 +464,11 @@ const CommandPalette = ({ onClose }) => {
         onClose();
         break;
       case 'Tab':
-        // The input is the only focusable thing in here, so there is nowhere to
-        // Tab to. Swallowing it keeps focus from escaping into the page behind
-        // the overlay, which is inert but still fully tabbable.
+        // Kept inside the overlay: the page behind it is covered but still
+        // fully tabbable. There are at most two stops in here, the input and
+        // the voice button, and Tab goes between them.
         event.preventDefault();
+        (document.activeElement === inputRef.current ? voiceRef.current ?? inputRef.current : inputRef.current)?.focus();
         break;
       default:
         break;
@@ -537,8 +539,12 @@ const CommandPalette = ({ onClose }) => {
               so it gets no control rather than a dead one. */}
           {SPEECH_SUPPORTED && (
             <button
+              ref={voiceRef}
               type="button"
               onClick={toggleListening}
+              onKeyDown={(event) => {
+                if (event.key === 'Tab' || event.key === 'Escape') onKeyDown(event);
+              }}
               aria-pressed={listening}
               aria-label={listening ? 'Stop listening' : 'Search by voice'}
               title={listening ? 'Stop listening' : 'Search by voice'}
@@ -611,7 +617,7 @@ const CommandPalette = ({ onClose }) => {
                 {heading && (
                   <p
                     id={`cmd-group-${heading}`}
-                    className="px-4 pt-2 pb-1 text-[11px] uppercase tracking-label text-white/60 font-semibold"
+                    className="px-4 pt-2 pb-1 text-xs text-white/60 font-semibold"
                   >
                     {heading}
                   </p>

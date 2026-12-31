@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
+import { createPortal } from 'react-dom';
 import { useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
 // Examples live in their own module — a 1,500-line object of template
@@ -54,6 +55,7 @@ const CodePlayground = () => {
   const [editorWidth, setEditorWidth] = useState(50);
   const [playgroundHeight, setPlaygroundHeight] = useState(500);
   const iframeRef = useRef(null);
+  const lastDocument = useRef('');
   const resizerRef = useRef(null);
   const isResizing = useRef(false);
 
@@ -62,9 +64,9 @@ const CodePlayground = () => {
   // `divider` is the line drawn inside the frame: where the two panes meet.
   // The third had an empty string for an icon and rendered as a blank button.
   const LAYOUT_OPTIONS = [
-    { value: 'horizontal', divider: 'M12 5v14', label: 'Side by Side', shortcut: 'H' },
-    { value: 'vertical', divider: 'M4 12h16', label: 'Top & Bottom', shortcut: 'V' },
-    { value: 'output-only', divider: null, label: 'Preview Only', shortcut: 'P' }
+    { value: 'horizontal', divider: 'M12 5v14', label: 'Side by Side' },
+    { value: 'vertical', divider: 'M4 12h16', label: 'Top & Bottom' },
+    { value: 'output-only', divider: null, label: 'Preview Only' }
   ];
 
   const TABS = [
@@ -139,10 +141,8 @@ const CodePlayground = () => {
       </html>
     `;
     
-    if (iframeRef.current) {
-      const iframe = iframeRef.current;
-      iframe.srcdoc = fullCode;
-    }
+    lastDocument.current = fullCode;
+    if (iframeRef.current) iframeRef.current.srcdoc = fullCode;
     
     setTimeout(() => setIsRunning(false), 1000);
   }, [code]);
@@ -154,61 +154,65 @@ const CodePlayground = () => {
   }, [code, runCode]);
 
   // Handle fullscreen
-  const toggleFullscreen = useCallback(() => {
-    setIsFullscreen(!isFullscreen);
-    if (!isFullscreen) {
-      setPlaygroundHeight(window.innerHeight - 100);
-    } else {
-      setPlaygroundHeight(500);
+  const toggleFullscreen = useCallback(() => setIsFullscreen((on) => !on), []);
+
+  // One shortcut, and only for keys pressed inside the playground. Anything
+  // on Ctrl/Cmd with a letter is the browser's or the editor's own (paste,
+  // find, print), and a listener on the document would take those from the
+  // whole page. The layouts and fullscreen have buttons; running is the one
+  // thing done often enough, mid-typing, to want a key.
+  const handleKeys = (event) => {
+    if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
+      event.preventDefault();
+      runCode();
     }
-  }, [isFullscreen]);
+  };
 
-  // Keyboard shortcuts.
-  //
-  // This has to sit below runCode and toggleFullscreen, not above them with the
-  // other effects: the dependency array is evaluated during render, so naming
-  // them any earlier is a temporal dead zone reference.
-  //
-  // It previously ran with an empty array, which bound the listener to the
-  // copies from the very first render. runCode closes over `code` and
-  // toggleFullscreen over `isFullscreen`, so Cmd+Enter re-ran whichever example
-  // the playground opened with rather than what had been typed since, and Cmd+F
-  // could only ever turn fullscreen on — `!isFullscreen` was reading a `false`
-  // captured at mount. Re-binding one document listener when either changes
-  // costs nothing next to getting the wrong code.
+  // The page behind the fullscreen layer is covered but still in the Tab
+  // order, so Tab off either end comes back round.
+  const keepTabInside = (event) => {
+    if (event.key !== 'Tab') return;
+    const stops = [...event.currentTarget.querySelectorAll('button, textarea, input, select, a[href]')].filter(
+      (stop) => !stop.disabled && stop.getClientRects().length > 0,
+    );
+    const edge = event.shiftKey ? stops[0] : stops[stops.length - 1];
+    if (document.activeElement !== edge) return;
+    event.preventDefault();
+    (event.shiftKey ? stops[stops.length - 1] : stops[0])?.focus();
+  };
+
+  // Fullscreen is a layer over the page (see the portal below), so it is left
+  // the way one is: Escape, from wherever the focus happens to be, and the
+  // page underneath held still meanwhile.
+  const fullscreenToggle = useRef(null);
+  const wasFullscreen = useRef(false);
   useEffect(() => {
-    const handleKeyboard = (e) => {
-      if (e.ctrlKey || e.metaKey) {
-        switch (e.key) {
-          case 'Enter':
-            e.preventDefault();
-            runCode();
-            break;
-          case 'h':
-            e.preventDefault();
-            setLayout('horizontal');
-            break;
-          case 'v':
-            e.preventDefault();
-            setLayout('vertical');
-            break;
-          case 'p':
-            e.preventDefault();
-            setLayout('output-only');
-            break;
-          case 'f':
-            e.preventDefault();
-            toggleFullscreen();
-            break;
-        }
-      }
+    // The portal mounts a new copy of everything: the button that was just
+    // pressed, which would leave the focus on the body, and the preview
+    // frame, which would come back blank until the next edit.
+    if (wasFullscreen.current !== isFullscreen) {
+      fullscreenToggle.current?.focus();
+      if (iframeRef.current) iframeRef.current.srcdoc = lastDocument.current;
+    }
+    wasFullscreen.current = isFullscreen;
+    if (!isFullscreen) return undefined;
+
+    // Not an Escape that something above has already answered: the command
+    // palette opens over this, and one key should close one layer.
+    const onEscape = (event) => {
+      if (event.key === 'Escape' && !event.defaultPrevented) toggleFullscreen();
     };
+    const { body } = document;
+    const previousOverflow = body.style.overflow;
+    body.style.overflow = 'hidden';
+    document.addEventListener('keydown', onEscape);
+    return () => {
+      body.style.overflow = previousOverflow;
+      document.removeEventListener('keydown', onEscape);
+    };
+  }, [isFullscreen, toggleFullscreen]);
 
-    document.addEventListener('keydown', handleKeyboard);
-    return () => document.removeEventListener('keydown', handleKeyboard);
-  }, [runCode, toggleFullscreen]);
-
-  return (
+  const frame = (
     <>
       <style>{`
         .slider::-webkit-slider-thumb {
@@ -249,14 +253,13 @@ const CodePlayground = () => {
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        className={`flex flex-col bg-[#0b1020] rounded-xl border border-white/10 shadow-2xl overflow-hidden ${
-          isFullscreen ? 'fixed inset-4 z-50' : ''
-        }`}
+        onKeyDown={handleKeys}
+        className="flex flex-col bg-[#0b1020] rounded-xl border border-white/10 shadow-2xl overflow-hidden"
         // The slider that sets the height is hidden on a phone, so there it is
         // a share of the screen instead of a number nobody can change.
         style={{
           height: isFullscreen
-            ? 'calc(100vh - 2rem)'
+            ? '100%'
             : isNarrow
               ? 'min(640px, 78vh)'
               : `${playgroundHeight}px`,
@@ -330,7 +333,7 @@ const CodePlayground = () => {
                           ? 'bg-blue-600 text-white shadow-sm'
                           : 'text-white/50 hover:text-white hover:bg-white/10'
                       }`}
-                      title={`${option.label} (Ctrl+${option.shortcut})`}
+                      title={option.label}
                       aria-label={option.label}
                       aria-pressed={layout === option.value}
                     >
@@ -368,9 +371,10 @@ const CodePlayground = () => {
                 )}
 
                 <button
+                  ref={fullscreenToggle}
                   onClick={toggleFullscreen}
                   className="min-w-[44px] min-h-[44px] md:min-w-[36px] md:min-h-[36px] inline-flex items-center justify-center p-1.5 text-white/50 hover:text-white hover:bg-white/10 rounded-md transition-all duration-200"
-                  title="Toggle Fullscreen (Ctrl+F)"
+                  title={isFullscreen ? 'Exit fullscreen (Esc)' : 'Fullscreen'}
                   aria-label={isFullscreen ? 'Exit fullscreen' : 'Fullscreen'}
                 >
                   {isFullscreen ? '⤓' : '⤢'}
@@ -460,6 +464,7 @@ const CodePlayground = () => {
                   <button
                     key={tab.id}
                     onClick={() => setActiveTab(tab.id)}
+                    aria-pressed={activeTab === tab.id}
                     className={`px-4 py-2.5 min-h-[44px] text-sm font-medium transition-all duration-200 flex items-center gap-2 border-b-2 whitespace-nowrap shrink-0 ${
                       activeTab === tab.id
                         ? `bg-white/10 text-white border-blue-500 ${tab.color}`
@@ -488,6 +493,7 @@ const CodePlayground = () => {
                       ? 'bg-[#0b1020] text-white/90' 
                       : 'bg-white text-gray-800'
                   }`}
+                  aria-label={`${activeTab.toUpperCase()} source`}
                   placeholder={`Enter your ${activeTab.toUpperCase()} code here...\n\nTip: Use Ctrl+Enter to run your code`}
                   spellCheck="false"
                 />
@@ -589,15 +595,30 @@ const CodePlayground = () => {
               <kbd className="px-1.5 py-0.5 bg-white/5 rounded text-xs">Ctrl+Enter</kbd>
               <span>Run</span>
             </div>
-            <div className="flex items-center gap-2 text-white/60">
-              <kbd className="px-1.5 py-0.5 bg-white/5 rounded text-xs">Ctrl+F</kbd>
-              <span>Fullscreen</span>
-            </div>
+            {isFullscreen && (
+              <div className="flex items-center gap-2 text-white/60">
+                <kbd className="px-1.5 py-0.5 bg-white/5 rounded text-xs">Esc</kbd>
+                <span>Exit fullscreen</span>
+              </div>
+            )}
           </div>
         </div>
       </motion.div>
     </>
   );
+
+  // On the body, over everything. Left where it was, `position: fixed` put it
+  // under the navbar, whose layer it could not get above from inside the
+  // page: the button that leaves fullscreen was behind the header, and nothing
+  // could press it.
+  return isFullscreen
+    ? createPortal(
+        <div role="dialog" aria-modal="true" aria-label="Playground, fullscreen" onKeyDown={keepTabInside} className="fixed inset-0 z-[90] bg-slate-950/95 p-3 text-white sm:p-4">
+          {frame}
+        </div>,
+        document.body,
+      )
+    : frame;
 };
 
 export default CodePlayground; 

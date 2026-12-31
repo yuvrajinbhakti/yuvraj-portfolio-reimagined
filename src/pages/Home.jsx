@@ -44,6 +44,15 @@ const Home = () => {
   useEffect(forgetShell, []);
 
   const [isPlayingMusic, setIsPlayingMusic] = useState(false);
+
+  // Whether the hero has been scrolled away, for the sound button below.
+  const [pastHero, setPastHero] = useState(false);
+  useEffect(() => {
+    const measure = () => setPastHero(window.scrollY > window.innerHeight * 0.75);
+    measure();
+    window.addEventListener('scroll', measure, { passive: true });
+    return () => window.removeEventListener('scroll', measure);
+  }, []);
   const audioRef = useRef(null);
   const heroRef = useRef(null);
   const { scrollYProgress } = useScroll({
@@ -171,7 +180,10 @@ const Home = () => {
                 hero and is drawn after the sky caption, so without it the
                 caption's link sat underneath and could not be clicked. */}
             <motion.div
-              className="absolute bottom-6 md:bottom-10 left-0 right-0 flex justify-center pointer-events-none"
+              // From sm up. On a phone it shared 70px with the sound button
+              // and the sky's own hint, and the button above it already
+              // points down.
+              className="absolute bottom-6 md:bottom-10 left-0 right-0 hidden sm:flex justify-center pointer-events-none"
               initial={{ opacity: 0, y: -20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: lateArrival, duration: 0.5 }}
@@ -265,8 +277,18 @@ const Home = () => {
             A speaker, drawn here, rather than the bitmap it was: a 16px purple
             disc at 40% opacity that read as a stray dot, and gave no hint of
             what pressing it did until it had been pressed. The title is for
-            the same reason — hover names it before it makes a noise. */}
-        <div className="fixed bottom-4 left-4 md:bottom-6 md:left-6 z-50">
+            the same reason — hover names it before it makes a noise.
+
+            On a phone it is offered on the first screen and then gets out of
+            the way, unless it is on. There the text column starts 16px from
+            the edge, which is where this sits, so for the rest of the page it
+            was a disc over the first word of whatever line reached the bottom
+            of the screen. Sound that is playing keeps its off switch. */}
+        <div
+          className={`fixed bottom-4 left-4 md:bottom-6 md:left-6 z-50 transition-[opacity,visibility] duration-300 ${
+            pastHero && !isPlayingMusic ? 'max-md:invisible max-md:opacity-0' : ''
+          }`}
+        >
           <button
             onClick={() => setIsPlayingMusic(!isPlayingMusic)}
             /* No backdrop blur. A 12px blur under a button this size frosts a

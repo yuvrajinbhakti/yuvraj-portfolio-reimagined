@@ -8,13 +8,8 @@ import { scrollBehavior } from '../utils/motion';
  * `label` and `note` name a paragraph, they do not summarise it: each is a
  * phrase or a figure the paragraph itself contains.
  *
- * `body` is Yuvraj's own copy, used as written. Every claim in it traces to
- * the Impact Inventory: ~15,000 merchants is D1 (measured), the self-serve
- * onboarding D2/C1, timezone handling B9, the E2E work B10, and the pipelines
- * clause is FY27 §2 and §8 — the Datasink → Prism cutover and the 90-DAG
- * Airflow 3 migration. No figure here appears anywhere else on the page; the
- * cards below it carry their own and the experience block is the record they
- * link to.
+ * `body` is Yuvraj's own copy, used as written. The experience block further
+ * down is the record of everything it mentions.
  */
 const PARTS = [
   {

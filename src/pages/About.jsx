@@ -6,12 +6,6 @@ import ServiceCards from "../Components/ServiceCards";
 
 // Education — kept in sync with resume.tex
 //
-// The 9.24 CGPA below and the CodeChef rank under achievements both sit in
-// the FY27 inventory's "could not be verified" list, which only means the
-// inventory was compiled from GitHub, DevRev and Slack and a transcript is
-// in none of them. Yuvraj confirmed both directly (Dec 2026). Not a gap to
-// re-open.
-//
 // `standing` is what RecordItem draws above each entry: the figure, and `at`,
 // where it sits on its scale (1 is the top). Every `at` is the entry's own
 // number restated: 9.24 of 10, ahead of 99.8% for a top 0.2%, ahead of 95%
@@ -54,7 +48,7 @@ const ACHIEVEMENTS = [
     title: "Competitive programming",
     date: "Ongoing",
     lead: "LeetCode 1661 · CodeChef rank 131 (Starters 138).",
-    standing: { value: 1661, from: 1200, caption: "LeetCode rating" },
+    standing: { before: "Rank ", value: 131, from: 999, caption: "CodeChef, Starters 138" },
     text: "5-star HackerRank in C++ and SQL, and 500+ problems solved across platforms.",
   },
 ];
@@ -102,8 +96,9 @@ const About = () => {
 
                 <AboutReadAlong />
 
-                {/* The three cards that were their own "What I Do" section. */}
-                <div className="w-full mb-16">
+                {/* On the column the projects above and the playground below
+                    are set on, so the page keeps one left edge. */}
+                <div className="w-full max-w-5xl mx-auto mb-16">
                   <ServiceCards />
                 </div>
               </div>

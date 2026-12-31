@@ -1,19 +1,23 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useParams, Navigate } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
 import PropTypes from 'prop-types';
 import AnimatedBackground from '../Components/AnimatedBackground';
 import GlassCard from '../Components/GlassCard';
 import useDocumentMeta from '../hooks/useDocumentMeta';
+import NotFound from './NotFound';
 import { CaseStudyMark, CaseStudyDiagram } from '../Components/CaseStudyArt';
 import { getCaseStudy, caseStudies, sectionId } from '../constants/caseStudies';
 import { prewarm } from '../utils/prewarm';
 import { MORPH, arrival, isMorphing } from '../utils/morph';
 
+// A rule, a figure, its caption: set as figures are on the home page, in
+// white and without a box, so a number looks like the same kind of thing on
+// both sides of the link that brought the reader here.
 const Metric = ({ value, label }) => (
-  <div className="text-center px-4 py-5 rounded-xl bg-white/5 border border-white/10">
-    <div className="text-2xl md:text-3xl font-bold text-blue-400 mb-1">{value}</div>
-    <div className="text-sm text-white/60 leading-snug">{label}</div>
+  <div className="border-t border-white/15 pt-4">
+    <div className="text-2xl md:text-3xl font-bold leading-none tabular-nums text-white mb-2">{value}</div>
+    <div className="text-sm text-white/70 leading-snug">{label}</div>
   </div>
 );
 
@@ -49,19 +53,24 @@ const Outline = ({ sections, activeId, className }) => (
         const isActive = anchor === activeId;
         return (
           <li key={anchor}>
-            <a
-              href={`#${anchor}`}
+            {/* A Link, so the jump is an entry in the router's history and
+                Back returns to where the reader was. As a bare anchor the
+                address went back and the page stayed put. `jump` asks the
+                scroll manager not to animate it, for the reason above. */}
+            <Link
+              to={`#${anchor}`}
+              state={{ jump: true }}
               // "location" rather than "true": this marks where the reader is
               // within a set of links, not the current page.
               aria-current={isActive ? 'location' : undefined}
-              className={`block -ml-px border-l-2 pl-4 py-1.5 text-sm leading-snug transition-colors ${
+              className={`flex items-center min-h-[44px] xl:min-h-0 -ml-px border-l-2 pl-4 py-1.5 text-sm leading-snug transition-colors ${
                 isActive
                   ? 'border-blue-400 text-white'
                   : 'border-transparent text-white/60 hover:text-white/80 hover:border-white/25'
               }`}
             >
               {section.heading}
-            </a>
+            </Link>
           </li>
         );
       })}
@@ -75,9 +84,7 @@ Outline.propTypes = {
   className: PropTypes.string,
 };
 
-const CaseStudy = () => {
-  const { slug } = useParams();
-  const study = getCaseStudy(slug);
+const Study = ({ study }) => {
   const reduce = useReducedMotion();
   // Latched at mount: the flag clears when the transition ends, and a re-render
   // after that must not restart entrances that were skipped.
@@ -89,19 +96,19 @@ const CaseStudy = () => {
   const sectionNodes = useRef([]);
 
   useDocumentMeta({
-    title: study ? `${study.title} | Yuvraj Singh Nain` : 'Case study | Yuvraj Singh Nain',
-    description: study ? study.tagline : 'Project case study.',
-    path: study ? `/work/${study.slug}` : '/work',
+    title: `${study.title} | Yuvraj Singh Nain`,
+    description: study.tagline,
+    path: `/work/${study.slug}`,
   });
 
   // Whatever this study links to may be asleep, and there is a page of prose
   // between arriving here and clicking through. Spend it waking the host.
   useEffect(() => {
-    prewarm(study?.links?.demo);
+    prewarm(study.links?.demo);
   }, [study]);
 
   const anchors = useMemo(
-    () => (study ? study.sections.map((section) => sectionId(section.heading)) : []),
+    () => study.sections.map((section) => sectionId(section.heading)),
     [study]
   );
 
@@ -155,9 +162,6 @@ const CaseStudy = () => {
     };
   }, [anchors]);
 
-  // Hooks must run unconditionally, so the redirect happens after them.
-  if (!study) return <Navigate to="/#projects" replace />;
-
   // Arriving from a project card, the browser animates the page in and three
   // parts of it travel here from the card. The staggered entrance below would
   // run underneath that: the title it is flying in would be fading up as well.
@@ -192,7 +196,9 @@ const CaseStudy = () => {
   return (
     <div className="w-full">
       <AnimatedBackground still>
-        <div {...arrival} className="w-full pt-28 md:pt-36 pb-16 px-4 md:px-8">
+        {/* Dimmed. This page is a long read, and the brightest stars were
+            sitting inside its words. */}
+        <div {...arrival} className="w-full bg-slate-950/45 pt-28 md:pt-36 pb-16 px-4 md:px-8">
           {/* Below xl this is a plain centred column, exactly as before. From xl
               the outline claims a track of its own beside the prose — there is
               no room to float it into the margin at 1280 without it touching
@@ -204,7 +210,7 @@ const CaseStudy = () => {
               <motion.div {...fade()}>
                 <Link
                   to="/#projects"
-                  className="inline-flex items-center gap-2 text-sm text-white/60 hover:text-blue-400 transition-colors mb-8"
+                  className="inline-flex items-center gap-2 min-h-[44px] text-sm text-white/60 hover:text-blue-400 transition-colors mb-6"
                 >
                   <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
@@ -266,7 +272,7 @@ const CaseStudy = () => {
                       href={study.links.demo}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors text-sm font-medium"
+                      className="btn-primary min-h-[44px] px-5 py-2.5 text-sm"
                     >
                       {/* Not every project's primary link is a running app.
                           ot-core's is its npm page, and calling that "live
@@ -285,7 +291,7 @@ const CaseStudy = () => {
                   {study.tryIt && (
                     <Link
                       to={study.tryIt.to}
-                      className="inline-flex items-center gap-2 px-5 py-2.5 border border-white/25 hover:bg-white/10 text-white rounded-lg transition-colors text-sm font-medium"
+                      className="btn-secondary min-h-[44px] px-5 py-2.5 text-sm"
                     >
                       <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
@@ -302,7 +308,7 @@ const CaseStudy = () => {
                       href={study.links.visualizer}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 px-5 py-2.5 border border-white/25 hover:bg-white/10 text-white rounded-lg transition-colors text-sm font-medium"
+                      className="btn-secondary min-h-[44px] px-5 py-2.5 text-sm"
                     >
                       <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7m0 10a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 00-2-2h-2a2 2 0 00-2 2" />
@@ -320,7 +326,7 @@ const CaseStudy = () => {
                       href={study.links.package}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 px-5 py-2.5 border border-white/25 hover:bg-white/10 text-white rounded-lg transition-colors text-sm font-medium"
+                      className="btn-secondary min-h-[44px] px-5 py-2.5 text-sm"
                     >
                       View on npm
                     </a>
@@ -330,7 +336,7 @@ const CaseStudy = () => {
                       href={study.links.code}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 px-5 py-2.5 border border-white/25 hover:bg-white/10 text-white rounded-lg transition-colors text-sm font-medium"
+                      className="btn-secondary min-h-[44px] px-5 py-2.5 text-sm"
                     >
                       Source code
                     </a>
@@ -347,7 +353,7 @@ const CaseStudy = () => {
               </motion.div>
 
               {/* Metrics */}
-              <motion.div {...fade(0.1)} className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-10">
+              <motion.div {...fade(0.1)} className="grid grid-cols-2 md:grid-cols-4 gap-x-6 gap-y-6 mb-10">
                 {study.metrics.map((m) => (
                   <Metric key={m.label} value={m.value} label={m.label} />
                 ))}
@@ -393,7 +399,7 @@ const CaseStudy = () => {
                     <h2 className="text-xl md:text-2xl font-bold text-white mb-3">
                       {section.heading}
                     </h2>
-                    <p className="text-white/70 leading-relaxed text-base md:text-lg">
+                    <p className="max-w-[68ch] text-white/75 leading-relaxed text-base md:text-lg">
                       {section.body}
                     </p>
                   </motion.section>
@@ -403,7 +409,7 @@ const CaseStudy = () => {
               {/* Takeaway */}
               <motion.div {...fade(0.4)} className="mt-12">
                 <GlassCard className="p-6 md:p-8 border-l-2 border-l-blue-500">
-                  <h2 className="text-sm uppercase tracking-label text-blue-400 font-semibold mb-3">
+                  <h2 className="text-sm text-blue-400 font-semibold mb-3">
                     What I took from it
                   </h2>
                   <p className="text-white/80 leading-relaxed text-base md:text-lg">
@@ -415,7 +421,7 @@ const CaseStudy = () => {
               {/* Next case study */}
               {others.length > 0 && (
                 <motion.nav {...fade(0.45)} className="mt-14 pt-8 border-t border-white/10">
-                  <h2 className="text-sm uppercase tracking-label text-white/50 font-semibold mb-4">
+                  <h2 className="text-sm text-white/60 font-semibold mb-4">
                     Read next
                   </h2>
                   {/* Two columns only when there is something to put in the
@@ -445,7 +451,7 @@ const CaseStudy = () => {
                 above, so only ever one of the two is in the layout at a time. */}
             <aside className="hidden xl:block">
               <div className="sticky top-32">
-                <p className="text-[11px] uppercase tracking-label text-white/60 font-semibold mb-3 pl-4">
+                <p className="text-xs text-white/60 font-semibold mb-3 pl-4">
                   On this page
                 </p>
                 <Outline sections={study.sections} activeId={activeId} />
@@ -456,6 +462,19 @@ const CaseStudy = () => {
       </AnimatedBackground>
     </div>
   );
+};
+
+Study.propTypes = {
+  study: PropTypes.object.isRequired,
+};
+
+// An address that names no study is a wrong address, and gets the page that
+// says so, under its own title, rather than a redirect that reads as the link
+// having worked.
+const CaseStudy = () => {
+  const { slug } = useParams();
+  const study = getCaseStudy(slug);
+  return study ? <Study study={study} /> : <NotFound />;
 };
 
 export default CaseStudy;

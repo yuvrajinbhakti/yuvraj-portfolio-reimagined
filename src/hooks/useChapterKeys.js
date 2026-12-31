@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { isTypingTarget } from '../utils/keyboard';
 import { LANDS_AT } from '../constants/sections';
 import { scrollBehavior } from '../utils/motion';
+import { scrollToResting } from '../utils/scrollToResting';
 
 // How far from where a section lands still counts as being at its start.
 const SLACK = 40;
@@ -43,7 +44,7 @@ const useChapterKeys = (ids) => {
       if (!target) return;
 
       event.preventDefault();
-      target.node.scrollIntoView({ block: 'start', behavior: scrollBehavior() });
+      scrollToResting(target.node, scrollBehavior());
     };
 
     window.addEventListener('keydown', onKeyDown);

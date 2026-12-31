@@ -62,7 +62,7 @@ Words.propTypes = {
 const HeroLines = () => (
   <div className="relative z-30 bg-transparent">
     <div className="mb-4 overflow-hidden px-2 sm:px-4 pb-4">
-      <h1 data-sky-clear="text" className="bg-transparent text-4xl sm:text-5xl md:text-6xl font-bold text-white">
+      <h1 data-sky-clear="text" className="bg-transparent text-4xl sm:text-5xl md:text-6xl font-bold text-white text-balance">
         I&apos;m Yuvraj Singh Nain
       </h1>
     </div>

@@ -460,7 +460,14 @@ const CursorLayer = () => {
           );
         })}
       </div>
-      <CursorPill liveCount={liveCount} onHide={() => setEnabled(false)} />
+      <CursorPill
+        liveCount={liveCount}
+        onHide={() => {
+          setEnabled(false);
+          // The button goes with the pill. The page is the nearest thing left.
+          document.getElementById('main-content')?.focus({ preventScroll: true });
+        }}
+      />
     </>
   );
 };
@@ -488,7 +495,7 @@ const CursorPill = ({ liveCount, onHide }) => (
           ? `${liveCount} other${liveCount === 1 ? '' : 's'} here now`
           : 'your cursor, replayed'}
       </span>
-      <button type="button" onClick={onHide} className="cursor-pill__hide">
+      <button type="button" onClick={onHide} aria-label="Hide the replayed cursors" className="cursor-pill__hide">
         Hide
       </button>
     </span>

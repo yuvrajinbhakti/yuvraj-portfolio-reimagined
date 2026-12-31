@@ -62,7 +62,7 @@ const PAGES = [
   {
     id: 'page:/playground',
     title: 'Playground',
-    subtitle: 'A live code editor and an interactive terminal',
+    subtitle: 'A convergence proof you can run, and a live code editor',
     keywords: 'demo sandbox repl editor terminal shell try run interactive',
     to: '/#playground',
   },

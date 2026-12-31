@@ -13,6 +13,7 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ScrollToPlugin } from 'gsap/ScrollToPlugin';
 import PropTypes from 'prop-types';
+import { scrollToResting } from './utils/scrollToResting';
 
 // Routes are imported per-file rather than through ./pages, because pulling
 // them from the barrel would drag every page (and three.js with them) into the
@@ -132,7 +133,9 @@ const refreshTriggersWhenSettled = () => {
  * loads; a client-side router has to do it by hand.
  */
 const ScrollManager = () => {
-  const { key, hash } = useLocation();
+  const { key, hash, state } = useLocation();
+  // A link can ask for its jump not to be animated (a contents list does).
+  const jump = Boolean(state?.jump);
   const navigationType = useNavigationType();
   const reduce = useReducedMotion();
   const positions = useRef(new Map());
@@ -161,14 +164,16 @@ const ScrollManager = () => {
     // the same everywhere and are exactly what a page-level effect gets wrong.
     //
     // How far below the navbar to land is the target's business: every anchor
-    // carries its own scroll-margin-top, so scrollIntoView needs no offset
-    // arithmetic here and stays correct if the bar ever changes height.
+    // carries its own scroll-margin-top, which scrollToResting reads, so this
+    // stays correct if the bar ever changes height.
     if (hash) {
       const id = decodeURIComponent(hash.slice(1));
       let frame;
       let stopRefresh;
       const start = performance.now();
-      const exitMs = reduce ? 100 : 200; // mirrors PageTransition's exit duration
+      // Mirrors PageTransition's exit duration. A jump stays on the page it is
+      // on, so there is no exit to wait out.
+      const exitMs = jump ? 0 : reduce ? 100 : 200;
       /*
        * How long to wait for the anchor to exist. It was 1500ms, which was
        * generous when every section was its own small lazily-loaded route, and
@@ -229,7 +234,7 @@ const ScrollManager = () => {
              * A hidden tab does not render, and a browser will not animate a
              * scroll it is not drawing — it discards the request entirely
              * rather than jumping to the end. Measured: with the tab hidden,
-             * scrollIntoView({behavior:'smooth'}) leaves scrollY at 0, while
+             * a smooth scroll leaves scrollY at 0, while
              * the same call with 'auto' lands exactly on the anchor. So the
              * background-tab case — middle-click, cmd-click, open in new tab,
              * which is how a link to a section often gets opened — would find
@@ -239,8 +244,20 @@ const ScrollManager = () => {
              * Instant is the right answer there anyway: nobody is watching, so
              * there is no animation to appreciate, only a position to be in.
              */
-            const animate = !reduce && document.visibilityState === 'visible';
-            target.scrollIntoView({ behavior: animate ? 'smooth' : 'auto', block: 'start' });
+            const animate = !reduce && !jump && document.visibilityState === 'visible';
+            scrollToResting(target, animate ? 'smooth' : 'auto');
+            /*
+             * And the focus goes where the reader went.
+             *
+             * Without this a keyboard user who followed "About" in the nav was
+             * looking at About with the focus still in the nav, and the next
+             * Tab took the page back up to the hero's first button. A section
+             * is not focusable on its own, so it is made so for the purpose;
+             * -1 keeps it out of the Tab order, and index.css draws no ring
+             * around a whole section.
+             */
+            if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+            target.focus({ preventScroll: true });
             return;
           }
           // The anchor never appeared — a stale link, or a heading that has
@@ -315,7 +332,7 @@ const ScrollManager = () => {
     };
     frame = requestAnimationFrame(attempt);
     return () => cancelAnimationFrame(frame);
-  }, [key, hash, navigationType, reduce]);
+  }, [key, hash, jump, navigationType, reduce]);
 
   return null;
 };

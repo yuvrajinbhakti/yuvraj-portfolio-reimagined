@@ -59,7 +59,10 @@ const RecordItem = ({ item }) => {
       <h4 className="text-base font-semibold text-white">{item.title}</h4>
       <p className="text-sm text-white/60">{item.date}</p>
       <p className="mt-1.5 text-[15px] text-white/70 leading-relaxed">
-        <strong className="font-semibold text-white">{item.lead}</strong> {item.text}
+        {/* Not bold. The figure above has already said it large, and its
+            caption said what it is of; a third statement in bold made three
+            headlines of one result. Here it is the start of a sentence. */}
+        <span className="text-white/90">{item.lead}</span> {item.text}
       </p>
     </li>
   );

@@ -39,3 +39,6 @@ AGENTS.md
 # Machine-specific, and it reappears every time the relay is run locally.
 presence/.wrangler
 .vercel
+
+# Working files that are not part of the site
+tmp/

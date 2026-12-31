@@ -52,14 +52,20 @@ const CAN_SEND = Boolean(isEmailJSConfigured());
 const field =
   "w-full min-h-[44px] px-4 py-3 rounded-lg bg-white/[0.05] border border-white/[0.14] text-white placeholder:text-white/50 shadow-[inset_0_1px_2px_rgba(0,0,0,0.28)] focus:outline-none focus:border-blue-400/70 focus:shadow-[inset_0_1px_2px_rgba(0,0,0,0.28),0_0_0_4px_rgba(96,165,250,0.14)] transition-[border-color,box-shadow] duration-200";
 
-// The site's label voice — the footer's "Case studies", the eyebrow labels —
-// rather than sentence-case sans, which made the form look like a form from
-// somewhere else.
-const label = "block font-mono text-xs uppercase tracking-[0.14em] text-white/60 mb-2";
+const label = "block text-sm font-medium text-white/75 mb-2";
 
 const Contact = () => {
   const reduce = useReducedMotion();
   const [open, setOpen] = useState(false);
+
+  // The line that opens the form is not rendered while the form is, so on
+  // "Never mind" the focus had nowhere to go back to and fell to the body.
+  const opener = useRef(null);
+  const wasOpen = useRef(false);
+  useEffect(() => {
+    if (wasOpen.current && !open) opener.current?.focus();
+    wasOpen.current = open;
+  }, [open]);
   const [form, setForm] = useState({ name: "", email: "", message: "" });
   const [sending, setSending] = useState(false);
   const [status, setStatus] = useState(null);
@@ -154,11 +160,12 @@ const Contact = () => {
             {!open && (
               <p className="mt-8">
                 <button
+                  ref={opener}
                   type="button"
                   onClick={() => setOpen(true)}
                   aria-expanded={open}
                   aria-controls="contact-form"
-                  className="inline-flex items-center min-h-[44px] px-3 text-sm text-white/55 hover:text-white transition-colors underline decoration-white/20 underline-offset-4 hover:decoration-blue-400"
+                  className="inline-flex items-center min-h-[44px] px-3 text-sm text-white/75 hover:text-white transition-colors underline decoration-white/30 underline-offset-4 hover:decoration-blue-400"
                 >
                   {CAN_SEND ? "Or write here — it arrives in the same inbox" : "Or draft here — it opens in your mail app"}
                 </button>
@@ -239,9 +246,8 @@ const Contact = () => {
                   <motion.button
                     type="submit"
                     disabled={sending}
-                    whileHover={sending || reduce ? undefined : { y: -2 }}
                     whileTap={sending || reduce ? undefined : { scale: 0.98 }}
-                    className="inline-flex items-center justify-center min-h-[44px] px-7 py-3 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-sm sm:text-base font-medium shadow-lg shadow-blue-950/40 disabled:opacity-60 disabled:cursor-wait transition-colors"
+                    className="btn-primary min-h-[44px] px-7 py-3 text-sm sm:text-base"
                   >
                     {sending ? "Sending…" : CAN_SEND ? "Send" : "Open in your mail app"}
                   </motion.button>

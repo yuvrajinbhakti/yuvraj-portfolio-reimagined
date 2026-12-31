@@ -103,7 +103,11 @@ const SkyClock = () => {
     const measure = () => {
       const el = ref.current;
       if (!el) return;
-      const show = pathname === '/' && window.scrollY > window.innerHeight * 0.75;
+      // Gone again once the footer reaches the corner it sits in: it was
+      // printing the hour across the footer's headings and links.
+      const footer = document.querySelector('footer');
+      const overFooter = footer !== null && footer.getBoundingClientRect().top < window.innerHeight - 16;
+      const show = pathname === '/' && window.scrollY > window.innerHeight * 0.75 && !overFooter;
       el.style.opacity = show ? '1' : '0';
       el.style.transform = show ? 'none' : 'translateY(4px)';
       el.setAttribute('aria-hidden', String(!show));

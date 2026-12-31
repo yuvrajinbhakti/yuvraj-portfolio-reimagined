@@ -135,7 +135,7 @@ which is exactly what had happened before.
 
 ### ⌘K: search, not just navigation
 
-Five pages, six projects, two long case studies and three playground examples, and until
+One long page, its projects, the case studies and the playground examples, and until
 recently the only way to any of them was clicking through the nav bar. `Cmd/Ctrl-K` — or `/`
 outside a text field — opens a palette over every one of them, plus each *section* of each
 case study, which is the smallest unit anyone is actually looking for: "how did you handle
@@ -347,6 +347,7 @@ Dev server: http://localhost:5173
 npm run build     # → dist/
 npm run preview   # serve the production build
 npm run lint
+npm test          # the sky maths, search and layout-shift scoring, on Node's own runner
 ```
 
 Requires Node 18+.

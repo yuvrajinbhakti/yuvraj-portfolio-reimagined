@@ -46,11 +46,6 @@ export default {
         '7xl': ['4.5rem',  { lineHeight: '1.02',     letterSpacing: '-0.035em' }],
         '8xl': ['6rem',    { lineHeight: '1',        letterSpacing: '-0.038em' }],
       },
-      letterSpacing: {
-        // Small uppercase labels run the other way — at 12-14px, caps need air
-        // to stay legible. Was hardcoded as tracking-[0.15em] in two places.
-        label: '0.15em',
-      },
       boxShadow: {
         card: '0px 1px 2px 0px rgba(0, 0, 0, 0.05)',
         'glass': '0 8px 32px 0 rgba(31, 38, 135, 0.15)',

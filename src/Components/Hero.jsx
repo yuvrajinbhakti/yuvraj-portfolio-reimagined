@@ -71,10 +71,7 @@ const Hero = ({ parallax = {}, elapsed = 0, children }) => {
             <Link
               data-sky-clear
               to="/#projects"
-              // Lit from above and glowing underneath, like everything else
-              // that shines on this page. Blue 600 at its lightest, because
-              // white on anything paler falls short of 4.5:1.
-              className="group w-full sm:w-auto px-6 py-3 sm:px-7 md:px-8 sm:py-3 md:py-4 bg-gradient-to-b from-blue-600 to-blue-700 text-white rounded-xl shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_10px_28px_-8px_rgba(59,130,246,0.75)] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.4),0_14px_36px_-8px_rgba(96,165,250,0.95)] transition-all duration-300 transform hover:translate-y-[-2px] flex items-center justify-center gap-2 text-sm sm:text-base font-semibold"
+              className="btn-primary group w-full sm:w-auto px-6 py-3 sm:px-7 md:px-8 md:py-4 text-sm sm:text-base"
             >
               <span>View Projects</span>
               {/* Down, because down is where it goes: the projects are the
@@ -84,7 +81,7 @@ const Hero = ({ parallax = {}, elapsed = 0, children }) => {
             <Link
               data-sky-clear
               to="/#contact"
-              className="w-full sm:w-auto px-6 py-3 sm:px-7 md:px-8 sm:py-3 md:py-4 bg-white/[0.06] border border-white/25 text-white rounded-xl shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] hover:bg-white/[0.12] hover:border-white/45 transition-all duration-300 transform hover:translate-y-[-2px] text-sm sm:text-base font-semibold"
+              className="btn-secondary w-full sm:w-auto px-6 py-3 sm:px-7 md:px-8 md:py-4 text-sm sm:text-base"
             >
               Contact Me
             </Link>
@@ -103,7 +100,7 @@ const Hero = ({ parallax = {}, elapsed = 0, children }) => {
                 // to 38px, and centring matters once the icon is the whole
                 // content. Desktop already clears 44 from sm:py-3.
                 className="hero-in group flex items-center justify-center gap-2 min-h-[44px] px-4 py-2.5 sm:px-5 sm:py-3 rounded-full bg-white/10 border border-white/10 hover:border-white/25 hover:bg-white/15 transition-all duration-300"
-                aria-label={link.name}
+                aria-label={link.link.startsWith('http') ? `${link.name} (opens in a new tab)` : link.name}
                 style={arrives(SOCIALS_AT + index * 80, 400)}
                 whileHover={{ y: -2, transition: { duration: 0.2 } }}
                 whileTap={{ scale: 0.97 }}

@@ -29,7 +29,7 @@ import GlassCard from './GlassCard';
  */
 
 const secondaryLinkClass =
-  'relative z-10 inline-flex items-center gap-1.5 min-h-[44px] py-1.5 -my-1.5 text-blue-400 hover:text-blue-300 transition-colors text-sm font-medium';
+  'relative z-10 inline-flex items-center justify-center gap-1.5 min-h-[44px] min-w-[44px] py-1.5 -my-1.5 text-blue-400 hover:text-blue-300 transition-colors text-sm font-medium';
 
 // The route's chunk, asked for when the card is reached for. The card opens
 // inside a view transition, and the browser holds the old page on screen until
@@ -170,7 +170,7 @@ const ProjectCard = ({ project }) => {
 
           {headline && (
             <p className="lg:hidden mb-4 text-sm text-white/70">
-              <strong className="mr-1.5 text-lg font-bold tabular-nums text-blue-300">
+              <strong className="mr-1.5 text-lg font-bold tabular-nums text-white">
                 <HeadlineValue value={headline.value} play={live} />
               </strong>
               {headline.label}
@@ -221,6 +221,10 @@ const ProjectCard = ({ project }) => {
                 to={to}
                 onClick={open}
                 onFocus={preloadCaseStudy}
+                // Named for its project, here and on the two beside it: four
+                // cards made four links called "Read case study" and four
+                // called "Code" in a screen reader's list of links.
+                aria-label={`Read case study: ${project.name}`}
                 className="inline-flex items-center gap-1.5 min-h-[44px] py-1.5 -my-1.5 text-white group-hover:text-blue-300 transition-colors text-sm font-semibold after:absolute after:inset-0 after:content-['']"
               >
                 Read case study
@@ -236,7 +240,13 @@ const ProjectCard = ({ project }) => {
               </Link>
             )}
             {project.source_code_link && (
-              <a href={project.source_code_link} target="_blank" rel="noopener noreferrer" className={secondaryLinkClass}>
+              <a
+                href={project.source_code_link}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`Code: ${project.name} (opens in a new tab)`}
+                className={secondaryLinkClass}
+              >
                 Code
               </a>
             )}
@@ -254,6 +264,7 @@ const ProjectCard = ({ project }) => {
                 // visitors who never click.
                 onPointerEnter={() => prewarm(demoUrl)}
                 onFocus={() => prewarm(demoUrl)}
+                aria-label={`${demoLabel}: ${project.name} (opens in a new tab)`}
                 className={secondaryLinkClass}
               >
                 {demoLabel}
@@ -277,7 +288,7 @@ const ProjectCard = ({ project }) => {
         {headline && (
           <div className="hidden lg:flex flex-col justify-center gap-4 border-l border-white/10 bg-white/[0.025] px-6 py-5">
             <p className="flex items-baseline gap-3">
-              <strong className="text-4xl font-bold tabular-nums text-blue-300">
+              <strong className="text-4xl font-bold tabular-nums text-white">
                 <HeadlineValue value={headline.value} play={live} />
               </strong>
               <span className="text-sm leading-snug text-white/60">{headline.label}</span>

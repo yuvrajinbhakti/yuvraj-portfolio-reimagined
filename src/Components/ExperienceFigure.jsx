@@ -24,7 +24,7 @@ import { figureShape } from '../utils/figureShape';
 
 const BLUE = '#60a5fa';
 const WHITE = (alpha) => `rgb(255 255 255 / ${alpha})`;
-const label = { fontSize: 10, fontWeight: 500, fill: WHITE(0.6) };
+const label = { fontSize: 10, fontWeight: 500, fill: WHITE(0.75) };
 const strong = { fontSize: 10, fontWeight: 700, fill: '#fff' };
 
 // Every drawing sits in a 144 × 56 box with this much room either side, for
@@ -80,8 +80,8 @@ const Cutover = memo(() => (
     <circle cx={16} cy={28} r={4} fill="#fff" />
     <circle className="experience-figure__retire" cx={90} cy={12} r={3.5} fill="#fff" opacity={0.3} />
     <circle className="experience-figure__pop" cx={90} cy={44} r={4} fill={BLUE} />
-    <text x={99} y={15.5} {...label}>Datasink</text>
-    <text x={99} y={47.5} {...strong}>Prism</text>
+    <text x={99} y={15.5} {...label}>old sink</text>
+    <text x={99} y={47.5} {...strong}>new sink</text>
   </>
 ));
 Cutover.displayName = 'Cutover';

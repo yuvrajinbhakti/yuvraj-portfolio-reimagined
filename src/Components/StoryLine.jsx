@@ -125,7 +125,7 @@ const StoryLine = ({ delay = 0 }) => {
       ref={line}
       aria-label="Chapters"
       aria-hidden={pressable ? undefined : true}
-      className="story-line group/line fixed z-30 top-[5.5rem] bottom-[5.5rem] left-0 w-3.5 xl:w-8 xl:bottom-36 min-[1440px]:left-[1.875rem] pointer-events-none"
+      className="story-line group/line fixed z-30 top-[5.5rem] bottom-[5.5rem] left-0 w-2 sm:w-3.5 xl:w-8 xl:bottom-36 min-[1440px]:left-[1.875rem] pointer-events-none"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ delay, duration: 0.6 }}

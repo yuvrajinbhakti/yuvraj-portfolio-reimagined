@@ -85,7 +85,7 @@ const NotFound = () => {
           <div className="max-w-2xl mx-auto w-full">
             <motion.p
               {...fade()}
-              className="text-sm uppercase tracking-label text-blue-400 font-semibold mb-4"
+              className="text-sm text-blue-400 font-semibold mb-4"
             >
               Error 404
             </motion.p>
@@ -108,7 +108,7 @@ const NotFound = () => {
             <motion.div {...fade(0.15)} className="flex flex-wrap gap-3 mb-14">
               <Link
                 to="/"
-                className="inline-flex items-center gap-2 px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors text-sm font-medium"
+                className="btn-primary min-h-[44px] px-5 py-2.5 text-sm"
               >
                 <svg
                   className="w-4 h-4"
@@ -125,7 +125,7 @@ const NotFound = () => {
               <button
                 type="button"
                 onClick={() => window.history.back()}
-                className="inline-flex items-center gap-2 px-5 py-2.5 border border-white/25 hover:bg-white/10 text-white rounded-lg transition-colors text-sm font-medium"
+                className="btn-secondary min-h-[44px] px-5 py-2.5 text-sm"
               >
                 Previous page
               </button>
@@ -134,7 +134,7 @@ const NotFound = () => {
             {/* Where they probably meant to go. A dead end that only says "not
                 found" makes the visitor's next move their problem. */}
             <motion.nav {...fade(0.2)} aria-label="Suggested destinations">
-              <h2 className="text-sm uppercase tracking-label text-white/50 font-semibold mb-4">
+              <h2 className="text-sm text-white/60 font-semibold mb-4">
                 Or try one of these
               </h2>
               <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3">

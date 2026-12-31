@@ -25,16 +25,17 @@ const ARRIVES = 1500;
  * already has a headline, two buttons and three pills, and a fourth kind of
  * object would make it a dashboard.
  */
-// `count` is the number that runs and `sign` what is printed against it;
-// `lead` and `unit` are the small words either side. See ProofFigure.
+// `count` is the number that runs, with `before` and `sign` printed against
+// it; `lead` and `unit` are the small words either side. See ProofFigure.
+//
+// One of each kind of work, since the role is both: an interface, the
+// pipelines behind it, and where he started from.
 const PROOF = [
-  // B8 — report exports extended from 95 days to five years.
-  { count: { to: 5 }, unit: ' years', caption: 'of export history, up from 95 days' },
-  // FY27 inventory §8 — 90 DAGs over five batches, verified DAG by DAG.
+  { before: '~', count: { to: 15 }, sign: 'k', caption: 'merchants use the analytics UI I built' },
   { count: { to: 90 }, caption: 'pipelines migrated, zero data gaps' },
-  // The 91,000 it is 0.2% of is on the card; here it wrapped the caption.
+  // The 91,000 it is 0.2% of is under Education; here it wrapped the caption.
   // Downwards, because a smaller top percentile is the better one.
-  { lead: 'Top ', count: { from: 9.9, to: 0.2, decimals: 1 }, sign: '%', caption: 'at Amazon ML Summer School' },
+  { lead: 'Top ', count: { from: 9.9, to: 0.2, decimals: 1 }, sign: '%', caption: 'of applicants to Amazon ML Summer School' },
 ];
 
 /*
@@ -63,8 +64,9 @@ const HeroProof = ({ elapsed = 0 }) => {
           lead={item.lead}
           unit={item.unit}
           caption={item.caption}
-          spoken={`${item.lead ?? ''}${item.count.to.toFixed(item.count.decimals)}${item.sign ?? ''}${item.unit ?? ''}`}
+          spoken={`${item.lead ?? ''}${item.before ?? ''}${item.count.to.toFixed(item.count.decimals)}${item.sign ?? ''}${item.unit ?? ''}`}
         >
+          {item.before}
           <CountUp
             {...item.count}
             from={alreadyShown ? item.count.to : item.count.from}

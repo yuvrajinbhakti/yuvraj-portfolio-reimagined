@@ -458,7 +458,7 @@ const Navbar = () => {
               animate={{ x: 0, opacity: 1 }}
               exit={{ x: '100%', opacity: 0 }}
               transition={{ duration: 0.3, ease: "easeInOut" }}
-              className="mobile-menu fixed top-[80px] right-0 w-80 max-w-[90vw] h-[calc(100vh-80px)] bg-black/90 backdrop-blur-xl border-l border-white/10 shadow-2xl z-50 overflow-y-auto"
+              className="mobile-menu fixed top-[80px] right-0 w-80 max-w-[90vw] h-[calc(100vh-80px)] bg-slate-950 border-l border-white/10 shadow-2xl z-50 overflow-y-auto"
             >
               <div className="p-6 space-y-4">
                 <div className="text-center mb-8">

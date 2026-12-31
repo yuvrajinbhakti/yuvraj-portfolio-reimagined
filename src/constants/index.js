@@ -115,26 +115,17 @@ export const skills = [
 
 
 export const experiences = [
-    // Two entries, not one. The single "July 2024 – Present" card had grown to
-    // eight bullets, and it flattened the one thing the dates make legible on
-    // their own: what an intern shipped, and what changed once the role was
-    // full-time. The Impact Inventory (Sep 2026) already draws the line —
-    // section D is the internship, A, B and E are the year after — so the
-    // split follows it, and each figure keeps its row id in the comment.
+    // Two entries, not one: what an intern shipped, and what changed once the
+    // role was full-time. One card with a single date range flattened the one
+    // thing the dates make legible on their own.
     //
-    // Kept to outcomes and publicly-known technology. Internal tool names,
-    // system inventory counts and pipeline architecture are deliberately left
-    // out — a portfolio is indexed permanently, unlike a CV sent to a named
-    // recipient. Everything here is marked Measured in the inventory; the old
-    // bullets' 25%, 40%, 70%, the A/B framework and the RBI Hackathon placing
-    // appeared in no source and are gone.
+    // Outcomes and publicly known technology only. Internal tool names, ticket
+    // numbers, system counts and pipeline architecture stay out: a portfolio
+    // is indexed permanently, unlike a CV sent to a named recipient.
     //
-    // Each point is `lead` then `text`: the result, then how. They were single
-    // sentences that opened on the activity ("Reporting codeowner across…",
-    // "Took a collapsed suite…") with the number somewhere in the second
-    // clause, and a reader skimming the left edge of a list reads the first
-    // four words of each line and nothing else. Same facts, same row ids, the
-    // other way round.
+    // Each point is `lead` then `text`: the result, then how. A reader
+    // skimming the left edge of a list reads the first four words of each line
+    // and nothing else, so the number goes there.
     //
     // `figure` is what is drawn beside the point (see ExperienceFigure): a
     // drawing by name where the claim has a shape, or a count set large where
@@ -149,48 +140,42 @@ export const experiences = [
         iconBg: "#f3f4f6",
         date: "July 2025 - Present",
         points: [
-            // E1 + B6 + §15 — codeowner in both dashboards and in four data-platform
-            // repos; field onboarding 4–5 days → 1 day, PRs 6 → 3–4 (Oct 2025).
             {
                 lead: "A new report field: four or five days → one.",
                 text: "Rebuilt report onboarding as a config-driven admin UI, which also took a new entity from six PRs to three. Reporting codeowner across the merchant and admin dashboards, and in four data-platform repositories.",
                 figure: { kind: "days", caption: "days to add a field" },
             },
-            // B8 + B7 — exports 95 days → 5 years; annual reports to 100% of India merchants (Apr 2026).
             {
                 lead: "Report exports: 95 days → 5 years of history.",
                 text: "Rolled annual reports out to 100% of India merchants behind feature-flag experiments.",
                 figure: { kind: "history", caption: "19× the history" },
             },
-            // §2 — the year's largest project, and absent from this site until now.
-            // The dedup gap (ISS-3722001, prism#205) is the bullet's real content:
-            // the number of PRs is activity, catching it before cutover is not.
+            // The year's largest project. The deduplication gap is the point of
+            // the bullet: shipping the cutover is activity, catching that before
+            // it is not.
             {
                 lead: "Razorpay's legacy change-data-capture sink replaced under live traffic.",
-                text: "Datasink out, Prism in — spec, production shadow mode, then cutover. Caught a deduplication gap first: Prism kept the newest change per destination row, where the system it replaced deduplicated per source table, so a whole payments row could be dropped.",
+                text: "Spec, production shadow mode, then cutover. Caught a deduplication gap first: the new sink kept the newest change per destination row, where the one it replaced deduplicated per source table, so a whole row could be dropped.",
                 figure: { kind: "cutover", caption: "shadow, then cutover" },
             },
-            // §8 + §3 — 90 DAGs over five batches, verified DAG by DAG; spot reclaim
-            // killing the output committer, fleet fix shipped.
             {
                 lead: "90 reporting ETL DAGs moved to Airflow 3 with zero data gaps or duplicate writes.",
                 text: "Five batches, verified DAG by DAG. Root-caused a class of Spark/EMR failures written off as flakiness — spot reclaim killing the output committer — then shipped the fleet fix.",
                 figure: { kind: "dags", caption: "every DAG verified" },
             },
-            // §10 — 35.87% (61/108 failing) on 10 Jul → 87.5% on 443 tests by 8 Oct,
-            // sustained 90%+ after; Dashboard E2E Bot in #tech_quality_metrics.
+            // 61 of 108 failing in July; 87.5% passing on 443 tests by October,
+            // and 90%+ since.
             {
                 lead: "End-to-end pass rate: 36% → a sustained 90%+,",
                 text: "while the suite grew from 108 tests to 443. The failures were 500s wrapped in HTTP 200s that the retry classifier never inspected. Then used the suite to gate a zero-incident redeploy across India, the US and Singapore.",
                 figure: { kind: "passRate", caption: "end-to-end pass rate" },
             },
-            // E3 — four people, named in the inventory.
             {
                 lead: "Mentored four engineers",
                 text: "through PR process, canary-gated merges and API testing.",
                 figure: { kind: "count", value: 4, caption: "engineers mentored" },
             },
-            // §15 — production code only. Java and Scala were missing here.
+            // Production code only.
             {
                 lead: "Production code shipped in",
                 text: "React, TypeScript, Go, PHP, Java, Scala, Spark and Terraform.",
@@ -205,19 +190,17 @@ export const experiences = [
         iconBg: "#f3f4f6",
         date: "July 2024 - July 2025",
         points: [
-            // D1 — measured: "currently live for ~15k merchants".
             {
                 lead: "Embedded analytics, now live for ~15,000 merchants.",
                 text: "Sole frontend engineer on it — a React micro-app scoping every query to the requesting merchant, shipped across three repositories.",
                 figure: { kind: "count", before: "~", value: 15, after: "k", caption: "merchants" },
             },
-            // D2 — turnaround weeks → 24 hours (May 2025).
             {
                 lead: "Onboarding turnaround: weeks → 24 hours.",
                 text: "Self-serve onboarding that replaced hand-raised PRs with a guided flow.",
                 figure: { kind: "count", value: "24h", caption: "turnaround, was weeks" },
             },
-            // D3 — the team's first attribution signal; product name left out.
+            // The product's name is left out.
             {
                 lead: "The team's first attribution signal for its data-sync product:",
                 text: "a tracked growth campaign built into the report emails behind a feature-flag experiment.",
@@ -277,8 +260,8 @@ export const projects = [
         // to 1,000 concurrent…" and threw away the turn, which is the only
         // part anyone would remember. The stack is named in the tags directly
         // beneath; the sentence gets to be the hook.
-        description: 'It held 1,000 concurrent clients — and the merge logic was still wrong. The write-up is how I found out.',
-        source_code_link: 'https://github.com/yuvrajinbhakti/Real-Time-Code-Editor-With-Database',
+        description: 'It held 1,000 concurrent clients, and the sync code under them had no merge logic in it. The write-up is how I found out, and the fix.',
+        source_code_link: 'https://github.com/yuvrajinbhakti/Real-Time-Collaborative-Code-Editor',
         demo_link: null, // Add demo link if available
         tags: ['React', 'Socket.io', 'Node.js', 'MongoDB', 'Real-time'],
         status: 'Completed',

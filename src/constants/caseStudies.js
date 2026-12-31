@@ -43,17 +43,12 @@ export const caseStudies = [
       to: '/playground?example=operational-transform#code-playground',
       label: 'Run the algorithm',
     },
-    headline: { metric: 0 },
-    // Each of these is a load-test result and is labelled as one. "99.95%
-    // verified uptime" was the one number here that could not survive the
-    // question "verified how, over what window?" — and it sat directly above a
-    // demo link that did not answer. Error rate under load is measured, from
-    // the same test as the rest, and defensible in a room.
-    // The load-test numbers moved into the prose below, where the section
-    // explaining why they proved nothing about correctness can sit next to
-    // them. They also measured a sync layer that no longer exists, so leaving
-    // them here as the headline figures for the current code would be the same
-    // kind of overclaim this page is about.
+    // What stands behind it now. The card's sentence already says what was
+    // wrong; a number that says it again makes the fault the headline.
+    headline: { metric: 3 },
+    // The load-test numbers are in the prose below, next to the section that
+    // explains what they did and did not prove. They measured a sync layer
+    // that no longer exists, so they are not the headline for this code.
     metrics: [
       { value: '16.2%', label: 'of concurrent edit pairs diverged' },
       { value: '0', label: 'imports of the OT library already in package.json' },
@@ -103,7 +98,7 @@ export const caseStudies = [
   {
     slug: 'secure-file-sharing',
     projectId: 2,
-    title: 'Enterprise File Sharing Platform',
+    title: 'File Sharing App',
     tagline: 'Every file it stored was in plaintext, and the dashboard said otherwise.',
     role: 'Solo project — design, build, deploy',
     stack: ['React', 'Node.js', 'Express', 'MongoDB', 'Redis', 'JWT', 'AES-256-GCM', 'Docker'],
@@ -111,7 +106,7 @@ export const caseStudies = [
       demo: 'https://file-sharing-eight-wheat.vercel.app/',
       code: 'https://github.com/yuvrajinbhakti/FileSharing',
     },
-    headline: { metric: 2 },
+    headline: { metric: 3 },
     metrics: [
       { value: '0', label: 'files that were actually encrypted, before' },
       { value: '4', label: 'calls to a Node function that does not exist' },
@@ -169,11 +164,6 @@ export const caseStudies = [
         body:
           'With the API working I went to look at the front end and found there was no page for a share link to land on — the router\'s catch-all sent every one to the dashboard, which bounced to the login screen. The link worked; the destination did not exist. Building it turned up three more things, none of which were mine: the client called /sharing/create, a path the server has never had, so the share button had failed every time it was pressed since it was written; a stylesheet had an unclosed block inside a @keyframes rule, which fails the CSS parse and takes the whole bundle with it, so the client did not compile at all; and three unused variables broke the production build, because CI treats warnings as errors. That last one explained the shape of everything. The deployed site was a build from fourteen months and twenty-one commits earlier. The cause was one line in vercel.json referencing a Vercel Secret that Vercel had removed, so every deployment failed at config validation — before a build container starts. A deployment rejected at validation never becomes a deployment, so the hosting dashboard showed no failures at all, just one very old success. The homepage returned 200 the entire time. It is the same lesson as the encryption, one layer out: the check I would naturally run answered a question I was not asking.',
       },
-      {
-        heading: 'The numbers that used to be here',
-        body:
-          'This page claimed responses under 100ms, 99.5% uptime, and an 80% reduction in manual security review. The repository contains no load test, no timing instrumentation, and nothing that measures uptime or review effort, so none of the three had a source. They are gone rather than softened. Redis caching, database indexes and connection pooling are real and worth doing; what they achieve under load is unknown until somebody measures it. Uptime is observed over months, not built, and an 80% reduction needs a baseline that never existed.',
-      },
     ],
     takeaway:
       'I audited this page expecting to delete a few soft percentages, and found that its flagship claim was not soft but false. The lesson is not that I should have tested the encryption, though I should have. It is that the code looked exactly like working encryption, the product behaved exactly like working encryption, and the only way to tell the difference was to encrypt a file and check that the bytes on disk were not the ones I put in. Every security feature has a version of that check, and it is never the one the feature makes convenient to run.',
@@ -188,7 +178,7 @@ export const caseStudies = [
     links: {
       code: 'https://github.com/yuvrajinbhakti/MoneyZold_Flutter',
     },
-    headline: { metric: 1 },
+    headline: { metric: 2 },
     // Numbers a reader can check against the repository in under a minute,
     // including the two that are not flattering. A write-up about a study is
     // worth reading only if it is clear that it is one.

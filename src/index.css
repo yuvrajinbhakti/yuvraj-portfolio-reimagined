@@ -6,6 +6,55 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ---------------------------------------------------------------------------
+   The two buttons.
+
+   One primary and one secondary for the whole site. There had come to be four
+   of each: the hero's, a flat one on the case studies and the 404, another in
+   the contact form, each with its own radius, weight and hover. Size is the
+   caller's (padding and type); everything that makes it this site's button is
+   here.
+
+   Blue 600 at its lightest, because white on anything paler falls short of
+   4.5:1. Lit from above and glowing underneath, like everything else that
+   shines on this page.
+--------------------------------------------------------------------------- */
+@layer components {
+  .btn-primary,
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl font-semibold text-white transition-all duration-300;
+  }
+
+  .btn-primary {
+    @apply bg-gradient-to-b from-blue-600 to-blue-700;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 10px 28px -8px rgba(59, 130, 246, 0.75);
+  }
+
+  .btn-primary:hover {
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 14px 36px -8px rgba(96, 165, 250, 0.95);
+  }
+
+  .btn-secondary {
+    @apply border border-white/25 bg-white/[0.06];
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  }
+
+  .btn-secondary:hover {
+    @apply border-white/45 bg-white/[0.12];
+  }
+
+  .btn-primary:disabled {
+    @apply cursor-wait opacity-60;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .btn-primary:hover:not(:disabled),
+    .btn-secondary:hover {
+      translate: 0 -2px;
+    }
+  }
+}
+
 html {
   background-color: #020617;
   width: 100%;
@@ -520,6 +569,30 @@ body:has(.card[data-color="green"]:hover) {
 :where(input, textarea, select):focus-visible {
   outline-offset: 0;
   box-shadow: none;
+}
+
+/*
+ * A link that opens a new tab says so to a screen reader. Generated content is
+ * part of a link's accessible name, so one rule covers every such link without
+ * a hidden span in each. The two card links that carry an aria-label say it in
+ * the label, because a label replaces the content this would be added to.
+ * A mailto link opens the mail app, not a tab.
+ */
+a[target="_blank"]:not([href^="mailto:"])::after {
+  content: ' (opens in a new tab)';
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* A section given the focus by a jump to it (ScrollManager in App.jsx) is
+   where the reader now is, not a control, and a ring around a whole section
+   says nothing. */
+[tabindex="-1"]:focus {
+  outline: none;
 }
 
 /* Never leave a focused element hidden behind the fixed navbar. */
@@ -1387,35 +1460,6 @@ body:has(.story-line) .scroll-progress {
 @keyframes svc-node-fire {
   0%, 100% { opacity: 0.55; transform: scale(0.92); }
   45%      { opacity: 1;    transform: scale(1.06); }
-}
-
-/* ---------------------------------------------------------------------------
-   CTA backdrop
-
-   Replaces the three.js canvas that used to sit behind the "Let's Work
-   Together" card. That canvas rendered distorted spheres plus a drei <Stars>
-   field — a near-duplicate of the hero globe, behind a text card, on the two
-   pages (/about, /projects) that had no other reason to load three.js.
-
-   Two radial gradients and a slow drift read the same at this scale. The
-   drift is a transform on a decorative layer, so the reduced-motion block
-   above switches it off along with everything else.
---------------------------------------------------------------------------- */
-.cta-glow {
-  position: absolute;
-  inset: -30%;
-  z-index: 0;
-  pointer-events: none;
-  background:
-    radial-gradient(38% 46% at 28% 34%, rgba(59, 130, 246, 0.20), transparent 70%),
-    radial-gradient(34% 42% at 74% 66%, rgba(37, 99, 235, 0.16), transparent 70%);
-  filter: blur(40px);
-  animation: cta-glow-drift 24s var(--ease-in-out) infinite;
-}
-
-@keyframes cta-glow-drift {
-  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
-  50%      { transform: translate3d(3%, -2%, 0) scale(1.06); }
 }
 
 /* ---------------------------------------------------------------------------

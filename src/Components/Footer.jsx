@@ -146,7 +146,10 @@ const Footer = () => {
       clearTimeout(timer.current);
       timer.current = setTimeout(() => setCopied(false), 2000);
     } catch {
-      setCopied(false);                    // clipboard blocked; mailto: still works
+      // Clipboard refused. The click was already taken from the link, so
+      // hand it back: otherwise it did nothing at all.
+      setCopied(false);
+      window.location.href = `mailto:${EMAIL}`;
     }
   }, []);
 
@@ -223,14 +226,14 @@ const Footer = () => {
           <div className="flex flex-col gap-10 md:flex-row md:items-start md:justify-between md:gap-16">
             {/* Brand */}
             <div>
-              <Link to="/" className="inline-block text-xl font-bold tracking-tight text-white hover:text-blue-300 transition-colors duration-200">
+              <Link to="/" className="inline-flex items-center min-h-[44px] min-w-[44px] text-xl font-bold tracking-tight text-white hover:text-blue-300 transition-colors duration-200">
                 YSN
               </Link>
               {/* A footer line is the last thing read, so it should leave
                   something rather than restate the header. The old one was a
                   business card — title, then stack, no turn in it. */}
               <p className="text-white/65 mt-2 text-sm leading-relaxed max-w-xs">
-                Interfaces, the systems behind them, and an ML detour I never came back from.
+                Interfaces, the pipelines behind them, and the tests that keep both honest.
               </p>
               {/* Real, and true right now — which is the whole reason it earns a
                   place here rather than another line of copy. */}
@@ -248,8 +251,8 @@ const Footer = () => {
             <div className="grid grid-cols-1 gap-10 sm:grid-cols-[auto_auto] sm:gap-x-16 md:flex-none">
             {/* Read next */}
             <div>
-              <h3 className="text-white font-semibold mb-3 text-sm uppercase tracking-label">Case studies</h3>
-              <nav className="flex flex-col gap-2">
+              <h3 id="footer-case-studies" className="text-white font-semibold mb-3 text-sm">Case studies</h3>
+              <nav aria-labelledby="footer-case-studies" className="flex flex-col gap-2">
                 {caseStudies.map((study) => (
                   <Link
                     key={study.slug}
@@ -272,8 +275,8 @@ const Footer = () => {
                 it is the same shape as Case Studies beside it — one column of
                 links, not a column and a stray cluster. */}
             <div>
-              <h3 className="text-white font-semibold mb-3 text-sm uppercase tracking-label">Connect</h3>
-              <nav className="flex flex-col gap-2">
+              <h3 id="footer-connect" className="text-white font-semibold mb-3 text-sm">Connect</h3>
+              <nav aria-labelledby="footer-connect" className="flex flex-col gap-2">
                 {footerSocials.map((social) => (
                   <a
                     key={social.name}
@@ -299,7 +302,7 @@ const Footer = () => {
               last, because it is a summary and not a headline — a reader who
               has scrolled the whole night has already seen both proofs work. */}
           <p className="mt-10 max-w-2xl text-sm text-white/60 leading-relaxed">
-            <span className="text-white/75">This site never asks you to trust it.</span>{' '}
+            <span className="text-white/75">Not everything here has to be taken on trust.</span>{' '}
             The sky behind it is a real catalogue at a real hour —{' '}
             <Link
               to="/work/the-sky"
@@ -326,7 +329,7 @@ const Footer = () => {
             <a
               href={`mailto:${EMAIL}`}
               onClick={copyEmail}
-              className="group inline-flex items-center gap-2 py-1.5 -my-1.5 hover:text-white transition-colors"
+              className="group inline-flex items-center gap-2 min-h-[44px] hover:text-white transition-colors"
               title="Click to copy"
             >
               <span className="font-mono">{EMAIL}</span>
