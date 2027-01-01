@@ -658,13 +658,21 @@ a[target="_blank"]:not([href^="mailto:"])::after {
     border-color var(--dur-base) var(--ease-out);
 }
 
-.glass-card--interactive:hover {
-  --lift: -4px;
-  border-color: rgba(96, 165, 250, 0.35);
-  box-shadow:
-    0 18px 40px rgba(0, 0, 0, 0.35),
-    0 0 0 1px rgba(96, 165, 250, 0.12),
-    0 0 28px rgba(59, 130, 246, 0.12);
+/* Only where there is a pointer to hover with. A tap sets :hover too, and it
+   stays set, so a card touched in passing was left raised and lit. */
+@media (hover: hover) {
+  .glass-card--interactive:hover {
+    --lift: -4px;
+    border-color: rgba(96, 165, 250, 0.35);
+    box-shadow:
+      0 18px 40px rgba(0, 0, 0, 0.35),
+      0 0 0 1px rgba(96, 165, 250, 0.12),
+      0 0 28px rgba(59, 130, 246, 0.12);
+  }
+
+  .glass-card--interactive:hover .glass-card__glare {
+    opacity: 1;
+  }
 }
 
 .glass-card__glare {
@@ -681,16 +689,67 @@ a[target="_blank"]:not([href^="mailto:"])::after {
   );
 }
 
-.glass-card--interactive:hover .glass-card__glare {
-  opacity: 1;
-}
-
 .glass-card__edge {
   position: absolute;
   inset: 0;
   pointer-events: none;
   border-radius: 0.75rem;
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+}
+
+/* A panel too large to tilt or lift: the record of roles and results in About. The
+   surface is the featured cards', closer to solid because there is no blur
+   behind it and the moon crosses here. What answers the pointer is light: a
+   pool of it on the surface, and the stretch of edge nearest it. */
+.lit-panel {
+  border-radius: 1rem;
+  border-color: rgb(255 255 255 / 0.12);
+  background: linear-gradient(160deg, rgb(20 28 54 / 0.84) 0%, rgb(9 14 30 / 0.9) 100%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.12),
+    0 20px 50px rgb(0 0 0 / 0.3);
+}
+
+.lit-panel .glass-card__glare {
+  background: radial-gradient(
+    30rem circle at var(--glare-x) var(--glare-y),
+    rgb(96 165 250 / 0.14),
+    transparent 70%
+  );
+}
+
+/* A filled layer with everything but its outermost pixel masked away. */
+.lit-panel .glass-card__edge {
+  z-index: 10;
+  padding: 1px;
+  border-radius: calc(1rem - 1px);
+  box-shadow: none;
+  background: radial-gradient(
+    20rem circle at var(--glare-x) var(--glare-y),
+    rgb(191 219 254 / 0.9),
+    transparent 75%
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity var(--dur-base) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .lit-panel.glass-card--interactive:hover {
+    --lift: 0px;
+    border-color: rgb(96 165 250 / 0.28);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.16),
+      0 26px 60px rgb(0 0 0 / 0.42),
+      0 0 44px rgb(59 130 246 / 0.14);
+  }
+
+  .lit-panel.glass-card--interactive:hover .glass-card__edge {
+    opacity: 1;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -956,23 +1015,90 @@ html:not(.no-hero-shell) [data-hero-shell] + .initial-loading {
 }
 
 /* ---------------------------------------------------------------------------
+   Evidence rows: a line of a role, or an entry of the record
+
+   Rows in a lit panel, a hairline between each and the next. The row under
+   the pointer is lit, and the hairlines either side of it go, since they
+   would cut across its corners.
+--------------------------------------------------------------------------- */
+.evidence-row {
+  position: relative;
+  border-radius: 0.75rem;
+  transition: background-color var(--dur-base) var(--ease-out);
+}
+
+.evidence-row + .evidence-row::before {
+  content: '';
+  position: absolute;
+  inset: 0 1rem auto;
+  height: 1px;
+  background: rgb(255 255 255 / 0.08);
+  transition: opacity var(--dur-base) var(--ease-out);
+}
+
+.evidence-row__text {
+  color: rgb(255 255 255 / 0.7);
+  transition: color var(--dur-base) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .evidence-row:hover {
+    background-color: rgb(147 197 253 / 0.07);
+  }
+
+  .evidence-row:hover::before,
+  .evidence-row:hover + .evidence-row::before {
+    opacity: 0;
+  }
+
+  .evidence-row:hover .evidence-row__text {
+    color: rgb(255 255 255 / 0.88);
+  }
+}
+
+/* Entries side by side once there is room for three, and the hairlines stand
+   up with them. */
+@media (min-width: 1024px) {
+  .evidence-rows--across {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+  }
+
+  .evidence-rows--across > .evidence-row + .evidence-row::before {
+    inset: 1rem auto 1rem 0;
+    width: 1px;
+    height: auto;
+  }
+}
+
+/* ---------------------------------------------------------------------------
    Experience: each line draws its own evidence
 
    ExperienceFigure.jsx writes every figure finished. This is the state before
    and the run between the two, which starts when the row goes live
-   (data-live, set once by ExperiencePoint). All of it is behind the motion
+   (data-live, set by useEvidenceRow). All of it is behind the motion
    preference; without it the figures are simply there, finished.
 
-   Each plays once. They are evidence, not decoration — a figure that looped
-   would be asking to be watched instead of read.
+   Each plays once on its own, and again when the pointer rests on its row
+   (useEvidenceRow.js). They are evidence, not decoration — a figure that
+   looped would be asking to be watched instead of read.
 --------------------------------------------------------------------------- */
 @media (prefers-reduced-motion: no-preference) {
   /* When a figure's main stroke starts and how long it runs. What follows a
      line (the point it reaches, the lane it replaces) is timed off these. */
-  .experience-point,
-  .record-item {
+  .evidence-row {
     --figure-starts: 250ms;
     --figure-runs: 1000ms;
+  }
+
+  .evidence-row[data-replay] {
+    --figure-starts: 0ms;
+  }
+
+  /* Back to the start, unseen, on the way to playing again. */
+  .evidence-row[data-rewind] .evidence-row__figure * {
+    transition: none;
   }
 
   /* A day that went: from a solid block to an outline, far end first. */
@@ -980,7 +1106,7 @@ html:not(.no-hero-shell) [data-hero-shell] + .initial-loading {
     transition:
       fill var(--dur-slow) var(--ease-out),
       stroke var(--dur-slow) var(--ease-out);
-    transition-delay: calc(200ms + var(--i, 0) * 110ms);
+    transition-delay: calc(var(--figure-starts) + var(--i, 0) * 110ms);
   }
 
   .experience-point:not([data-live]) .experience-figure__day {
@@ -1040,7 +1166,7 @@ html:not(.no-hero-shell) [data-hero-shell] + .initial-loading {
   /* Ninety cells, lit in reading order inside a second. */
   .experience-figure__cell {
     transition: fill 200ms linear;
-    transition-delay: calc(150ms + var(--i, 0) * 10ms);
+    transition-delay: calc(var(--figure-starts) + var(--i, 0) * 10ms);
   }
 
   .experience-point:not([data-live]) .experience-figure__cell {
@@ -1277,7 +1403,7 @@ html:not(.no-hero-shell) [data-hero-shell] + .initial-loading {
 
 /* By `left`, not by moving a box the width of the scale as the story line
    does: that box, pushed most of its own width to the right, is wider than a
-   phone and the page scrolled sideways to reach it. It moves once. */
+   phone and the page scrolled sideways to reach it. */
 .record-item__star {
   left: calc(var(--at) * 100%);
   translate: -50% -50%;

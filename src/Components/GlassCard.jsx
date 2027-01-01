@@ -24,6 +24,7 @@ const GlassCard = ({
 }) => {
   const cardRef = useRef(null);
   const frameRef = useRef(0);
+  const pointer = useRef(null);
   const reduce = useReducedMotion();
 
   // No pointer effects when the visitor asked for less motion.
@@ -38,34 +39,48 @@ const GlassCard = ({
     });
   }, []);
 
+  const aim = useCallback(() => {
+    const card = cardRef.current;
+    if (!card || !pointer.current) return;
+    const rect = card.getBoundingClientRect();
+    // 0..1 across the card
+    const px = (pointer.current.x - rect.left) / rect.width;
+    const py = (pointer.current.y - rect.top) / rect.height;
+    write({
+      '--tilt-x': tiltEffect ? `${(0.5 - py) * 2 * maxTilt}deg` : '0deg',
+      '--tilt-y': tiltEffect ? `${(px - 0.5) * 2 * maxTilt}deg` : '0deg',
+      '--glare-x': `${px * 100}%`,
+      '--glare-y': `${py * 100}%`,
+    });
+  }, [tiltEffect, maxTilt, write]);
+
   const handleMouseMove = useCallback(
     (e) => {
       if (!interactive) return;
-      const card = cardRef.current;
-      if (!card) return;
-      const rect = card.getBoundingClientRect();
-      // 0..1 across the card
-      const px = (e.clientX - rect.left) / rect.width;
-      const py = (e.clientY - rect.top) / rect.height;
-      write({
-        '--tilt-x': tiltEffect ? `${(0.5 - py) * 2 * maxTilt}deg` : '0deg',
-        '--tilt-y': tiltEffect ? `${(px - 0.5) * 2 * maxTilt}deg` : '0deg',
-        '--glare-x': `${px * 100}%`,
-        '--glare-y': `${py * 100}%`,
-      });
+      // Scrolling moves the card under a still pointer and sends no mousemove,
+      // so for as long as the pointer is here the scroll aims the light too.
+      if (!pointer.current) window.addEventListener('scroll', aim, { passive: true });
+      pointer.current = { x: e.clientX, y: e.clientY };
+      aim();
     },
-    [interactive, tiltEffect, maxTilt, write]
+    [interactive, aim]
   );
 
+  // The card levels out; the light fades where it was. Sent back to the middle
+  // it was seen crossing the card on the way out.
   const handleMouseLeave = useCallback(() => {
-    write({
-      '--tilt-x': '0deg',
-      '--tilt-y': '0deg',
-      '--glare-x': '50%',
-      '--glare-y': '50%',
-    });
-  }, [write]);
+    pointer.current = null;
+    window.removeEventListener('scroll', aim);
+    write({ '--tilt-x': '0deg', '--tilt-y': '0deg' });
+  }, [aim, write]);
 
+  useEffect(
+    () => () => {
+      pointer.current = null;
+      window.removeEventListener('scroll', aim);
+    },
+    [aim]
+  );
   useEffect(() => () => cancelAnimationFrame(frameRef.current), []);
 
   return (

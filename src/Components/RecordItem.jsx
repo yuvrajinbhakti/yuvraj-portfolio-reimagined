@@ -1,6 +1,5 @@
-import { useRef } from 'react';
-import { useInView } from 'framer-motion';
 import PropTypes from 'prop-types';
+import useEvidenceRow from '../hooks/useEvidenceRow';
 import FigureCount from './FigureCount';
 import { figureShape } from '../utils/figureShape';
 import StarMark from './StarMark';
@@ -25,25 +24,22 @@ const STARTS = 0.25;
  * drawing something nobody measured.
  *
  * The star is the one from the line down the page's edge (StoryLine), doing
- * the same job. It plays once, when most of the entry is on screen, for the
- * reason an experience row does.
+ * the same job, and it plays when an experience row does.
  */
 const RecordItem = ({ item }) => {
-  const entry = useRef(null);
-  const live = useInView(entry, { once: true, amount: 0.6 });
+  const { live, replaying, rowProps } = useEvidenceRow();
   const { standing } = item;
 
   return (
     <li
-      ref={entry}
-      data-live={live || undefined}
-      className="record-item border-t border-white/[0.08] pt-5 first:border-t-0 first:pt-0"
+      {...rowProps}
+      className="evidence-row record-item px-4 py-5 md:px-5"
     >
       {/* Hidden from a screen reader whole, as an experience figure is:
           everything in it is in the sentence below. */}
-      <div aria-hidden="true" className="mb-3">
+      <div aria-hidden="true" className="evidence-row__figure mb-4">
         <div className="flex items-center gap-4">
-          <FigureCount figure={standing} live={live} delay={STARTS} className="record-item__figure shrink-0" />
+          <FigureCount figure={standing} live={live} delay={replaying ? 0 : STARTS} className="record-item__figure shrink-0" />
           {standing.at !== undefined && (
             <span className="relative h-4 flex-1" style={{ '--at': standing.at }}>
               <span className="absolute inset-x-0 top-1/2 h-px -translate-y-1/2 bg-white/15" />
@@ -58,7 +54,7 @@ const RecordItem = ({ item }) => {
 
       <h4 className="text-base font-semibold text-white">{item.title}</h4>
       <p className="text-sm text-white/60">{item.date}</p>
-      <p className="mt-1.5 text-[15px] text-white/70 leading-relaxed">
+      <p className="evidence-row__text mt-1.5 text-[15px] leading-relaxed">
         {/* Not bold. The figure above has already said it large, and its
             caption said what it is of; a third statement in bold made three
             headlines of one result. Here it is the start of a sentence. */}

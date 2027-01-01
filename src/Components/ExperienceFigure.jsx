@@ -143,7 +143,7 @@ const ExperienceFigure = ({ figure, live }) => {
     // from, the sentence beside it, and the sentence is the one worth hearing.
     // A number alone is also dropped on a phone, where the figure would sit
     // above the sentence and say its first words twice.
-    <div aria-hidden="true" className={`w-36 shrink-0 ${Drawing ? 'mb-3 sm:mb-0' : 'hidden sm:block'}`}>
+    <div aria-hidden="true" className={`evidence-row__figure w-48 shrink-0 ${Drawing ? 'mb-3 sm:mb-0' : 'hidden sm:block'}`}>
       {Drawing ? (
         // The viewBox starts inside the drawings' left margin, so a
         // drawing's edge sits over its caption's.

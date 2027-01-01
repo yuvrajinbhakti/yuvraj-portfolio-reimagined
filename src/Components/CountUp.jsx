@@ -3,7 +3,7 @@ import { animate, useReducedMotion } from 'framer-motion';
 import PropTypes from 'prop-types';
 
 /*
- * A number that runs to its value once.
+ * A number that runs to its value each time it is told to play.
  *
  * Written straight to the node. Routing sixty values a second through React
  * state would re-render the parent for the length of the run, to change one

@@ -1,8 +1,8 @@
-import { useRef } from 'react';
-import { useInView } from 'framer-motion';
 import PropTypes from 'prop-types';
 import { experiences } from '../constants';
+import useEvidenceRow from '../hooks/useEvidenceRow';
 import ExperienceFigure from './ExperienceFigure';
+import GlassCard from './GlassCard';
 
 /*
  * One line of the record: its figure, then the sentence.
@@ -13,21 +13,20 @@ import ExperienceFigure from './ExperienceFigure';
  * line puts the evidence where a skimming eye lands, and hairlines between
  * the lines make a ledger of what was a block.
  *
- * A row performs once, when most of it is on screen — it is the row that goes
- * live, so a figure never plays for a sentence that is still below the fold.
+ * It is the row that goes live, so a figure never plays for a sentence that
+ * is still below the fold, and resting on a row plays its figure again. See
+ * useEvidenceRow.
  */
 const ExperiencePoint = ({ point }) => {
-  const row = useRef(null);
-  const live = useInView(row, { once: true, amount: 0.6 });
+  const { live, rowProps } = useEvidenceRow();
 
   return (
     <li
-      ref={row}
-      data-live={live || undefined}
-      className="experience-point border-t border-white/[0.08] pt-5 first:border-t-0 first:pt-0 sm:grid sm:grid-cols-[9rem_minmax(0,1fr)] sm:gap-6"
+      {...rowProps}
+      className="evidence-row experience-point px-4 py-5 md:px-5 sm:grid sm:grid-cols-[12rem_minmax(0,1fr)] sm:gap-8"
     >
       <ExperienceFigure figure={point.figure} live={live} />
-      <p className="text-white/70 text-[15px] md:text-base leading-relaxed">
+      <p className="evidence-row__text max-w-[68ch] text-[15px] md:text-base leading-relaxed">
         <strong className="font-semibold text-white">{point.lead} </strong>
         {point.text}
       </p>
@@ -66,8 +65,8 @@ const Experience = () => (
             <span className="h-6 w-px bg-white/15" aria-hidden="true" />
           </div>
         )}
-        <div className="rounded-2xl border border-white/10 bg-[#0b1020]/70 p-5 md:p-7">
-          <div className="flex items-start gap-4">
+        <GlassCard tiltEffect={false} className="lit-panel p-1 md:p-3">
+          <div className="flex items-start gap-4 px-4 pb-1 pt-4 md:px-5">
             <span
               className="shrink-0 w-11 h-11 rounded-full flex items-center justify-center"
               style={{ background: experience.iconBg }}
@@ -93,12 +92,12 @@ const Experience = () => (
               <p className="text-sm text-white/60 sm:shrink-0">{experience.date}</p>
             </div>
           </div>
-          <ul className="mt-6 space-y-5">
+          <ul className="sm:mt-3">
             {experience.points.map((point) => (
               <ExperiencePoint key={point.text} point={point} />
             ))}
           </ul>
-        </div>
+        </GlassCard>
       </li>
     ))}
   </ol>

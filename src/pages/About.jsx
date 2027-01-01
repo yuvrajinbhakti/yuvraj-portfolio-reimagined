@@ -1,5 +1,6 @@
 import AboutReadAlong from "../Components/AboutReadAlong";
 import Experience from "../Components/Experience";
+import GlassCard from "../Components/GlassCard";
 import RecordItem from "../Components/RecordItem";
 import ScrollReveal from "../Components/ScrollReveal";
 import ServiceCards from "../Components/ServiceCards";
@@ -132,24 +133,27 @@ const About = () => {
               * numbers have somewhere to be checked.
               */}
             <ScrollReveal animation="fade">
-              <div className="w-full max-w-3xl mx-auto">
+              <div className="w-full max-w-5xl mx-auto">
                 <div id="experience" className="scroll-mt-24">
                   <h3 className="text-xl md:text-2xl font-bold text-white mb-6">Experience</h3>
                   <Experience />
                 </div>
 
-                <div className="mt-12 grid gap-10 md:grid-cols-2 md:gap-8">
-                  {RECORD.map((block) => (
-                    <div key={block.id} id={block.id} className="scroll-mt-24">
-                      <h3 className="text-xl md:text-2xl font-bold text-white mb-5">{block.heading}</h3>
-                      <ul className="space-y-5">
+                {/* One panel under the other, each with its entries side by
+                    side. Two entries beside three would leave one of a pair
+                    of panels a third empty. */}
+                {RECORD.map((block) => (
+                  <div key={block.id} id={block.id} className="mt-12 scroll-mt-24">
+                    <h3 className="text-xl md:text-2xl font-bold text-white mb-6">{block.heading}</h3>
+                    <GlassCard tiltEffect={false} className="lit-panel p-1 md:p-3">
+                      <ul className="evidence-rows--across">
                         {block.items.map((item) => (
                           <RecordItem key={item.title} item={item} />
                         ))}
                       </ul>
-                    </div>
-                  ))}
-                </div>
+                    </GlassCard>
+                  </div>
+                ))}
               </div>
             </ScrollReveal>
 
