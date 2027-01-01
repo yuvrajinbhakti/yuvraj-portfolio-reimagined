@@ -32,7 +32,19 @@ export const shellElapsed = () => (adoptingShell() ? performance.now() - painted
  * back.
  */
 export const keepTime = (hero) => {
-  if (!hero || !adoptingShell()) return;
+  if (!hero) return;
+  const root = document.documentElement;
+  if (!adoptingShell()) {
+    // A font that landed after the first hero had been taken over left its
+    // wait on the root, past forgetShell. This hero did none of that waiting.
+    root.style.removeProperty('--ink-wait');
+    return;
+  }
+  // How long the name waited for its font (--ink-wait, set on the root by the
+  // script in index.html) belongs to this visit's hero and no later one, so
+  // it moves here, on to the hero itself, and forgetShell clears the root.
+  const inkWait = root.style.getPropertyValue('--ink-wait');
+  if (inkWait) hero.style.setProperty('--ink-wait', inkWait);
   const at = paintedAt();
   // The clock rather than the frame's own timestamp, which is when the frame
   // was asked for: with the main thread this busy that is well before now.
@@ -45,11 +57,13 @@ export const keepTime = (hero) => {
 /** Once React's hero is in the document. Later visits to the page start fresh. */
 export const forgetShell = () => {
   delete window.__heroPaintedAt;
+  document.documentElement.style.removeProperty('--ink-wait');
 };
 
 /**
  * The style for something that arrives with the hero: `at` milliseconds after
- * the hero is painted, over `duration`. Goes with the hero-in class.
+ * the hero is painted, over `duration`. Goes with the hero-in class, or
+ * hero-ink for a letter of the name.
  */
 export const arrives = (at, duration) => ({ '--at': `${at}ms`, '--dur': `${duration}ms` });
 

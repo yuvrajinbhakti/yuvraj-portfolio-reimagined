@@ -1,4 +1,6 @@
+import { memo, useRef } from 'react';
 import PropTypes from 'prop-types';
+import { useInView } from 'framer-motion';
 import { MORPH } from '../utils/morph';
 
 /**
@@ -18,6 +20,10 @@ import { MORPH } from '../utils/morph';
  * in the project it belongs to — the client's actual state machine, the actual
  * order of a rebase, the actual Bézier loop out of WaveClipper.dart — so they
  * carry information rather than filling space above the prose.
+ *
+ * They also run. A drawing of a state machine that never changes state asks
+ * the reader to animate it in their head; each one now plays its own sequence
+ * on a loop while it is on screen (see Signal and Pulse below).
  */
 
 /* ------------------------------------------------------------------ marks */
@@ -158,18 +164,61 @@ const Tip = () => (
   </defs>
 );
 
+const SKY = '#93c5fd';
+const MINT = '#6ee7b7';
+const GOLD = '#fcd34d';
+
+/*
+ * What moves. A signal is a short bright dash that runs along a connector; a
+ * pulse lights the box it arrives at. Each carries --at, the fraction of the
+ * drawing's loop at which it starts, so one drawing plays as one sequence.
+ *
+ * Both are invisible unless the drawing is on screen and motion is welcome:
+ * the rules are in index.css, and a still drawing is complete without them.
+ */
+const Signal = ({ d, at, tone = SKY, long = false }) => (
+  <path
+    d={d}
+    pathLength="1"
+    className={long ? 'art-signal art-signal--long' : 'art-signal'}
+    style={{ '--at': at, '--tone': tone }}
+  />
+);
+Signal.propTypes = { d: PropTypes.string, at: PropTypes.number, tone: PropTypes.string, long: PropTypes.bool };
+
+const Pulse = ({ at, tone = SKY, ...box }) => <rect {...box} className="art-pulse" style={{ '--at': at, '--tone': tone }} />;
+Pulse.propTypes = { at: PropTypes.number, tone: PropTypes.string };
+
+/** Everything that moves in a drawing, as one part of it and above the rest. */
+const Signals = ({ children }) => (
+  <g aria-hidden="true">
+    {children}
+  </g>
+);
+Signals.propTypes = { children: PropTypes.node };
+
+const OT_STATES = [
+  { x: 16, w: 138, name: 'synchronized', note: 'nothing in flight', tone: 'stroke-emerald-400/50', light: MINT, at: [0, 0.74] },
+  { x: 190, w: 118, name: 'awaiting', note: 'one on the wire', tone: 'stroke-amber-400/50', light: GOLD, at: [0.13, 0.52] },
+  { x: 344, w: 160, name: 'awaiting + buffer', note: 'and more behind it', tone: 'stroke-amber-400/50', light: GOLD, at: [0.29] },
+];
+
 /**
  * The client's three states, and what moves between them. Straight out of the
  * comment at the top of src/client.js.
+ *
+ * The loop is one full round trip: two edits out, two acknowledgements back.
  */
 const OtCoreDiagram = () => (
-  <svg viewBox="0 26 520 106" role="img" aria-label="The client state machine: synchronized, awaiting, and awaiting with buffer" className="w-full min-w-[460px]">
+  <svg
+    viewBox="0 26 520 106"
+    role="img"
+    aria-label="The client state machine: synchronized, awaiting, and awaiting with buffer"
+    className="w-full min-w-[460px]"
+    style={{ '--loop': '8s' }}
+  >
     <Tip />
-    {[
-      { x: 16, w: 138, name: 'synchronized', note: 'nothing in flight', tone: 'stroke-emerald-400/50' },
-      { x: 190, w: 118, name: 'awaiting', note: 'one on the wire', tone: 'stroke-amber-400/50' },
-      { x: 344, w: 160, name: 'awaiting + buffer', note: 'and more behind it', tone: 'stroke-amber-400/50' },
-    ].map((s) => (
+    {OT_STATES.map((s) => (
       <g key={s.name}>
         <rect x={s.x} y="34" width={s.w} height="44" rx="9" className={`fill-white/[0.04] ${s.tone}`} strokeWidth="1" />
         <text x={s.x + s.w / 2} y="54" textAnchor="middle" className="fill-white/85 text-[11px] font-medium">{s.name}</text>
@@ -183,13 +232,28 @@ const OtCoreDiagram = () => (
     <path d="M249 82 C249 108, 85 108, 85 82" className={stroke} strokeWidth="1.2" fill="none" markerEnd="url(#tip)" />
     <text x="167" y="120" textAnchor="middle" className={label}>ack</text>
     <path d="M424 82 C424 96, 249 96, 249 82" className={stroke} strokeWidth="1.2" fill="none" markerEnd="url(#tip)" />
-    <text x="336" y="104" textAnchor="middle" className={label}>ack — the next buffered edit goes</text>
+    <text x="336" y="104" textAnchor="middle" className={label}>ack, then the next buffered edit goes</text>
+    <Signals>
+      {OT_STATES.flatMap((s) =>
+        s.at.map((at) => <Pulse key={`${s.name}${at}`} x={s.x} y="34" width={s.w} height="44" rx="9" at={at} tone={s.light} />),
+      )}
+      <Signal d="M154 48 L188 48" at={0.05} tone={GOLD} />
+      <Signal d="M308 48 L342 48" at={0.21} tone={GOLD} />
+      <Signal d="M424 82 C424 96, 249 96, 249 82" at={0.4} tone={MINT} long />
+      <Signal d="M249 82 C249 108, 85 108, 85 82" at={0.62} tone={MINT} long />
+    </Signals>
   </svg>
 );
 
 /** Two edits at the same index, and what the server does about it. */
 const EditorDiagram = () => (
-  <svg viewBox="0 24 520 126" role="img" aria-label="Two concurrent edits, transformed, converging" className="w-full min-w-[460px]">
+  <svg
+    viewBox="0 24 520 126"
+    role="img"
+    aria-label="Two concurrent edits, transformed, converging"
+    className="w-full min-w-[460px]"
+    style={{ '--loop': '6s' }}
+  >
     <Tip />
     <g>
       <rect x="16" y="30" width="150" height="34" rx="8" className="fill-blue-500/10 stroke-blue-400/40" strokeWidth="1" />
@@ -206,19 +270,32 @@ const EditorDiagram = () => (
     <path d="M91 86 C91 103, 172 103, 176 103" className={stroke} strokeWidth="1.2" fill="none" />
     <path d="M429 86 C429 103, 348 103, 344 103" className={stroke} strokeWidth="1.2" fill="none" />
     <path d="M260 120 L260 132" className={stroke} strokeWidth="1.2" markerEnd="url(#tip)" />
-    <text x="260" y="146" textAnchor="middle" className="fill-white/70 text-[11px] font-mono">&quot;the big sat&quot; — on both</text>
+    <text x="260" y="146" textAnchor="middle" className="fill-white/70 text-[11px] font-mono">&quot;the big sat&quot; on both screens</text>
+    <Signals>
+      <Pulse x="16" y="30" width="150" height="34" rx="8" at={0} />
+      <Pulse x="354" y="30" width="150" height="34" rx="8" at={0} tone={MINT} />
+      <Signal d="M91 66 L91 86 C91 103, 172 103, 176 103" at={0.08} long />
+      <Signal d="M429 66 L429 86 C429 103, 348 103, 344 103" at={0.08} tone={MINT} long />
+      <Pulse x="176" y="86" width="168" height="34" rx="8" at={0.2} tone="#e2e8f0" />
+      <Signal d="M260 120 L260 132" at={0.3} tone="#e2e8f0" />
+      <text x="260" y="146" textAnchor="middle" className="art-flash text-[11px] font-mono" style={{ '--at': 0.38, '--tone': MINT }}>
+        &quot;the big sat&quot; on both screens
+      </text>
+    </Signals>
   </svg>
 );
 
+const FILE_STEPS = [
+  { x: 16, t: 'AES-256-GCM', n: 'tampering is detected,\nnot silently decrypted' },
+  { x: 186, t: 'audit log', n: 'who opened what,\nand when' },
+  { x: 356, t: 'expiry', n: 'the link stops working\nwithout anyone acting' },
+];
+
 /** Encrypt, log, expire. */
 const FileDiagram = () => (
-  <svg viewBox="0 24 520 84" role="img" aria-label="Encrypt, audit, expire" className="w-full min-w-[460px]">
+  <svg viewBox="0 24 520 84" role="img" aria-label="Encrypt, audit, expire" className="w-full min-w-[460px]" style={{ '--loop': '5s' }}>
     <Tip />
-    {[
-      { x: 16, t: 'AES-256-GCM', n: 'tampering is detected,\nnot silently decrypted' },
-      { x: 186, t: 'audit log', n: 'who opened what,\nand when' },
-      { x: 356, t: 'expiry', n: 'the link stops working\nwithout anyone acting' },
-    ].map((s, i) => (
+    {FILE_STEPS.map((s, i) => (
       <g key={s.t}>
         <rect x={s.x} y="30" width="148" height="60" rx="9" className="fill-emerald-500/[0.07] stroke-emerald-400/30" strokeWidth="1" />
         <text x={s.x + 74} y="50" textAnchor="middle" className="fill-emerald-100 text-[11px] font-medium">{s.t}</text>
@@ -228,75 +305,195 @@ const FileDiagram = () => (
         {i < 2 && <path d={`M${s.x + 150} 60 L${s.x + 184} 60`} className={stroke} strokeWidth="1.2" markerEnd="url(#tip)" />}
       </g>
     ))}
+    <Signals>
+      {FILE_STEPS.map((s, i) => (
+        <Pulse key={s.t} x={s.x} y="30" width="148" height="60" rx="9" at={i * 0.2} tone={MINT} />
+      ))}
+      {FILE_STEPS.slice(0, 2).map((s, i) => (
+        <Signal key={s.t} d={`M${s.x + 150} 60 L${s.x + 184} 60`} at={0.1 + i * 0.2} tone={MINT} />
+      ))}
+    </Signals>
   </svg>
 );
 
-/**
- * WaveClipper, drawn by the same rule the Dart does it.
- *
- * Ten segments across the width, control points alternating high and low, which
- * is why the edge scallops instead of undulating. The path below is generated
- * from that loop rather than traced by eye, so it is the shape the app draws.
+/*
+ * The loop WaveClipper.dart runs, at whatever width it is given: ten quadratic
+ * curves along a baseline, control points alternating above and below it,
+ * which is why the edge scallops instead of undulating. The proportions are
+ * the Dart's. The Dart builds a clip region and so walks right to left; this
+ * returns only the edge, in that same direction.
  */
-const MoneyZoldDiagram = () => {
-  const width = 480;
-  const height = 74;
-  const segments = 10;
-  // The Dart builds a *clip region*, so it closes down the sides and along the
-  // bottom. Translating that literally left a stray vertical tail hanging off
-  // the left edge of the diagram — correct as a clip, wrong as a picture. The
-  // scalloped edge is the interesting half, so the path starts at the right,
-  // runs the same loop leftwards, and closes across the bottom.
-  let d = `M${width} ${height} L${width} 24`;
-  for (let i = 0; i < segments; i++) {
-    const cx = width - width / (segments * 2) - (i * width) / segments;
-    const cy = i % 2 !== 0 ? 4 : height - 22;
-    const x = width - ((i + 1) * width) / segments;
-    d += ` Q${cx.toFixed(1)} ${cy} ${x.toFixed(1)} 24`;
+const SEGMENTS = 10;
+const scallopEdge = (x, width, baseline) => {
+  const rise = width / 24;
+  const dip = (width * 7) / 120;
+  let d = `M${x + width} ${baseline}`;
+  for (let i = 0; i < SEGMENTS; i++) {
+    const cx = x + width - width / (SEGMENTS * 2) - (i * width) / SEGMENTS;
+    const cy = i % 2 !== 0 ? baseline - rise : baseline + dip;
+    const end = x + width - ((i + 1) * width) / SEGMENTS;
+    d += ` Q${cx.toFixed(1)} ${cy.toFixed(1)} ${end.toFixed(1)} ${baseline}`;
   }
-  d += ` L0 ${height} Z`;
+  return d;
+};
 
-  return (
-    <svg viewBox="0 24 520 84" role="img" aria-label="The ten-segment Bézier scallop from WaveClipper" className="w-full min-w-[460px]">
-      <defs>
-        <linearGradient id="scallop" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#fbbf24" stopOpacity="0.55" />
-          <stop offset="100%" stopColor="#f59e0b" stopOpacity="0.12" />
-        </linearGradient>
-      </defs>
-      <g transform="translate(20, 26)">
-        <path d={d} fill="url(#scallop)" stroke="#fbbf24" strokeOpacity="0.7" strokeWidth="1.2" />
-        {Array.from({ length: segments + 1 }, (_, i) => (
-          <circle key={i} cx={(width * i) / segments} cy="24" r="1.8" className="fill-amber-200/70" />
+const Handset = ({ x, children }) => (
+  <g>
+    <rect x={x} y="6" width="66" height="122" rx="11" className="fill-slate-950/60 stroke-white/30" strokeWidth="1.2" />
+    <rect x={x + 26} y="11" width="14" height="3" rx="1.5" className="fill-white/25" />
+    {children}
+  </g>
+);
+Handset.propTypes = { x: PropTypes.number, children: PropTypes.node };
+
+const HOME = { x: 19, width: 56, baseline: 50 };
+const CURVE = { x: 128, width: 270, baseline: 48 };
+const HOME_EDGE = scallopEdge(HOME.x, HOME.width, HOME.baseline);
+const CURVE_EDGE = scallopEdge(CURVE.x, CURVE.width, CURVE.baseline);
+const CARD_ROWS = [34, 68];
+
+/**
+ * MoneyZold is a phone app, so the drawing is two of its screens.
+ *
+ * It used to be the scalloped curve alone, correct and unexplained: a wave in
+ * a box, with nothing to say it was the edge of a panel in a handset. The curve
+ * is still here at a size where its ten segments can be counted, now between
+ * the screen it comes from and the screen that shows the other thing worth
+ * knowing about this project, a data layer that makes the cards wait three
+ * seconds on purpose. That wait is the loop.
+ */
+const MoneyZoldDiagram = () => (
+  <svg
+    viewBox="0 0 520 152"
+    role="img"
+    aria-label="Two phone screens from the app: a home screen with a scalloped panel, that curve enlarged, and a cards screen that loads after three seconds"
+    className="w-full min-w-[460px]"
+    style={{ '--loop': '6s' }}
+  >
+    <defs>
+      <linearGradient id="scallop" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stopColor="#fbbf24" stopOpacity="0.55" />
+        <stop offset="100%" stopColor="#f59e0b" stopOpacity="0.12" />
+      </linearGradient>
+      <linearGradient id="mz-card" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stopColor="#fcd34d" stopOpacity="0.9" />
+        <stop offset="100%" stopColor="#d97706" stopOpacity="0.75" />
+      </linearGradient>
+    </defs>
+
+    <Handset x={14}>
+      <rect x="24" y="24" width="22" height="3" rx="1.5" className="fill-white/35" />
+      <rect x="24" y="31" width="14" height="3" rx="1.5" className="fill-white/20" />
+      <rect x="62" y="23" width="9" height="9" rx="4.5" className="fill-white/20" />
+      <path
+        d={`${HOME_EDGE} L19 116 Q19 123 26 123 L68 123 Q75 123 75 116 Z`}
+        fill="url(#scallop)"
+        stroke="#fbbf24"
+        strokeOpacity="0.7"
+        strokeWidth="1"
+      />
+      <rect x="25" y="62" width="44" height="22" rx="4" className="fill-amber-300/20 stroke-amber-300/40" strokeWidth="0.8" />
+      <rect x="25" y="92" width="30" height="3" rx="1.5" className="fill-amber-100/40" />
+      <rect x="25" y="99" width="20" height="3" rx="1.5" className="fill-amber-100/25" />
+    </Handset>
+
+    <path d="M78 44 L126 28 M78 58 L126 92" className="stroke-white/15" strokeWidth="1" strokeDasharray="2 3" fill="none" />
+
+    <g>
+      <path
+        d={`${CURVE_EDGE} L${CURVE.x} 92 L${CURVE.x + CURVE.width} 92 Z`}
+        fill="url(#scallop)"
+        stroke="#fbbf24"
+        strokeOpacity="0.7"
+        strokeWidth="1.2"
+      />
+      {Array.from({ length: SEGMENTS + 1 }, (_, i) => (
+        <rect
+          key={i}
+          x={CURVE.x + (CURVE.width * i) / SEGMENTS - 1.8}
+          y={CURVE.baseline - 1.8}
+          width="3.6"
+          height="3.6"
+          rx="1.8"
+          className="fill-amber-200/80"
+        />
+      ))}
+    </g>
+
+    <g>
+      <text x="263" y="112" textAnchor="middle" className="fill-white/85 text-[11px] font-mono">WaveClipper.dart</text>
+      <text x="263" y="126" textAnchor="middle" className={label}>ten Bézier segments, control points alternating high and low</text>
+      <text x="47" y="144" textAnchor="middle" className={label}>home screen</text>
+      <text x="465" y="144" textAnchor="middle" className={label}>cards, after a fake 3 s</text>
+    </g>
+
+    <Handset x={432}>
+      <rect x="442" y="24" width="20" height="3" rx="1.5" className="fill-white/35" />
+      <g className="mz-skeleton">
+        {CARD_ROWS.map((y) => (
+          <rect key={y} x="441" y={y} width="48" height="28" rx="5" className="fill-white/[0.07] stroke-white/20" strokeWidth="0.8" />
         ))}
       </g>
-    </svg>
-  );
-};
+      <g className="mz-wait">
+        <circle cx="465" cy="111" r="8" fill="none" className="stroke-white/15" strokeWidth="1.6" />
+        <circle
+          cx="465"
+          cy="111"
+          r="8"
+          fill="none"
+          stroke="#fcd34d"
+          strokeWidth="1.6"
+          strokeLinecap="round"
+          pathLength="1"
+          transform="rotate(-90 465 111)"
+          className="mz-ring"
+        />
+        <text x="465" y="113.6" textAnchor="middle" className="fill-amber-100/80 text-[7px] font-medium">3s</text>
+      </g>
+      <g className="mz-loaded">
+        {CARD_ROWS.map((y, i) => (
+          <g key={y} opacity={i ? 0.7 : 1}>
+            <rect x="441" y={y} width="48" height="28" rx="5" fill="url(#mz-card)" />
+            <rect x="446" y={y + 6} width="8" height="6" rx="1.5" className="fill-amber-50/80" />
+            <rect x="446" y={y + 19} width="26" height="2.4" rx="1.2" className="fill-amber-50/60" />
+          </g>
+        ))}
+        <rect x="449" y="105" width="32" height="11" rx="5.5" className="fill-amber-300/25 stroke-amber-300/50" strokeWidth="0.8" />
+      </g>
+    </Handset>
+
+    <Signals>
+      <Signal d={CURVE_EDGE} at={0.56} tone="#fef3c7" long />
+      <Signal d={HOME_EDGE} at={0.56} tone="#fef3c7" long />
+    </Signals>
+  </svg>
+);
 
 /* ------------------------------------------------------------------- api */
 
+// The diagrams are memoised: they take nothing, and the card around one
+// re-renders each time it crosses into or out of view.
 const ART = {
   'ot-core': {
     Mark: OtCoreMark,
-    Diagram: OtCoreDiagram,
+    Diagram: memo(OtCoreDiagram),
     caption: 'One operation on the wire at a time; the rest are composed while they wait.',
   },
   'real-time-code-editor': {
     Mark: EditorMark,
-    Diagram: EditorDiagram,
+    Diagram: memo(EditorDiagram),
     caption: 'Both edits were written against "the cat sat", neither having seen the other.',
   },
   'secure-file-sharing': {
     Mark: FileMark,
-    Diagram: FileDiagram,
+    Diagram: memo(FileDiagram),
     caption: 'Every access answerable, and access that ends on a schedule.',
   },
   moneyzold: {
     Mark: MoneyZoldMark,
-    Diagram: MoneyZoldDiagram,
+    Diagram: memo(MoneyZoldDiagram),
     caption:
-      'Ten quadratic Bézier segments, control points alternating high and low — drawn here by the same rule as WaveClipper.dart.',
+      'The panel edge is ten quadratic Bézier segments, drawn here by the same rule as WaveClipper.dart. The cards arrive after the fake API has made them wait three seconds.',
   },
 };
 
@@ -324,12 +521,19 @@ CaseStudyMark.propTypes = { slug: PropTypes.string.isRequired, className: PropTy
  * number it explains, and is only ever wide enough for it on a laptop: the
  * drawings are 520 units across and their smallest labels are 9, so anything
  * much under 460px puts type on screen that nobody can read.
+ *
+ * data-playing is what lets the drawing run: only while most of it is on
+ * screen, so a page of four does not animate the ones still below the fold.
+ * A card the stack has since covered is still on screen as far as this can
+ * tell, and its drawing runs on underneath.
  */
 export const CaseStudyDrawing = ({ slug, ...rest }) => {
+  const ref = useRef(null);
+  const playing = useInView(ref, { amount: 0.6 });
   const art = ART[slug];
   if (!art) return null;
   return (
-    <div {...rest}>
+    <div ref={ref} data-playing={playing ? '' : undefined} {...rest}>
       <art.Diagram />
     </div>
   );

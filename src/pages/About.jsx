@@ -3,6 +3,7 @@ import Experience from "../Components/Experience";
 import GlassCard from "../Components/GlassCard";
 import RecordItem from "../Components/RecordItem";
 import ScrollReveal from "../Components/ScrollReveal";
+import SectionHeading from "../Components/SectionHeading";
 import ServiceCards from "../Components/ServiceCards";
 
 // Education — kept in sync with resume.tex
@@ -63,45 +64,35 @@ const About = () => {
   return (
     <div className="w-full">
       <div>
-        <section className="w-full pt-12 md:pt-20 px-4 md:px-8 mb-8 md:mb-10">
-          <div className="max-w-6xl mx-auto">
+        <section className="w-full pt-12 md:pt-20 mb-8 md:mb-10">
+          <div className="page-column">
             <ScrollReveal animation="fade">
-              <div className="flex flex-col items-center">
-                {/* h2, not h1. Each of these was the title of its own route, and one h1
-                    per document is the whole point of h1 — five of them on one page
-                    leaves a screen reader's heading list with five competing titles
-                    and no outline. The hero keeps the only h1 on the page. */}
-                <h2 className="chapter-heading text-3xl md:text-4xl font-bold mb-8 md:mb-10 text-center text-white">
-                  About
-                </h2>
-                {/*
-                  * No subtitle line here, deliberately — the third attempt at
-                  * this heading, and the first one to identify what was
-                  * actually wrong.
-                  *
-                  * The other three sections carry a line under the title
-                  * because their content is a grid or a widget, which needs
-                  * framing: "each one about what broke", "check my hardest
-                  * claim against your own machine". Each makes a claim or
-                  * issues an invitation. The line written for this section
-                  * did neither — "Where I work, what I've shipped there, and
-                  * what I build outside it" is a table of contents, and a
-                  * table of contents above three paragraphs is filler.
-                  *
-                  * This section's content is prose, and prose is its own
-                  * subtitle. What made it look plain was not a missing label
-                  * but missing hierarchy: a heading dropping straight into
-                  * paragraphs of identical size and colour. The read-along
-                  * below is the answer to that, and it adds no words.
-                  */}
+              <SectionHeading title="About" />
+              {/*
+                * No subtitle line here, deliberately — the third attempt at
+                * this heading, and the first one to identify what was
+                * actually wrong.
+                *
+                * The other three sections carry a line under the title
+                * because their content is a grid or a widget, which needs
+                * framing: "each one about what broke", "check my hardest
+                * claim against your own machine". Each makes a claim or
+                * issues an invitation. The line written for this section
+                * did neither — "Where I work, what I've shipped there, and
+                * what I build outside it" is a table of contents, and a
+                * table of contents above three paragraphs is filler.
+                *
+                * This section's content is prose, and prose is its own
+                * subtitle. What made it look plain was not a missing label
+                * but missing hierarchy: a heading dropping straight into
+                * paragraphs of identical size and colour. The read-along
+                * below is the answer to that, and it adds no words.
+                */}
 
-                <AboutReadAlong />
+              <AboutReadAlong />
 
-                {/* On the column the projects above and the playground below
-                    are set on, so the page keeps one left edge. */}
-                <div className="w-full max-w-5xl mx-auto mb-16">
-                  <ServiceCards />
-                </div>
+              <div className="mb-16">
+                <ServiceCards />
               </div>
             </ScrollReveal>
 
@@ -133,28 +124,26 @@ const About = () => {
               * numbers have somewhere to be checked.
               */}
             <ScrollReveal animation="fade">
-              <div className="w-full max-w-5xl mx-auto">
-                <div id="experience" className="scroll-mt-24">
-                  <h3 className="text-xl md:text-2xl font-bold text-white mb-6">Experience</h3>
-                  <Experience />
-                </div>
-
-                {/* One panel under the other, each with its entries side by
-                    side. Two entries beside three would leave one of a pair
-                    of panels a third empty. */}
-                {RECORD.map((block) => (
-                  <div key={block.id} id={block.id} className="mt-12 scroll-mt-24">
-                    <h3 className="text-xl md:text-2xl font-bold text-white mb-6">{block.heading}</h3>
-                    <GlassCard tiltEffect={false} className="lit-panel p-1 md:p-3">
-                      <ul className="evidence-rows--across">
-                        {block.items.map((item) => (
-                          <RecordItem key={item.title} item={item} />
-                        ))}
-                      </ul>
-                    </GlassCard>
-                  </div>
-                ))}
+              <div id="experience" className="scroll-mt-24">
+                <h3 className="text-xl md:text-2xl font-bold text-white mb-6">Experience</h3>
+                <Experience />
               </div>
+
+              {/* One panel under the other, each with its entries side by
+                  side. Two entries beside three would leave one of a pair
+                  of panels a third empty. */}
+              {RECORD.map((block) => (
+                <div key={block.id} id={block.id} className="mt-12 scroll-mt-24">
+                  <h3 className="text-xl md:text-2xl font-bold text-white mb-6">{block.heading}</h3>
+                  <GlassCard tiltEffect={false} className="lit-panel p-1 md:p-3">
+                    <ul className="evidence-rows--across">
+                      {block.items.map((item) => (
+                        <RecordItem key={item.title} item={item} />
+                      ))}
+                    </ul>
+                  </GlassCard>
+                </div>
+              ))}
             </ScrollReveal>
 
             {/* The social card that sat here is gone with the CTA below it.

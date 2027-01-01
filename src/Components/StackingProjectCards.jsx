@@ -7,9 +7,11 @@ import { caseStudyForProject, headlineMetric } from '../constants/caseStudies';
 import { prewarm } from '../utils/prewarm';
 import { canMorph, morphTo } from '../utils/morph';
 import useMediaQuery from '../hooks/useMediaQuery';
+import BoltIcon from './BoltIcon';
 import { CaseStudyDrawing, CaseStudyMark } from './CaseStudyArt';
 import CountUp from './CountUp';
 import GlassCard from './GlassCard';
+import SectionHeading from './SectionHeading';
 
 /**
  * Featured work as a sticky card stack.
@@ -70,10 +72,10 @@ HeadlineValue.propTypes = {
   play: PropTypes.bool.isRequired,
 };
 
-// Everything in a card's drawing that arrives on its own beat: the top-level
-// shapes, and the points along MoneyZold's curve. The same selector hides and
-// reveals them in index.css; the two have to name the same elements.
-const DRAWN_PARTS = '.project-card__art svg > :not(defs), .project-card__art svg > g > circle';
+// Everything in a card's drawing that arrives on its own beat: its top-level
+// shapes. The same selector hides and reveals them in index.css; the two have
+// to name the same elements.
+const DRAWN_PARTS = '.project-card__art svg > :not(defs)';
 
 const ProjectCard = ({ project }) => {
   const study = caseStudyForProject(project.id);
@@ -276,9 +278,7 @@ const ProjectCard = ({ project }) => {
                 does something rather than goes somewhere. */}
             {study?.proof && (
               <Link to={study.proof.to} className={secondaryLinkClass}>
-                <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
-                </svg>
+                <BoltIcon className="h-3.5 w-3.5" />
                 {study.proof.label}
               </Link>
             )}
@@ -313,24 +313,6 @@ ProjectCard.propTypes = {
   }).isRequired,
 };
 
-const SectionHeading = () => (
-  <div className="text-center mb-10 md:mb-14">
-    <h2 className="chapter-heading text-3xl md:text-4xl font-bold text-white mb-3">
-      {/* One white heading, like the other three. This was the only section
-          title with a word picked out in blue — an accent on one of four is
-          not an accent, it is an inconsistency, and the eye reads it as the
-          most important section rather than the second one. */}
-      Featured work
-    </h2>
-    {/* Not "from concept through to deployment", which is what every
-        portfolio says of every project. What is actually distinctive about
-        these four is the write-ups, and what the write-ups are about. */}
-    <p className="text-white/60 text-base md:text-lg max-w-xl mx-auto">
-      Four builds with write-ups — each one about what broke, and how I found out.
-    </p>
-  </div>
-);
-
 // Four is enough to establish range without turning the landing page into a
 // tunnel. The order is chosen so those four carry all the case studies, and so
 // ot-core sits directly beneath the editor it was extracted from — the
@@ -355,8 +337,8 @@ const AlsoBuilt = () => {
     // The stack already ends in 80px of its own padding (the room its
     // staggered offsets need), so a full margin on top of that left this line
     // adrift between two sections, belonging to neither.
-    <p className="mt-8 md:mt-0 text-center text-sm text-white/60 leading-relaxed">
-      <span className="text-white/60">Also on GitHub:</span>{' '}
+    <p className="mt-8 md:mt-0 text-sm text-white/65 leading-relaxed">
+      <span className="text-white/65">Also on GitHub:</span>{' '}
       {rest.map((p, i) => (
         <span key={p.id}>
           <a
@@ -392,9 +374,14 @@ const StackingProjectCards = () => {
   const stacked = wide && !reduce;
 
   return (
-    <section className="section-seam pt-12 pb-10 px-4 md:px-8">
-      <div className="container mx-auto max-w-5xl">
-        <SectionHeading />
+    <section className="section-seam pt-12 md:pt-20 pb-10">
+      <div className="page-column">
+        {/* Not "from concept through to deployment", which is what every
+            portfolio says of every project. What is actually distinctive
+            about these four is the write-ups, and what they are about. */}
+        <SectionHeading title="Featured work">
+          Four builds with write-ups, each one about what broke and how I found out.
+        </SectionHeading>
 
         {stacked ? (
           <ul className="card-stack grid" style={{ '--numcards': featured.length }}>

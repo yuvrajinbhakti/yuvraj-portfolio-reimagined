@@ -16,7 +16,7 @@
  * would actually type go — "cv" for the About page, "AES" for the encryption
  * section — which is most of the difference between a search box and a search.
  */
-import { caseStudies, sectionId } from './caseStudies';
+import { caseStudies, sectionId, sectionText } from './caseStudies';
 import { PLAYGROUND_CATALOG } from './playgroundCatalog';
 import { projects, skills, socialLinks, RESUME_URL } from './index';
 
@@ -101,7 +101,7 @@ const SECTIONS = caseStudies.flatMap((study) =>
     subtitle: study.title,
     // The prose itself is searchable. It is the reason typing "redis" or
     // "AES-256" lands on the paragraph that discusses it.
-    keywords: section.body,
+    keywords: sectionText(section),
     hint: 'Section',
     run: { kind: 'navigate', to: `/work/${study.slug}#${sectionId(section.heading)}` },
   }))

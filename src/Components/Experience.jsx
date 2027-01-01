@@ -23,7 +23,7 @@ const ExperiencePoint = ({ point }) => {
   return (
     <li
       {...rowProps}
-      className="evidence-row experience-point px-4 py-5 md:px-5 sm:grid sm:grid-cols-[12rem_minmax(0,1fr)] sm:gap-8"
+      className="evidence-row experience-point px-4 py-5 md:px-5 sm:grid sm:grid-cols-[13rem_minmax(0,1fr)] sm:gap-8"
     >
       <ExperienceFigure figure={point.figure} live={live} />
       <p className="evidence-row__text max-w-[68ch] text-[15px] md:text-base leading-relaxed">

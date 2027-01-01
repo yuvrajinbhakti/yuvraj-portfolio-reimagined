@@ -20,20 +20,20 @@ const SMALL = 'whitespace-pre text-[0.5em] font-semibold tracking-normal text-wh
  * that is marked and not as the side of a box.
  */
 const ProofFigure = ({ lead, unit, caption, spoken, children }) => (
-  <li className="relative px-1 min-[360px]:px-2 sm:px-6 before:absolute before:inset-y-1 before:left-0 before:w-px before:bg-gradient-to-b before:from-transparent before:via-white/25 before:to-transparent first:before:hidden">
+  <li className="relative pl-3 pr-1 first:pl-0 sm:pl-5 sm:pr-3 before:absolute before:inset-y-1 before:left-0 before:w-px before:bg-gradient-to-b before:from-transparent before:via-white/25 before:to-transparent first:before:hidden">
     {/* A fixed height, on a shared baseline: a figure with small words
         beside it came out taller than one without, and its caption sat
         lower than its neighbours'. 22px on the narrowest phones, where
         "Top 0.2%" at 26 is wider than its third of the row. */}
     <strong className="block text-[1.375rem] font-bold leading-none tracking-tight tabular-nums text-white min-[360px]:text-[1.625rem] sm:text-4xl">
       <span className="sr-only">{spoken}</span>
-      <span aria-hidden="true" className="flex h-[1em] items-baseline justify-center whitespace-nowrap">
+      <span aria-hidden="true" className="flex h-[1em] items-baseline whitespace-nowrap">
         {lead && <span className={SMALL}>{lead}</span>}
         {children}
         {unit && <span className={SMALL}>{unit}</span>}
       </span>
     </strong>
-    <span className="mt-1.5 block text-xs leading-snug text-white/70 text-balance sm:mt-2 sm:text-sm">{caption}</span>
+    <span className="mt-1.5 block text-xs leading-snug text-white/70 text-pretty sm:mt-2 sm:text-sm">{caption}</span>
   </li>
 );
 

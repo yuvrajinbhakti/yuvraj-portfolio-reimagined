@@ -285,7 +285,7 @@ const Navbar = () => {
       // inside it stays constrained.
       className="fixed top-0 left-0 right-0 z-50 backdrop-blur-lg bg-white/5 border-b border-white/10 shadow-lg shadow-black/20"
     >
-      <header className="header">
+      <header className="header page-column">
         {/* The wordmark, not a boxed tile. A bordered, shadowed, gradient-filled
             square is a lot of chrome around three letters, and it matched the
             four pills it sat next to — the whole bar read as buttons.

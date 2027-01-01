@@ -1,3 +1,4 @@
+import GlassCard from './GlassCard';
 import ProofFigure from './ProofFigure';
 import usePageVitals from '../hooks/usePageVitals';
 
@@ -52,37 +53,41 @@ const PageVitals = () => {
   if (shown.length === 0) return null;
 
   return (
-    <section aria-label="How this page performed in your browser" className="mx-auto max-w-3xl px-4 pb-10 pt-4 text-center">
-      <p className="text-base text-white/70 text-balance md:text-lg">
-        One more piece of work: <span className="font-semibold text-white">the page you are on</span>, as your browser
-        measured it.
-      </p>
-      <ul className="mx-auto mt-7 grid max-w-2xl auto-cols-fr grid-flow-col">
-        {shown.map(({ key, print, unit = '', caption, good, waiting }) => {
-          const pending = vitals[key] === null;
-          const reading = pending ? '' : print(vitals[key]);
-          return (
-            <ProofFigure
-              key={key}
-              unit={pending ? undefined : unit}
-              spoken={pending ? '' : `${reading}${unit}`}
-              caption={
-                <>
-                  {caption}
-                  <span className="mt-0.5 block text-white/70">{(pending && waiting) || good}</span>
-                </>
-              }
-            >
-              {pending ? <span className="text-white/40">–</span> : reading}
-            </ProofFigure>
-          );
-        })}
-      </ul>
-      {/* 70, not the 55 a footnote gets higher up: the sky behind this is on
-          its way to dawn, and 55 on that falls under 4.5:1. */}
-      <p className="mt-6 font-mono text-xs text-white/70">
-        Read from the Performance API in this tab. Open DevTools and it will tell you the same.
-      </p>
+    <section aria-label="How this page performed in your browser" className="page-column pt-6 pb-6">
+      <GlassCard tiltEffect={false} className="lit-panel p-5 sm:p-7 md:p-8">
+        <div className="grid items-center gap-7 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] lg:gap-12">
+          <div>
+            <p className="text-lg md:text-xl text-white/80 text-pretty">
+              One more piece of work: <span className="font-semibold text-white">the page you are on</span>, as your
+              browser measured it.
+            </p>
+            <p className="mt-2 text-sm text-white/65 text-pretty">
+              Read from the Performance API in this tab. Open DevTools and it will tell you the same.
+            </p>
+          </div>
+          <ul className="grid auto-cols-fr grid-flow-col">
+            {shown.map(({ key, print, unit = '', caption, good, waiting }) => {
+              const pending = vitals[key] === null;
+              const reading = pending ? '' : print(vitals[key]);
+              return (
+                <ProofFigure
+                  key={key}
+                  unit={pending ? undefined : unit}
+                  spoken={pending ? '' : `${reading}${unit}`}
+                  caption={
+                    <>
+                      {caption}
+                      <span className="mt-0.5 block text-white/70">{(pending && waiting) || good}</span>
+                    </>
+                  }
+                >
+                  {pending ? <span className="text-white/40">–</span> : reading}
+                </ProofFigure>
+              );
+            })}
+          </ul>
+        </div>
+      </GlassCard>
     </section>
   );
 };

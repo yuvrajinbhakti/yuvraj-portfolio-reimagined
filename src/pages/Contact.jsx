@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import ScrollReveal from "../Components/ScrollReveal";
+import SectionHeading from "../Components/SectionHeading";
 import { DrawnName } from "../Components/DrawnUnderline";
 import { RESUME_URL } from "../constants";
 import { sendContactEmail, isEmailJSConfigured, createMailtoLink } from "../utils/emailService";
@@ -109,32 +110,31 @@ const Contact = () => {
           footer and the sun comes up directly beneath it; with the old margin
           the open panel sat on the horizon line with the footer behind it,
           and the one moment the page builds to had no room to happen. */}
-      <section className="w-full pt-12 md:pt-20 px-4 md:px-8 mb-24 md:mb-36">
-        <div className="max-w-xl mx-auto text-center">
+      <section className="w-full pt-12 md:pt-20 mb-24 md:mb-36">
+        <div className="page-column">
           <ScrollReveal animation="fade">
-            <h2 className="chapter-heading text-3xl md:text-4xl font-bold text-white mb-4">Get in touch</h2>
-            <p className="text-base md:text-lg text-white/70 leading-relaxed mb-8">
-              If something on this page made you want to talk — about the work, a role, or a
-              bug you found — this is the address.
-            </p>
+            <SectionHeading title="Get in touch">
+              If something on this page made you want to talk about the work, a role, or a
+              bug you found, this is the address.
+            </SectionHeading>
 
             {/* The address as the primary control: a link, in type large enough
                 to read across a room. select-all so a tap or a triple-click
                 takes the whole thing for pasting elsewhere. */}
-            {/* The hero underlines the name by hand; the address gets the same
-                stroke. A CSS underline under 30px type is a rule; this is a
-                mark, and it is the one detail on the page that says a person
-                drew it. It replays on hover, as the name does. */}
+            {/* The navbar underlines the wordmark by hand; the address gets
+                the same stroke. A CSS underline under 30px type is a rule;
+                this is a mark, and it says a person drew it. It replays on
+                hover. */}
             <a
               href={`mailto:${EMAIL}`}
-              className="inline-flex items-center justify-center min-h-[44px] px-2 text-xl sm:text-2xl md:text-3xl font-semibold text-white hover:text-blue-300 transition-colors break-all select-all"
+              className="inline-flex items-center min-h-[44px] text-2xl sm:text-4xl md:text-5xl font-bold tracking-tight text-white hover:text-blue-300 transition-colors break-all select-all"
             >
               <DrawnName double className="pb-1">
                 {EMAIL}
               </DrawnName>
             </a>
 
-            <ul className="mt-6 flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
+            <ul className="-ml-3 mt-8 flex flex-wrap items-center gap-x-2 gap-y-1">
               {links.map((link, i) => (
                 <li key={link.name} className="flex items-center">
                   <a
@@ -158,7 +158,7 @@ const Contact = () => {
                 the address above is the primary action and this should not
                 compete with it. */}
             {!open && (
-              <p className="mt-8">
+              <p className="-ml-3 mt-4">
                 <button
                   ref={opener}
                   type="button"
@@ -167,7 +167,7 @@ const Contact = () => {
                   aria-controls="contact-form"
                   className="inline-flex items-center min-h-[44px] px-3 text-sm text-white/75 hover:text-white transition-colors underline decoration-white/30 underline-offset-4 hover:decoration-blue-400"
                 >
-                  {CAN_SEND ? "Or write here — it arrives in the same inbox" : "Or draft here — it opens in your mail app"}
+                  {CAN_SEND ? "Or write here (it arrives in the same inbox)" : "Or draft here (it opens in your mail app)"}
                 </button>
               </p>
             )}
@@ -179,7 +179,7 @@ const Contact = () => {
                 initial={reduce ? false : { opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-                className="mt-8 text-left space-y-5 rounded-2xl border border-white/[0.12] bg-gradient-to-br from-white/[0.09] via-white/[0.04] to-white/[0.02] backdrop-blur-xl p-5 sm:p-7 shadow-[inset_0_1px_0_rgba(255,255,255,0.16),inset_0_-1px_0_rgba(255,255,255,0.04),0_30px_70px_-24px_rgba(0,0,0,0.6)]"
+                className="mt-8 max-w-xl space-y-5 rounded-2xl border border-white/[0.12] bg-gradient-to-br from-white/[0.09] via-white/[0.04] to-white/[0.02] backdrop-blur-xl p-5 sm:p-7 shadow-[inset_0_1px_0_rgba(255,255,255,0.16),inset_0_-1px_0_rgba(255,255,255,0.04),0_30px_70px_-24px_rgba(0,0,0,0.6)]"
               >
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
@@ -242,7 +242,7 @@ const Contact = () => {
                     is what makes the panel read as finished rather than
                     sketched. It matches "View Projects" at the top of the
                     page in colour, shape and size. */}
-                <div className="flex items-center justify-center gap-4 pt-2">
+                <div className="flex items-center gap-4 pt-2">
                   <motion.button
                     type="submit"
                     disabled={sending}
@@ -269,7 +269,7 @@ const Contact = () => {
                     space-y margin while the region is empty; it stays display:
                     block, so it is still in the accessibility tree when the
                     result arrives. */}
-                <div role="status" aria-live="polite" className="text-sm text-center empty:!mt-0">
+                <div role="status" aria-live="polite" className="text-sm empty:!mt-0">
                   {status && (
                     <span className={status.ok ? "text-emerald-300" : "text-rose-300"}>{status.text}</span>
                   )}

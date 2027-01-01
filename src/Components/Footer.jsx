@@ -77,7 +77,7 @@ const EMAIL = 'yuvrajsinghnain03@gmail.com';
  */
 const CURSOR_EXPLANATION = HAS_PRESENCE_RELAY
   ? 'Your pointer position is shared with other people reading this same page, and nothing else is. Trails stay in this browser.'
-  : 'Cursor trails stay in this browser — nothing is sent anywhere';
+  : 'Cursor trails stay in this browser. Nothing is sent anywhere';
 
 const CursorSetting = () => {
   const { enabled, setEnabled, supported } = useCursorPresence();
@@ -210,7 +210,7 @@ const Footer = () => {
             it, from 792 down. The primary way to contact him was covered at
             both ends, and half its tap target was unreachable. The controls
             occupy the bottom 52px; this clears them. */}
-        <div className="container mx-auto px-4 md:px-8 pt-8 pb-24 md:py-12">
+        <div className="page-column pt-8 pb-24 md:py-12">
           {/* Was a three-track grid, `[1.4fr_1fr_auto]`, which handed the brand
               column 595px to hold 310px of text and flung three 20px icons into
               the far corner under a full section heading. Measured: 459 of
@@ -303,14 +303,14 @@ const Footer = () => {
               has scrolled the whole night has already seen both proofs work. */}
           <p className="mt-10 max-w-2xl text-sm text-white/60 leading-relaxed">
             <span className="text-white/75">Not everything here has to be taken on trust.</span>{' '}
-            The sky behind it is a real catalogue at a real hour —{' '}
+            The sky behind it is a real catalogue at a real hour:{' '}
             <Link
               to="/work/the-sky"
               className="text-white/70 underline decoration-white/20 underline-offset-4 hover:text-white hover:decoration-blue-400 transition-colors"
             >
               check it against the window
             </Link>
-            . The hardest claim on it runs in your own browser —{' '}
+            . The hardest claim on it runs in your own browser:{' '}
             <Link
               to="/#convergence-proof"
               className="text-white/70 underline decoration-white/20 underline-offset-4 hover:text-white hover:decoration-blue-400 transition-colors"

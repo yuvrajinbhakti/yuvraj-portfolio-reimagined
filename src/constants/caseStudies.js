@@ -13,7 +13,7 @@ export const caseStudies = [
     projectId: 1,
     title: 'Real-Time Collaborative Code Editor',
     tagline: 'It held a thousand concurrent clients. When I finally read the sync code, there was no merge logic to be wrong.',
-    role: 'Solo project — design, build, deploy',
+    role: 'Solo project: design, build, deploy',
     stack: ['React', 'Node.js', 'Socket.IO', 'Redis', 'Docker', 'Nginx', 'Bull', 'Prometheus', 'Grafana'],
     links: {
       // Verified answering: 200 in ~450ms across four spaced probes.
@@ -100,7 +100,7 @@ export const caseStudies = [
     projectId: 2,
     title: 'File Sharing App',
     tagline: 'Every file it stored was in plaintext, and the dashboard said otherwise.',
-    role: 'Solo project — design, build, deploy',
+    role: 'Solo project: design, build, deploy',
     stack: ['React', 'Node.js', 'Express', 'MongoDB', 'Redis', 'JWT', 'AES-256-GCM', 'Docker'],
     links: {
       demo: 'https://file-sharing-eight-wheat.vercel.app/',
@@ -173,7 +173,7 @@ export const caseStudies = [
     projectId: 3,
     title: 'MoneyZold',
     tagline: 'A rebuild of CRED\'s interface, down to the curves. Everything behind it is a lie.',
-    role: 'Solo — a study, not a product',
+    role: 'Solo: a study, not a product',
     stack: ['Flutter', 'Dart', 'GetX', 'flutter_neumorphic'],
     links: {
       code: 'https://github.com/yuvrajinbhakti/MoneyZold_Flutter',
@@ -183,7 +183,7 @@ export const caseStudies = [
     // including the two that are not flattering. A write-up about a study is
     // worth reading only if it is clear that it is one.
     metrics: [
-      { value: '0', label: 'network calls — every screen is fed by a fake' },
+      { value: '0', label: 'network calls: every screen is fed by a fake' },
       { value: '4s', label: 'the longest delay the fake API adds on purpose' },
       { value: '6', label: 'clippers and painters drawn by hand, in 4 files' },
       { value: '1', label: 'test, and it is the generated one' },
@@ -218,7 +218,7 @@ export const caseStudies = [
     projectId: 7,
     title: 'ot-core',
     tagline: 'I property-tested the algorithm I had already shipped, and 16% of concurrent edits diverged.',
-    role: 'Solo — published to npm',
+    role: 'Solo, published to npm',
     stack: ['JavaScript', 'Node.js', 'Property testing', 'GitHub Actions', 'npm'],
     links: {
       // This used to be the npm page, carrying a `demoLabel` of "npm" so that
@@ -257,75 +257,138 @@ export const caseStudies = [
       { value: '0', label: 'runtime dependencies' },
       { value: '11', label: 'bugs found, two of them where I had stopped looking' },
     ],
+    // Each section says its point in two or three sentences and shows it
+    // (`figure`, drawn in StudyFigure.jsx). What it used to say at length is
+    // kept under it as `detail`, closed until asked for, so the depth is
+    // there for the reader who wants it and out of the way of the one who
+    // does not. Figures use the numbers of their own section and no others.
     sections: [
       {
-        heading: 'The claim I could not actually support',
-        body: 'The write-up for the collaborative editor used to say, as a plain statement of fact, that two people can type in the same place and both edits survive with every client ending at the same result. It says something rather different now. I had load-tested it to 1,000 concurrent clients at 75ms P95 and it held, so I believed it. What I had never done was check the one thing Operational Transform exists to guarantee — and load testing cannot check it, because a load test measures whether the server keeps up, not whether the answer is right.',
+        heading: 'The problem: two edits at the same moment',
+        body: "Two people edit the same text at once. Each edit was written against the old text, so if each screen simply applies the other person's edit as it arrives, the two screens end up different.",
+        figure: 'collide',
       },
       {
-        heading: 'What a property test found',
-        body: 'The guarantee has a name, TP1: for two operations written against the same document, applying yours then theirs must produce exactly what applying theirs then yours produces. That is checkable without knowing the right answer in advance — generate two random concurrent edits, run both orders, compare. Against short documents and a small alphabet, so that edits collide often, 16.2% of 20,000 pairs came back different. Two people editing at once were ending up with different documents, in every category of edit: delete against delete worst at 1,530 failures, then insert against insert, then the mixed cases.',
+        heading: 'The fix: shift the edit before applying it',
+        body: 'Before applying the other person\'s edit, shift it to account for your own. Here their delete moves from position 4 to position 8, because you added four characters in front of it. Either order must end on the same text. That rule is called TP1, and it is the whole guarantee.',
+        figure: 'diamond',
       },
       {
-        heading: 'Three bugs',
-        body: 'There was no tie-breaker. When two people insert at the same index something has to decide who goes first, and my transform returned both operations unchanged — so each client kept its own position and the result depended on which message arrived first. Delete against delete double-counted characters the other delete had already removed, on nested and partially overlapping ranges. And an insert landing inside a concurrently deleted range left the two sides disagreeing about whether the inserted text survived. Each one is a few lines. None of them would ever show up in manual testing, because they only fire when two edits genuinely overlap.',
+        heading: 'A server decides the order',
+        body: 'Pairs are not enough. With three people and no server, the same three edits can arrive in six different orders and end as two different documents. So every edit goes through one server, which puts them in one order. A client sends one edit at a time and holds the rest until the server answers.',
+        figure: 'order',
+        detail: [
+          {
+            heading: 'What a server is actually for',
+            body: 'The README used to say peer-to-peer "needs a side per originating peer", which implies a careful tie-break is enough. It is not. Convergence over a pair is TP1; convergence when different participants transform in different orders is TP2, which this model does not have and almost no operational transform does. An exhaustive search found the smallest counterexample there is — a two-character document, three edits — where six peers receiving the same three edits in the six possible orders land on two different documents, at a rate of about 3.6% across random triples. Impose one order and it is zero across 200,000. That is now asserted as a test rather than described as a caveat: a limitation somebody can trip over in production should fail the build if it ever changes.',
+          },
+          {
+            heading: 'The line in the README that was wrong',
+            body: 'Every test above checks a pair of operations. Nobody runs a pair — they run several people against a server, and it is not obvious that a property about two edits survives five clients, twenty rounds and acknowledgements arriving late. So I built the session as a simulation: 20,000 of them, all converging, and at every acknowledgement the client\'s own rebase of its pending edit has to equal the server\'s. That last assertion is the invariant the whole protocol rests on, and nothing had ever checked it. Writing the simulation wrong twice first is what made it worth having — both times it looked like the library was broken, and both times the bug was in my model of the protocol.',
+          },
+        ],
       },
       {
-        heading: 'The trade-off I could not engineer away',
-        body: 'Fixing the third bug forced a choice. If you type into text somebody else is deleting at that exact moment, preserving your character would require splitting their delete into two pieces around it — and an operation in this model is one position and one length, which cannot express that. The alternative is to model operations as sequences of retain, insert and delete components, the way Quill Delta and ShareDB do: strictly more capable, considerably more machinery. I kept the simple model, documented that the character is dropped, and said why. An honest limitation in the README is worth more than a subtle one in the code.',
+        heading: 'What the first real test found',
+        body: 'I had load-tested the editor to 1,000 clients and believed it worked. A load test shows that the server keeps up, not that the answer is right. So I generated 20,000 random pairs of edits and ran each pair in both orders. 16.2% ended in two different documents. Three bugs, a few lines each:',
+        points: [
+          'Two inserts at the same position had no tie-break.',
+          'Two overlapping deletes counted some characters twice.',
+          'An insert inside text being deleted survived on one screen only.',
+        ],
+        figure: 'pairs',
+        detail: [
+          {
+            heading: 'The claim I could not actually support',
+            body: 'The write-up for the collaborative editor used to say, as a plain statement of fact, that two people can type in the same place and both edits survive with every client ending at the same result. It says something rather different now. I had load-tested it to 1,000 concurrent clients at 75ms P95 and it held, so I believed it. What I had never done was check the one thing Operational Transform exists to guarantee — and load testing cannot check it, because a load test measures whether the server keeps up, not whether the answer is right.',
+          },
+          {
+            heading: 'What a property test found',
+            body: 'The guarantee has a name, TP1: for two operations written against the same document, applying yours then theirs must produce exactly what applying theirs then yours produces. That is checkable without knowing the right answer in advance — generate two random concurrent edits, run both orders, compare. Against short documents and a small alphabet, so that edits collide often, 16.2% of 20,000 pairs came back different. Two people editing at once were ending up with different documents, in every category of edit: delete against delete worst at 1,530 failures, then insert against insert, then the mixed cases.',
+          },
+          {
+            heading: 'Three bugs',
+            body: 'There was no tie-breaker. When two people insert at the same index something has to decide who goes first, and my transform returned both operations unchanged — so each client kept its own position and the result depended on which message arrived first. Delete against delete double-counted characters the other delete had already removed, on nested and partially overlapping ranges. And an insert landing inside a concurrently deleted range left the two sides disagreeing about whether the inserted text survived. Each one is a few lines. None of them would ever show up in manual testing, because they only fire when two edits genuinely overlap.',
+          },
+          {
+            heading: 'Making the claim checkable',
+            body: 'The fixed transform runs 920,000 fuzzed checks with zero divergences — short documents, long ones, and emoji, since positions count code points rather than UTF-16 units. Reviewing my own suite then found a hole in it: the generator only ever inserted a single character, and a one-character insert shifts a position by one whether or not the code consulted its length, so the length arithmetic in three of four branches was barely exercised. CI runs the lot on Node 18, 20 and 22 — and caught a broken test script on the first push that nothing local would have shown. It also refuses to let a test skip: the six that need a real WebSocket skip themselves when the one devDependency is absent, which is right for a fresh clone and wrong on CI, where a suite quietly ceasing to test what it was written for is worse than one that is simply missing.',
+          },
+        ],
       },
       {
-        heading: 'Making the claim checkable',
-        body: 'The fixed transform runs 920,000 fuzzed checks with zero divergences — short documents, long ones, and emoji, since positions count code points rather than UTF-16 units. Reviewing my own suite then found a hole in it: the generator only ever inserted a single character, and a one-character insert shifts a position by one whether or not the code consulted its length, so the length arithmetic in three of four branches was barely exercised. CI runs the lot on Node 18, 20 and 22 — and caught a broken test script on the first push that nothing local would have shown. It also refuses to let a test skip: the six that need a real WebSocket skip themselves when the one devDependency is absent, which is right for a fresh clone and wrong on CI, where a suite quietly ceasing to test what it was written for is worse than one that is simply missing.',
+        heading: 'A zero you can check',
+        body: 'Zero failures proves little on its own, because a broken test also reports zero. So the test ships inside the package and can be pointed at any transform. On the same 100,000 pairs, ot-core gets none wrong. A transform that does nothing gets 46,990 wrong.',
+        figure: 'control',
+        detail: [
+          {
+            heading: 'A zero that can be checked',
+            body:
+              'Zero divergences across a fuzz run is a weak thing to put on a page, because a broken harness reports zero too and the two are indistinguishable from outside. Anyone reading it has to take my word that the check could have failed. So the fuzzer moved out of the test suite into the published package as ot-core/fuzz, and it takes the transform under test as an argument — which means it can be pointed at a transform that is definitely wrong. Same pairs, same seed, same runner: this library returns 0 divergences in 100,000 pairs, and a transform that simply returns each operation unchanged returns 46,990. Forty-seven per cent. That second number is what makes the first one worth reading, and it is the one I would want to see on somebody else\'s page. There is a visualiser too, linked above: two operations transforming against each other with the inserted and deleted spans marked, and a button that runs either fuzzer in your browser. It imports the library rather than carrying its own copy, so nothing on it is a figure I typed. Building it found one more bug, in my own code and in the usual place — the run handler yielded through requestAnimationFrame before starting, and requestAnimationFrame does not fire at all in a hidden tab, so a run started in one would sit on "Running…" forever. I found it because the preview pane happened to be hidden.',
+          },
+        ],
       },
       {
-        heading: '785 downloads, and what that number is not',
-        body:
-          'ot-core was downloaded 785 times in its first two days from npm. That is the sentence I wanted to write, so it is the one I checked. Both spikes land on the days I published — 148 when 1.0.0 went up, 637 when four more versions followed. A number that moves only when I move it is not measuring demand; it is measuring me. What it measures is the mirrors, registry proxies and security scanners that fetch every new tarball within minutes of publication, which is why four releases in a day produced four times the traffic. I cannot prove that from outside, and I want to be exact about the limit: npm publishes totals, not user agents, so nobody outside npm can separate a person from a scanner.',
+        heading: 'Where the other bugs were',
+        body: 'Eleven bugs so far. Three were in the transform. The other eight were in the code around it, and each needed a different kind of test to show up.',
+        figure: 'layers',
+        note: 'The type declarations had three more errors, found by running the TypeScript compiler over the public API.',
+        detail: [
+          {
+            heading: 'Building the demo found two more bugs',
+            body: 'The playground is three real clients and a real server over a wire whose latency, jitter, duplicate rate and connection failures are all sliders. It exists to make the argument in one click — the same three concurrent edits converge with a server and land on two different documents without one — and it paid for itself twice before that. The room was acknowledging the author before broadcasting to everyone else, and because the author releases its next buffered edit the instant it is acknowledged, that edit reached the server and went out first: every other client saw revision N+1 arrive before N and discarded N as a duplicate. One operation lost per collision, silently, in code that had passed 55,000 simulated sessions. The other was that the room dropped history the moment somebody left, so a client whose socket died came back to be told it was too far behind and was resynced from a snapshot that quietly threw away everything it had typed offline. Both are the kind of thing you only find by running the thing rather than testing it.',
+          },
+          {
+            heading: 'And then a real socket found three more',
+            body: 'Every test to that point drove a socket I had written, and mine were synchronous. A real one delivers on a later turn of the event loop, hands the server a Buffer where a browser hands a string, and can close between a write and its delivery — none of which anything had exercised. Six tests against an actual WebSocket server found three bugs in code that had already survived 55,000 simulated sessions. The room forgot a client when its socket closed, discarding the sequence number used to recognise a resend at the exact moment it was about to matter, so the client came back, resent, and the text was inserted twice. A client applied its own operation when it arrived as history on a rejoin, because the path that handled that correctly was the one taking an explicit array, not the one where the same operations arrive as messages. And an acknowledgement could advance a client past operations it had never seen, after which its next buffered edit was sent claiming a baseline it never had and the server rebased it from the wrong place — one character, one position early, and nothing complained.',
+          },
+          {
+            heading: 'What that pattern is actually telling me',
+            body: 'Nine bugs now, and after the first three not one of them in the transform function. Every later one lived in the layer above it: the state machine, the fan-out, the reconnect. The algebra was the part I was afraid of and the part that turned out to be provable, because a property test can generate a million cases and check each one against a law. The protocol around it has no such law — its correctness is a story about timing, and the only way to check a story about timing is to build the thing that has the timing. Each layer needed a harness the layer below could not provide: property tests for the pair, simulated sessions for the protocol, a playground for the fan-out, a real socket for everything asynchronous. I keep expecting to be finished and keep finding the next harness.',
+          },
+          {
+            heading: 'Then I went looking in the one place I had stopped suspecting',
+            body:
+              'Having said nine times that the bugs live above the algebra, I pointed hostile input at the algebra itself — not random operations, which the fuzzer already covers, but malformed ones: a missing type, a string where an object belongs, a position that is not a number. Two of the four primitives failed. `apply` dispatched on `if (type === \'insert\')` and fell through to delete for everything else, so an operation with a typo\'d type silently removed text rather than being refused. `transform` guards each of its branches on a type comparison and has no final else, so a malformed operand matched nothing, fell through to arithmetic against undefined, and produced an operation with a NaN position — which `apply` then clamped to zero, landing the text in the wrong place instead of erroring. Neither was reachable over the wire: the server validates messages on arrival and again after rebasing. What was reachable is somebody using this library and building an operation by hand. The strict reading of the earlier claim survives — neither bug is in the transform arithmetic, which is still the part a property test proved and kept proved. But "the algebra is the safe part" had quietly become "the algebra\'s files are the safe part", and those are not the same sentence. The correct version is narrower: the maths was provable and got proved; the argument handling around it is ordinary code and was never checked at all.',
+          },
+          {
+            heading: 'The types were a claim with nothing pointed at it',
+            body:
+              'Every type declaration in the package is hand-written, and nothing had ever compared them to the JavaScript — which is this project\'s own subject, one layer further down, sitting in the repository for months. So I wrote a file that imports the entire public API through the package\'s own subpath exports and ran the TypeScript compiler over it. Three real bugs in the first run. One module imported a type from a file that does not export it, which is a hard compile error for anyone importing that entry point and had been shipping for weeks. One function was declared as returning a whole union when it only ever returns a single variant, so every caller had to narrow to reach fields that are always present. And the option that makes the fuzzer able to prove it can fail — the feature I had published the week before and written a section of this page about — had no type at all, so it could not be called from TypeScript. I shipped the runtime and forgot the declaration, and nothing anywhere would have told me. `npm test` runs the compiler now, and reverting any of the three makes it fail. The declarations are checkable rather than hopeful.',
+          },
+        ],
       },
       {
-        heading: 'The test I set, and what it returned',
-        body:
-          'This page used to end that section by naming the thing that would count as evidence: a download on a day I did not publish. Three of them have happened since — 26, then 24, then 11 — so the honest thing is to report the answer rather than leave the question standing. It is not the answer I was hoping for. Three consecutive days of traffic with no release behind it is a real baseline and not nothing, but the shape is a decay curve: each day smaller than the last, trailing off from a publish burst the way a cache tail does. Adoption does not decay from day one. I had written the test as though it had a yes or a no in it. It came back with neither, which is its own lesson about picking a threshold before you know what the data looks like. The number now stands at 846 and I still cannot tell you that any of them was a person.',
+        heading: 'One limit, written down',
+        body: 'If you type inside text that someone else is deleting at that moment, your character is dropped. Keeping it needs a richer kind of operation, the kind Quill Delta and ShareDB use. I kept the simple model and documented the limit.',
+        figure: 'limit',
+        detail: [
+          {
+            heading: 'The trade-off I could not engineer away',
+            body: 'Fixing the third bug forced a choice. If you type into text somebody else is deleting at that exact moment, preserving your character would require splitting their delete into two pieces around it — and an operation in this model is one position and one length, which cannot express that. The alternative is to model operations as sequences of retain, insert and delete components, the way Quill Delta and ShareDB do: strictly more capable, considerably more machinery. I kept the simple model, documented that the character is dropped, and said why. An honest limitation in the README is worth more than a subtle one in the code.',
+          },
+        ],
       },
       {
-        heading: 'A zero that can be checked',
-        body:
-          'Zero divergences across a fuzz run is a weak thing to put on a page, because a broken harness reports zero too and the two are indistinguishable from outside. Anyone reading it has to take my word that the check could have failed. So the fuzzer moved out of the test suite into the published package as ot-core/fuzz, and it takes the transform under test as an argument — which means it can be pointed at a transform that is definitely wrong. Same pairs, same seed, same runner: this library returns 0 divergences in 100,000 pairs, and a transform that simply returns each operation unchanged returns 46,990. Forty-seven per cent. That second number is what makes the first one worth reading, and it is the one I would want to see on somebody else\'s page. There is a visualiser too, linked above: two operations transforming against each other with the inserted and deleted spans marked, and a button that runs either fuzzer in your browser. It imports the library rather than carrying its own copy, so nothing on it is a figure I typed. Building it found one more bug, in my own code and in the usual place — the run handler yielded through requestAnimationFrame before starting, and requestAnimationFrame does not fire at all in a hidden tab, so a run started in one would sit on "Running…" forever. I found it because the preview pane happened to be hidden.',
-      },
-      {
-        heading: 'The line in the README that was wrong',
-        body: 'Every test above checks a pair of operations. Nobody runs a pair — they run several people against a server, and it is not obvious that a property about two edits survives five clients, twenty rounds and acknowledgements arriving late. So I built the session as a simulation: 20,000 of them, all converging, and at every acknowledgement the client\'s own rebase of its pending edit has to equal the server\'s. That last assertion is the invariant the whole protocol rests on, and nothing had ever checked it. Writing the simulation wrong twice first is what made it worth having — both times it looked like the library was broken, and both times the bug was in my model of the protocol.',
-      },
-      {
-        heading: 'Building the demo found two more bugs',
-        body: 'The playground is three real clients and a real server over a wire whose latency, jitter, duplicate rate and connection failures are all sliders. It exists to make the argument in one click — the same three concurrent edits converge with a server and land on two different documents without one — and it paid for itself twice before that. The room was acknowledging the author before broadcasting to everyone else, and because the author releases its next buffered edit the instant it is acknowledged, that edit reached the server and went out first: every other client saw revision N+1 arrive before N and discarded N as a duplicate. One operation lost per collision, silently, in code that had passed 55,000 simulated sessions. The other was that the room dropped history the moment somebody left, so a client whose socket died came back to be told it was too far behind and was resynced from a snapshot that quietly threw away everything it had typed offline. Both are the kind of thing you only find by running the thing rather than testing it.',
-      },
-      {
-        heading: 'And then a real socket found three more',
-        body: 'Every test to that point drove a socket I had written, and mine were synchronous. A real one delivers on a later turn of the event loop, hands the server a Buffer where a browser hands a string, and can close between a write and its delivery — none of which anything had exercised. Six tests against an actual WebSocket server found three bugs in code that had already survived 55,000 simulated sessions. The room forgot a client when its socket closed, discarding the sequence number used to recognise a resend at the exact moment it was about to matter, so the client came back, resent, and the text was inserted twice. A client applied its own operation when it arrived as history on a rejoin, because the path that handled that correctly was the one taking an explicit array, not the one where the same operations arrive as messages. And an acknowledgement could advance a client past operations it had never seen, after which its next buffered edit was sent claiming a baseline it never had and the server rebased it from the wrong place — one character, one position early, and nothing complained.',
-      },
-      {
-        heading: 'What that pattern is actually telling me',
-        body: 'Nine bugs now, and not one of them in the transform function. Every single one lived in the layer above it: the state machine, the fan-out, the reconnect. The algebra was the part I was afraid of and the part that turned out to be provable, because a property test can generate a million cases and check each one against a law. The protocol around it has no such law — its correctness is a story about timing, and the only way to check a story about timing is to build the thing that has the timing. Each layer needed a harness the layer below could not provide: property tests for the pair, simulated sessions for the protocol, a playground for the fan-out, a real socket for everything asynchronous. I keep expecting to be finished and keep finding the next harness.',
-      },
-      {
-        heading: 'Then I went looking in the one place I had stopped suspecting',
-        body:
-          'Having said nine times that the bugs live above the algebra, I pointed hostile input at the algebra itself — not random operations, which the fuzzer already covers, but malformed ones: a missing type, a string where an object belongs, a position that is not a number. Two of the four primitives failed. `apply` dispatched on `if (type === \'insert\')` and fell through to delete for everything else, so an operation with a typo\'d type silently removed text rather than being refused. `transform` guards each of its branches on a type comparison and has no final else, so a malformed operand matched nothing, fell through to arithmetic against undefined, and produced an operation with a NaN position — which `apply` then clamped to zero, landing the text in the wrong place instead of erroring. Neither was reachable over the wire: the server validates messages on arrival and again after rebasing. What was reachable is somebody using this library and building an operation by hand. The strict reading of the earlier claim survives — neither bug is in the transform arithmetic, which is still the part a property test proved and kept proved. But "the algebra is the safe part" had quietly become "the algebra\'s files are the safe part", and those are not the same sentence. The correct version is narrower: the maths was provable and got proved; the argument handling around it is ordinary code and was never checked at all.',
-      },
-      {
-        heading: 'The types were a claim with nothing pointed at it',
-        body:
-          'Every type declaration in the package is hand-written, and nothing had ever compared them to the JavaScript — which is this project\'s own subject, one layer further down, sitting in the repository for months. So I wrote a file that imports the entire public API through the package\'s own subpath exports and ran the TypeScript compiler over it. Three real bugs in the first run. One module imported a type from a file that does not export it, which is a hard compile error for anyone importing that entry point and had been shipping for weeks. One function was declared as returning a whole union when it only ever returns a single variant, so every caller had to narrow to reach fields that are always present. And the option that makes the fuzzer able to prove it can fail — the feature I had published the week before and written a section of this page about — had no type at all, so it could not be called from TypeScript. I shipped the runtime and forgot the declaration, and nothing anywhere would have told me. `npm test` runs the compiler now, and reverting any of the three makes it fail. The declarations are checkable rather than hopeful.',
-      },
-      {
-        heading: 'What a server is actually for',
-        body: 'The README used to say peer-to-peer "needs a side per originating peer", which implies a careful tie-break is enough. It is not. Convergence over a pair is TP1; convergence when different participants transform in different orders is TP2, which this model does not have and almost no operational transform does. An exhaustive search found the smallest counterexample there is — a two-character document, three edits — where six peers receiving the same three edits in the six possible orders land on two different documents, at a rate of about 3.6% across random triples. Impose one order and it is zero across 200,000. That is now asserted as a test rather than described as a caveat: a limitation somebody can trip over in production should fail the build if it ever changes.',
+        heading: '846 downloads, and what that number is not',
+        body: '785 of them came on the two days I published, when mirrors and security scanners fetch every new release. The three days after, with no release, brought 26, 24 and 11. That is a tail, not adoption, and I cannot say that any of them was a person.',
+        figure: 'downloads',
+        detail: [
+          {
+            heading: '785 downloads, and what that number is not',
+            body:
+              'ot-core was downloaded 785 times in its first two days from npm. That is the sentence I wanted to write, so it is the one I checked. Both spikes land on the days I published — 148 when 1.0.0 went up, 637 when four more versions followed. A number that moves only when I move it is not measuring demand; it is measuring me. What it measures is the mirrors, registry proxies and security scanners that fetch every new tarball within minutes of publication, which is why four releases in a day produced four times the traffic. I cannot prove that from outside, and I want to be exact about the limit: npm publishes totals, not user agents, so nobody outside npm can separate a person from a scanner.',
+          },
+          {
+            heading: 'The test I set, and what it returned',
+            body:
+              'This page used to end that section by naming the thing that would count as evidence: a download on a day I did not publish. Three of them have happened since — 26, then 24, then 11 — so the honest thing is to report the answer rather than leave the question standing. It is not the answer I was hoping for. Three consecutive days of traffic with no release behind it is a real baseline and not nothing, but the shape is a decay curve: each day smaller than the last, trailing off from a publish burst the way a cache tail does. Adoption does not decay from day one. I had written the test as though it had a yes or a no in it. It came back with neither, which is its own lesson about picking a threshold before you know what the data looks like. The number now stands at 846 and I still cannot tell you that any of them was a person.',
+          },
+        ],
       },
     ],
     takeaway:
-      'The gap between "it works" and "I can show you it works" was the entire project. The algorithm was 85% right, which is the most dangerous kind of wrong: good enough that every test I knew how to run came back green. Then the documentation turned out to have the same problem — the sentence about peer-to-peer sounded careful and was false — and then the protocol above the algorithm turned out to have it too, nine times. The lesson was not that I write buggy code. It was that every layer needs a harness the layer below cannot provide, and that I stop building harnesses the moment one of them goes quiet.',
+      'The gap between "it works" and "I can show you it works" was the whole project. The algorithm was 85% right, which is the most dangerous kind of wrong: good enough that every test I knew how to run came back green. Every layer needed a test the layer below could not provide.',
   },
   // The background of this site, written up like the projects are — because
   // it is the most technically involved thing on the page and, until this
@@ -336,7 +399,7 @@ export const caseStudies = [
     title: 'The sky behind this page',
     tagline:
       'A real star catalogue, projected for Chandigarh at the hour the page is showing. Scroll, and the night runs to sunrise.',
-    role: 'Solo — the background of this site',
+    role: 'Solo: the background of this site',
     stack: ['Canvas 2D', 'Astronomical reduction', 'd3-celestial catalogue', 'Meeus, ch. 25 and 47', 'React'],
     links: {
       code: 'https://github.com/yuvrajinbhakti/yuvraj-portfolio-reimagined',
@@ -346,8 +409,8 @@ export const caseStudies = [
       label: 'Watch the night run',
     },
     metrics: [
-      { value: '5,044', label: 'stars, every one from the catalogue — none invented' },
-      { value: '0', label: 'network requests — the sky is computed in the page' },
+      { value: '5,044', label: 'stars, every one from the catalogue, none invented' },
+      { value: '0', label: 'network requests: the sky is computed in the page' },
       // Was "222 — stars that landed on the wrong side of the sky, before the
       // fix". The other three metrics say what the sky is; that one was a
       // defect count with no after-number beside it, so it read as a bug tally
@@ -355,7 +418,7 @@ export const caseStudies = [
       // because it is a pair — this had no pair. The story keeps its place in
       // "Four bugs the sky told me about", where it has the narrative that
       // makes it worth telling.
-      { value: '519', label: 'stars bright enough to name — point at one and it names itself' },
+      { value: '519', label: 'stars bright enough to name: point at one and it names itself' },
       { value: '27.34d', label: 'the sidereal month the moon model reproduces. True value: 27.32' },
     ],
     sections: [
@@ -420,6 +483,17 @@ export const sectionId = (heading) =>
     .normalize('NFKD')
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '')}`;
+
+/**
+ * What a section says at a glance: its paragraph, its points and its note.
+ * The reading time counts these.
+ */
+export const sectionSummary = (section) =>
+  [section.body, ...(section.points ?? []), section.note].filter(Boolean).join(' ');
+
+/** Every word of a section, including what is folded under "More detail". */
+export const sectionText = (section) =>
+  [sectionSummary(section), ...(section.detail ?? []).flatMap((part) => [part.heading, part.body])].join(' ');
 
 export const getCaseStudy = (slug) => caseStudies.find((c) => c.slug === slug);
 

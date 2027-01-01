@@ -3,11 +3,13 @@ import { Link, useParams } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
 import PropTypes from 'prop-types';
 import AnimatedBackground from '../Components/AnimatedBackground';
+import BoltIcon from '../Components/BoltIcon';
 import GlassCard from '../Components/GlassCard';
 import useDocumentMeta from '../hooks/useDocumentMeta';
 import NotFound from './NotFound';
 import { CaseStudyMark, CaseStudyDiagram } from '../Components/CaseStudyArt';
-import { getCaseStudy, caseStudies, sectionId } from '../constants/caseStudies';
+import StudyFigure from '../Components/StudyFigure';
+import { getCaseStudy, caseStudies, sectionId, sectionSummary } from '../constants/caseStudies';
 import { prewarm } from '../utils/prewarm';
 import { MORPH, arrival, isMorphing } from '../utils/morph';
 
@@ -187,7 +189,7 @@ const Study = ({ study }) => {
     1,
     Math.round(
       (words(study.tagline) +
-        study.sections.reduce((n, s) => n + words(s.heading) + words(s.body), 0) +
+        study.sections.reduce((n, s) => n + words(s.heading) + words(sectionSummary(s)), 0) +
         words(study.takeaway)) /
         180
     )
@@ -293,9 +295,7 @@ const Study = ({ study }) => {
                       to={study.tryIt.to}
                       className="btn-secondary min-h-[44px] px-5 py-2.5 text-sm"
                     >
-                      <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
-                      </svg>
+                      <BoltIcon className="h-4 w-4" />
                       {study.tryIt.label}
                     </Link>
                   )}
@@ -402,6 +402,42 @@ const Study = ({ study }) => {
                     <p className="max-w-[68ch] text-white/75 leading-relaxed text-base md:text-lg">
                       {section.body}
                     </p>
+                    {section.points && (
+                      <ul className="mt-3 max-w-[68ch] space-y-1.5 text-base text-white/85 md:text-lg">
+                        {section.points.map((point) => (
+                          <li key={point} className="flex gap-3">
+                            <span className="mt-[0.7em] h-1.5 w-1.5 shrink-0 rounded-full bg-amber-400" aria-hidden="true" />
+                            {point}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                    {section.figure && <StudyFigure name={section.figure} study={study} />}
+                    {section.note && (
+                      <p className="mt-4 max-w-[68ch] text-base leading-relaxed text-white/75">{section.note}</p>
+                    )}
+                    {/* What the section used to say at length. A <details>,
+                        so it is the browser that opens it, find-in-page
+                        still reaches the words, and it costs a reader who
+                        does not want it one line. */}
+                    {section.detail && (
+                      <details className="study-detail mt-3">
+                        <summary className="inline-flex min-h-[44px] cursor-pointer select-none list-none items-center gap-2 text-sm font-medium text-blue-300 transition-colors hover:text-blue-200 [&::-webkit-details-marker]:hidden">
+                          <svg className="study-detail__mark h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} aria-hidden="true">
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
+                          </svg>
+                          More detail
+                        </summary>
+                        <div className="mt-2 space-y-6 border-l border-white/10 pl-5">
+                          {section.detail.map((part) => (
+                            <div key={part.heading}>
+                              <h3 className="mb-1.5 text-base font-semibold text-white/90">{part.heading}</h3>
+                              <p className="max-w-[68ch] text-[15px] leading-relaxed text-white/70">{part.body}</p>
+                            </div>
+                          ))}
+                        </div>
+                      </details>
+                    )}
                   </motion.section>
                 ))}
               </div>

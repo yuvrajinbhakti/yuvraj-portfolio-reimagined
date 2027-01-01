@@ -20,6 +20,14 @@
    shines on this page.
 --------------------------------------------------------------------------- */
 @layer components {
+  /* The one column. The navbar, the hero, every section and the footer are
+     set on it, so the page has a single left edge from top to bottom; it used
+     to have five. 72rem of content and its own gutters, which are all that is
+     left of it on a small screen. */
+  .page-column {
+    @apply mx-auto w-full max-w-[76rem] px-4 md:px-8;
+  }
+
   .btn-primary,
   .btn-secondary {
     @apply inline-flex items-center justify-center gap-2 rounded-xl font-semibold text-white transition-all duration-300;
@@ -350,7 +358,7 @@ body:has(.card[data-color="green"]:hover) {
        full-width wrapper around this element, and an absolutely positioned
        child contributes no height — so the bar would have collapsed to a
        1px rule with nothing behind it. */
-    @apply flex justify-between items-center px-4 sm:px-8 md:px-10 py-3 max-w-6xl mx-auto relative bg-transparent z-10;
+    @apply flex justify-between items-center py-3 relative bg-transparent z-10;
   }
 
   .footer {
@@ -949,8 +957,7 @@ a[target="_blank"]:not([href^="mailto:"])::after {
       rotate 620ms var(--ease-out);
   }
 
-  .project-card__art svg > :not(defs),
-  .project-card__art svg > g > circle {
+  .project-card__art svg > :not(defs) {
     opacity: 0;
     translate: 0 7px;
     transition:
@@ -968,8 +975,7 @@ a[target="_blank"]:not([href^="mailto:"])::after {
     rotate: 0deg;
   }
 
-  .project-card[data-live] .project-card__art svg > :not(defs),
-  .project-card[data-live] .project-card__art svg > g > circle {
+  .project-card[data-live] .project-card__art svg > :not(defs) {
     opacity: 1;
     translate: 0 0;
   }
@@ -987,7 +993,8 @@ a[target="_blank"]:not([href^="mailto:"])::after {
    already spent: a part half-way in is half-way in, and one that has finished
    has a delay so negative that it simply starts finished.
 
-   The name is not one of these. It is there from the first frame.
+   The name is not one of these: its letters are uncovered by .hero-ink,
+   below, on the same clock.
 
    .no-hero-shell: the same HTML answers every address the host has no file
    for (a 404, the old /about-style redirects), and there the prerendered copy
@@ -1011,6 +1018,377 @@ html:not(.no-hero-shell) [data-hero-shell] + .initial-loading {
       opacity: 0;
       translate: 0 var(--rise, 20px);
     }
+  }
+}
+
+/* The name, in a hand (Allura, declared in index.html), and the only thing on
+   the site that is. No tracking: a script's letters join where they meet. */
+.hero-name {
+  font-family: 'Allura', 'Allura Fallback', 'Work Sans', sans-serif;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-shadow: 0 0 24px rgb(147 197 253 / 0.3);
+}
+
+/* Each letter uncovered from the left by an edge that leans the way the hand
+   does. The edge starts clear of anything the letter hangs out to its left (a
+   j's tail reaches back under the a before it) and ends clear of what it
+   hangs out to its right; HeroLines.jsx times the letters so the edges line
+   up into one. The box is taller than the line for the same reason: the Y
+   starts above it and the g ends below.
+
+   Without motion there is no clip at all and the name is simply there.
+
+   --ink-wait is how long after the first paint the hand's font arrived, when
+   that was after it (the script at the end of the head in index.html): every
+   letter starts that much later, so the writing begins when it can be seen. */
+.ink-wait .hero-name {
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-ink {
+    animation: hero-ink var(--dur, 400ms) linear backwards;
+    animation-delay: calc(var(--at, 0ms) + var(--ink-wait, 0ms) - var(--hero-elapsed, 0ms));
+  }
+
+  @keyframes hero-ink {
+    from {
+      clip-path: polygon(-2em -0.6em, -0.8em -0.6em, -1.7em calc(100% + 0.6em), -2em calc(100% + 0.6em));
+    }
+
+    to {
+      clip-path: polygon(-2em -0.6em, calc(100% + 1.5em) -0.6em, calc(100% + 0.6em) calc(100% + 0.6em), -2em calc(100% + 0.6em));
+    }
+  }
+}
+
+/* The sky a little darker behind the words in the hero: the stars there are
+   the size of a full stop, and the sentences are set among them. */
+.hero-words {
+  position: relative;
+}
+
+.hero-words::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -10% -6% -10% -25%;
+  background: radial-gradient(closest-side, rgb(2 6 23 / 0.72), rgb(2 6 23 / 0.5) 55%, transparent);
+  pointer-events: none;
+}
+
+/* ---------------------------------------------------------------------------
+   The live demo in the hero (LiveMerge)
+
+   Two people, two colours, and everything that belongs to one of them is in
+   theirs: the words, the caret, the message on the wire, the light by the
+   name. Blue is the page's own; the other is the sunrise at the end of it.
+--------------------------------------------------------------------------- */
+.pair {
+  position: relative;
+}
+
+/* A little light behind it, so that it stands off the sky. Above and below
+   only: to the sides it would be wider than the window. */
+.pair::before {
+  content: '';
+  position: absolute;
+  inset: -12% 0;
+  background: radial-gradient(closest-side, rgb(59 130 246 / 0.2), transparent);
+  pointer-events: none;
+}
+
+.pair .lit-panel {
+  background: linear-gradient(160deg, rgb(20 28 54 / 0.94) 0%, rgb(9 14 30 / 0.97) 100%);
+}
+
+.pair [data-author='you'] {
+  --ink: 147 197 253;
+}
+
+.pair [data-author='them'] {
+  --ink: 252 211 77;
+}
+
+.pair-ink {
+  color: rgb(var(--ink));
+}
+
+/* Side by side with the wire under both, and on a phone one above the other
+   with the wire between them. */
+.pair-grid {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.pair-pane {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border: 1px solid rgb(255 255 255 / 0.1);
+  border-radius: 0.75rem;
+  background: rgb(2 6 23 / 0.55);
+  transition: border-color var(--dur-base) var(--ease-out);
+}
+
+.pair-pane:focus-within {
+  border-color: rgb(var(--ink) / 0.6);
+}
+
+/* A fixed height, and the text scrolls in it: the page must not move because
+   somebody is typing. */
+.pair-page {
+  display: grid;
+  height: 7rem;
+  /* Up under the name, and the text back down by as much: room inside the
+     scroller for a caret's flag over the first line. */
+  margin-top: -0.625rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* Both layers of a pane, which have to agree about every letter. No kerning:
+   a pair of letters is kerned inside a textarea and not across two spans. 16px
+   at least, or a phone zooms in when it is focused. */
+.pair-text {
+  grid-area: 1 / 1;
+  min-width: 0;
+  margin: 0;
+  padding: 1rem 0.875rem 0.75rem;
+  border: 0;
+  font: 400 1rem/1.625rem 'Work Sans', 'Work Sans Fallback', sans-serif;
+  letter-spacing: normal;
+  font-kerning: none;
+  font-variant-ligatures: none;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  color: rgb(255 255 255 / 0.92);
+}
+
+.pair-text--input {
+  resize: none;
+  overflow: hidden;
+  outline: none;
+  background: none;
+  -webkit-text-fill-color: transparent;
+  caret-color: rgb(var(--ink));
+}
+
+.pair-text--input::selection {
+  background: rgb(var(--ink) / 0.3);
+}
+
+/* With the browser's own colours forced on, the clear layer is clear no
+   longer. It is the one to keep. */
+@media (forced-colors: active) {
+  .pair-text:not(.pair-text--input) {
+    visibility: hidden;
+  }
+
+  .pair-text--input {
+    -webkit-text-fill-color: FieldText;
+  }
+}
+
+/* Nothing wide, so the words either side of it stay where they would be. */
+.pair-caret {
+  position: relative;
+}
+
+.pair-caret::before {
+  content: '';
+  position: absolute;
+  inset-block: -0.1em;
+  left: -1px;
+  width: 2px;
+  background: currentColor;
+}
+
+/* Whose it is, said while it is moving and then not in the way. */
+.pair-caret[data-flag]::after {
+  content: attr(data-flag);
+  position: absolute;
+  bottom: 100%;
+  left: -1px;
+  padding: 0 0.3125rem;
+  border-radius: 0.25rem 0.25rem 0.25rem 0;
+  background: currentColor;
+  font: 600 0.625rem/1rem 'Work Sans', 'Work Sans Fallback', sans-serif;
+  -webkit-text-fill-color: rgb(2 6 23);
+  opacity: 0;
+  animation: pair-flag 1.6s linear;
+}
+
+@keyframes pair-flag {
+  0%,
+  75% {
+    opacity: 1;
+  }
+}
+
+.pair-wire {
+  position: relative;
+  height: 4.25rem;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
+}
+
+.pair-wire__line {
+  position: absolute;
+  inset-inline: 0;
+  top: calc(50% - 0.5px);
+  height: 1px;
+  background: linear-gradient(90deg, rgb(147 197 253 / 0.7), rgb(255 255 255 / 0.25), rgb(252 211 77 / 0.7));
+}
+
+.pair-wire__server {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  padding: 0.25rem 0.75rem;
+  border: 1px solid rgb(255 255 255 / 0.2);
+  border-radius: 999px;
+  background: rgb(15 23 42);
+  font: 500 0.75rem/1.25rem ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: rgb(255 255 255 / 0.8);
+  translate: -50% -50%;
+}
+
+/* Cut: the line stops short of the server on both sides. */
+.pair-wire[data-cut] .pair-wire__line {
+  background: linear-gradient(90deg, rgb(147 197 253 / 0.35) 0 22%, transparent 22% 78%, rgb(252 211 77 / 0.35) 78%);
+}
+
+.pair-wire[data-cut] .pair-wire__server {
+  border-style: dashed;
+  color: rgb(255 255 255 / 0.6);
+}
+
+/* One leg of a message's way. The box is half the wire wide and moves by its
+   own width, so the words at its edge go from one end of the half to the
+   other on a transform alone. 500ms is usePairDemo's DELAY. */
+.pair-packet {
+  position: absolute;
+  inset-block: 0;
+  width: 50%;
+  animation: pair-leg 500ms linear both;
+}
+
+.pair-packet[data-half='left'] {
+  left: 0;
+}
+
+.pair-packet[data-half='right'] {
+  left: 50%;
+}
+
+.pair-packet[data-leftward] {
+  animation-direction: reverse;
+}
+
+.pair-packet__words,
+.pair-packet__ack {
+  position: absolute;
+  left: 0;
+  translate: -50% 0;
+}
+
+.pair-packet__words {
+  top: 0.25rem;
+  padding: 0 0.5rem;
+  border: 1px solid rgb(var(--ink) / 0.45);
+  border-radius: 999px;
+  background: rgb(var(--ink) / 0.14);
+  font: 500 0.75rem/1.25rem ui-monospace, SFMono-Regular, Menlo, monospace;
+  white-space: pre;
+}
+
+.pair-packet[data-author='them'] .pair-packet__words {
+  top: auto;
+  bottom: 0.25rem;
+}
+
+.pair-packet__ack {
+  top: calc(50% - 2.5px);
+  height: 5px;
+  width: 5px;
+  border-radius: 999px;
+  background: currentColor;
+}
+
+@keyframes pair-leg {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+.pair-status__light {
+  height: 0.5rem;
+  width: 0.5rem;
+  border-radius: 999px;
+  background: currentColor;
+  box-shadow: 0 0 10px currentColor;
+}
+
+.pair-status[data-state='same'] {
+  color: rgb(110 231 183);
+}
+
+.pair-status[data-state='moving'] {
+  color: rgb(186 230 253);
+}
+
+.pair-status[data-state='cut'] {
+  color: rgb(253 164 175);
+}
+
+.pair-button {
+  @apply inline-flex min-h-[44px] items-center justify-center rounded-lg border border-white/20 bg-white/[0.06] px-3 text-sm font-semibold text-white transition-colors duration-200;
+}
+
+.pair-button:hover:not(:disabled) {
+  @apply border-white/40 bg-white/[0.12];
+}
+
+.pair-button:disabled {
+  @apply text-white/50;
+}
+
+@media (min-width: 640px) {
+  .pair-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 0.75rem;
+    grid-template-areas: 'you them' 'wire wire';
+  }
+
+  .pair-pane[data-author='you'] {
+    grid-area: you;
+  }
+
+  .pair-pane[data-author='them'] {
+    grid-area: them;
+  }
+
+  .pair-wire {
+    grid-area: wire;
+  }
+
+  .pair-page {
+    height: 10.5rem;
+  }
+
+  .pair-text {
+    font-size: 1.0625rem;
+    line-height: 1.75rem;
+  }
+}
+
+/* No flying and no flags: the words still change, which is the point of it. */
+@media (prefers-reduced-motion: reduce) {
+  .pair-packet {
+    display: none;
   }
 }
 
@@ -1172,6 +1550,16 @@ html:not(.no-hero-shell) [data-hero-shell] + .initial-loading {
   .experience-point:not([data-live]) .experience-figure__cell {
     fill: rgb(255 255 255 / 0.12);
   }
+
+  /* One of a count's marks, lit in the order the number beside it runs. */
+  .experience-figure__lit {
+    transition: opacity var(--dur-slow) var(--ease-out);
+    transition-delay: calc(var(--figure-starts) + var(--i, 0) * 110ms);
+  }
+
+  .experience-point:not([data-live]) .experience-figure__lit {
+    opacity: 0.16;
+  }
 }
 
 /* ---------------------------------------------------------------------------
@@ -1197,6 +1585,7 @@ html:not(.no-hero-shell) [data-hero-shell] + .initial-loading {
     }
 
     .chapter-heading {
+      transform-origin: 0 50%;
       animation-name: chapter-heading;
       animation-range: entry 0% cover 28%;
     }
@@ -1922,4 +2311,202 @@ body:has(.story-line) .scroll-progress {
   mask-image: var(--sun-window), var(--sun-waterline);
   -webkit-mask-composite: source-over;
   mask-composite: add;
+}
+
+/* ---------------------------------------------------------------------------
+   Case study figures
+
+   StudyFigure.jsx writes every figure finished. This is the state before and
+   the run between the two, which starts when the figure comes on screen
+   (data-live, from useEvidenceRow) and again when a pointer rests on it. All
+   of it is behind the motion preference.
+--------------------------------------------------------------------------- */
+.study-detail[open] .study-detail__mark {
+  rotate: 90deg;
+}
+
+.study-detail__mark {
+  transition: rotate var(--dur-fast) var(--ease-out);
+}
+
+/* Room for the longest line without wrapping it: these are screens. */
+.study-screen {
+  white-space: pre;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .study-figure {
+    --figure-starts: 200ms;
+  }
+
+  .study-figure[data-replay] {
+    --figure-starts: 0ms;
+  }
+
+  .study-figure[data-rewind] * {
+    transition: none !important;
+  }
+
+  /* A step of a figure: they arrive in the order they are read. */
+  .study-step {
+    transition:
+      opacity var(--dur-slow) var(--ease-out),
+      translate var(--dur-slow) var(--ease-out);
+    transition-delay: calc(var(--figure-starts) + var(--i, 0) * 320ms);
+  }
+
+  .study-figure:not([data-live]) .study-step {
+    opacity: 0;
+    translate: 0 8px;
+  }
+
+  /* Two hundred squares: all of them first, then the ones that failed. */
+  .study-cell {
+    transition: background-color 180ms linear, opacity 180ms linear;
+    transition-delay: calc(var(--figure-starts) + var(--i, 0) * 4ms);
+  }
+
+  .study-cell--failed {
+    transition-delay: calc(var(--figure-starts) + 900ms + var(--i, 0) * 3ms);
+  }
+
+  .study-figure:not([data-live]) .study-cell {
+    opacity: 0.18;
+  }
+
+  .study-figure:not([data-live]) .study-cell--failed {
+    background-color: rgb(96 165 250 / 0.7);
+  }
+
+  /* A bar that grows to its share, and a column that rises to its count. */
+  .study-bar {
+    transform-origin: 0 50%;
+    transition: scale 1100ms var(--ease-out) var(--figure-starts);
+  }
+
+  .study-figure:not([data-live]) .study-bar {
+    scale: 0 1;
+  }
+
+  .study-column {
+    transform-origin: 50% 100%;
+    transition: scale 700ms var(--ease-out);
+    transition-delay: calc(var(--figure-starts) + var(--i, 0) * 140ms);
+  }
+
+  .study-figure:not([data-live]) .study-column {
+    scale: 1 0;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Case study drawings: what moves in them
+
+   Each drawing (CaseStudyArt.jsx) plays one sequence on a loop: a dash runs a
+   connector, the box it reaches lights. --loop is the length of the sequence,
+   set on the drawing; --at is where in it a part starts, as a fraction.
+
+   The figures elsewhere on the site play once and stop. These loop because
+   they are drawings of things that repeat (an edit and its acknowledgement, a
+   request and its wait), and they only run while data-playing says the drawing
+   is on screen. Without motion they are the same drawings as before: every
+   moving part is an overlay that starts, and stays, invisible.
+   --------------------------------------------------------------------------- */
+
+.art-signal,
+.art-pulse,
+.art-flash {
+  opacity: 0;
+}
+
+.art-signal {
+  fill: none;
+  stroke: var(--tone);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  /* Against pathLength="1": one dash a sixth of the connector, and a gap long
+     enough that the pattern never shows a second one. */
+  stroke-dasharray: 0.17 1.5;
+}
+
+.art-pulse {
+  fill: color-mix(in srgb, var(--tone) 14%, transparent);
+  stroke: var(--tone);
+  stroke-width: 1.4;
+}
+
+.art-flash {
+  fill: var(--tone);
+}
+
+/* Still: the cards are there, and nothing is waiting. */
+.mz-skeleton,
+.mz-wait {
+  opacity: 0;
+}
+
+.mz-ring {
+  stroke-dasharray: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-playing] :is(.art-signal, .art-pulse, .art-flash, .mz-skeleton, .mz-wait, .mz-ring, .mz-loaded) {
+    animation: var(--art-keys) var(--loop, 6s) linear infinite backwards;
+    animation-delay: calc(var(--at, 0) * var(--loop, 6s));
+  }
+
+  .art-signal { --art-keys: art-hop; }
+  .art-signal--long { --art-keys: art-run; }
+  .art-pulse,
+  .art-flash { --art-keys: art-pulse; }
+  .mz-skeleton { --art-keys: mz-skeleton; }
+  .mz-wait { --art-keys: mz-wait; }
+  .mz-ring { --art-keys: mz-ring; }
+  .mz-loaded { --art-keys: mz-loaded; }
+
+  @keyframes art-hop {
+    0% { stroke-dashoffset: 0.17; opacity: 0; }
+    1% { opacity: 1; }
+    8% { stroke-dashoffset: -1; opacity: 1; }
+    9%, 100% { stroke-dashoffset: -1; opacity: 0; }
+  }
+
+  @keyframes art-run {
+    0% { stroke-dashoffset: 0.17; opacity: 0; }
+    1% { opacity: 1; }
+    12% { stroke-dashoffset: -1; opacity: 1; }
+    13%, 100% { stroke-dashoffset: -1; opacity: 0; }
+  }
+
+  @keyframes art-pulse {
+    0% { opacity: 0; }
+    2% { opacity: 1; }
+    14%, 100% { opacity: 0; }
+  }
+
+  /* MoneyZold's cards screen: three seconds of a six-second loop spent
+     waiting, as FakeApisImpl.dart makes it, then the cards. */
+  @keyframes mz-skeleton {
+    0%, 25%, 50% { opacity: 1; }
+    12%, 37% { opacity: 0.45; }
+    54%, 100% { opacity: 0; }
+  }
+
+  @keyframes mz-wait {
+    0%, 50% { opacity: 1; }
+    54%, 100% { opacity: 0; }
+  }
+
+  @keyframes mz-ring {
+    0% { stroke-dashoffset: 1; }
+    50%, 100% { stroke-dashoffset: 0; }
+  }
+
+  @keyframes mz-loaded {
+    0%, 50% { opacity: 0; translate: 0 3px; }
+    56%, 95% { opacity: 1; translate: 0 0; }
+    100% { opacity: 0; translate: 0 0; }
+  }
 }

@@ -132,7 +132,8 @@ export const experiences = [
     // it has only a number. It may use the figures in its own point and no
     // others, and it may not say more than the point does. "19×" is 5 years
     // over 95 days; "8" is the list it sits beside. A reduction is never a
-    // number that runs upward, so "24h" is printed, not counted to.
+    // number that runs upward, so "24h" is printed, not counted to. A count
+    // may name `marks`: one shape per thing counted, drawn beside the number.
     {
         title: "Frontend Engineer",
         company_name: "Razorpay",
@@ -160,7 +161,7 @@ export const experiences = [
             },
             {
                 lead: "90 reporting ETL DAGs moved to Airflow 3 with zero data gaps or duplicate writes.",
-                text: "Five batches, verified DAG by DAG. Root-caused a class of Spark/EMR failures written off as flakiness — spot reclaim killing the output committer — then shipped the fleet fix.",
+                text: "Five batches, verified DAG by DAG. Root-caused a class of Spark/EMR failures written off as flakiness (spot reclaim killing the output committer), then shipped the fleet fix.",
                 figure: { kind: "dags", caption: "every DAG verified" },
             },
             // 61 of 108 failing in July; 87.5% passing on 443 tests by October,
@@ -173,13 +174,13 @@ export const experiences = [
             {
                 lead: "Mentored four engineers",
                 text: "through PR process, canary-gated merges and API testing.",
-                figure: { kind: "count", value: 4, caption: "engineers mentored" },
+                figure: { kind: "count", marks: "people", value: 4, caption: "engineers mentored" },
             },
             // Production code only.
             {
                 lead: "Production code shipped in",
                 text: "React, TypeScript, Go, PHP, Java, Scala, Spark and Terraform.",
-                figure: { kind: "count", value: 8, caption: "languages and tools" },
+                figure: { kind: "count", marks: "keys", value: 8, caption: "languages and tools" },
             },
         ],
     },
@@ -192,19 +193,19 @@ export const experiences = [
         points: [
             {
                 lead: "Embedded analytics, now live for ~15,000 merchants.",
-                text: "Sole frontend engineer on it — a React micro-app scoping every query to the requesting merchant, shipped across three repositories.",
-                figure: { kind: "count", before: "~", value: 15, after: "k", caption: "merchants" },
+                text: "Sole frontend engineer on it: a React micro-app scoping every query to the requesting merchant, shipped across three repositories.",
+                figure: { kind: "count", marks: "thousands", before: "~", value: 15, after: "k", caption: "thousands of merchants" },
             },
             {
                 lead: "Onboarding turnaround: weeks → 24 hours.",
                 text: "Self-serve onboarding that replaced hand-raised PRs with a guided flow.",
-                figure: { kind: "count", value: "24h", caption: "turnaround, was weeks" },
+                figure: { kind: "count", marks: "turnaround", value: "24h", caption: "turnaround, was weeks" },
             },
             // The product's name is left out.
             {
                 lead: "The team's first attribution signal for its data-sync product:",
                 text: "a tracked growth campaign built into the report emails behind a feature-flag experiment.",
-                figure: { kind: "count", value: "1st", caption: "for the team" },
+                figure: { kind: "count", marks: "firstSignal", value: "1st", caption: "attribution signal for the team" },
             },
         ],
         // What the internship led to. Shown between this card and the one
@@ -274,7 +275,7 @@ export const projects = [
         name: 'ot-core',
         // The only entry here that other people can install, which is the
         // thing worth saying first.
-        description: 'Published to npm. Property-tested until it stopped losing edits — 16% of concurrent pairs used to diverge.',
+        description: 'Published to npm. Property-tested until it stopped losing edits: 16% of concurrent pairs used to diverge.',
         source_code_link: 'https://github.com/yuvrajinbhakti/ot-core',
         demo_link: null,
         tags: ['JavaScript', 'Open Source', 'npm', 'Property Testing', 'Algorithms'],
@@ -297,8 +298,8 @@ export const projects = [
         id: 3,
         iconUrl: moneyzoldIcon, 
         theme: 'btn-back-yellow',
-        name: 'MoneyZold — a CRED clone',
-        description: 'The CRED interface rebuilt in Flutter — custom clip paths, neumorphic surfaces, faked network latency.',
+        name: 'MoneyZold, a CRED clone',
+        description: 'The CRED interface rebuilt in Flutter: custom clip paths, neumorphic surfaces, faked network latency.',
         source_code_link: 'https://github.com/yuvrajinbhakti/MoneyZold_Flutter',
         demo_link: null,
         tags: ['Flutter', 'Dart', 'GetX', 'Mobile', 'UI'],

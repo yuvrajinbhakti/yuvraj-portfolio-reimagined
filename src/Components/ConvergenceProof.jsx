@@ -30,9 +30,16 @@ import { motion, useReducedMotion } from 'framer-motion';
 
 const PAIRS = 10_000;
 
-/** Rendered for a divergence, which only the broken transform produces. */
+// The one collision everybody can follow, shown until there is a result.
+const SIMPLEST = {
+  doc: 'cat',
+  a: { type: 'insert', content: 's', position: 3 },
+  b: { type: 'delete', length: 1, position: 0 },
+  left: 'ats',
+  right: 'ats',
+};
+
 const Example = ({ example }) => {
-  if (!example) return null;
   const { doc, a, b, left, right } = example;
   const op = (o) =>
     o.type === 'insert'
@@ -40,15 +47,24 @@ const Example = ({ example }) => {
       : `delete ${o.length} at ${o.position}`;
 
   return (
-    <div className="mt-4 rounded-lg border border-rose-400/25 bg-rose-950/25 p-3 sm:p-4 text-left font-mono text-xs sm:text-[13px] leading-relaxed">
-      <div className="text-white/60">document</div>
+    <div className="font-mono text-sm leading-relaxed">
+      <div className="text-white/60">both of you start from</div>
       <div className="text-white/90 break-all">{JSON.stringify(doc)}</div>
-      <div className="mt-2 text-white/60">the two edits, made at the same moment</div>
-      <div className="text-white/80">you · {op(a)}</div>
-      <div className="text-white/80">them · {op(b)}</div>
-      <div className="mt-2 text-white/60">and where each of you ended up</div>
-      <div className="text-rose-300 break-all">yours · {JSON.stringify(left)}</div>
-      <div className="text-rose-300 break-all">theirs · {JSON.stringify(right)}</div>
+      <div className="mt-3 text-white/60">the two edits, made at the same moment</div>
+      <div className="text-blue-300">you · {op(a)}</div>
+      <div className="text-amber-300">them · {op(b)}</div>
+      {left === right ? (
+        <>
+          <div className="mt-3 text-white/60">either order has to give</div>
+          <div className="text-emerald-300">{JSON.stringify(left)}</div>
+        </>
+      ) : (
+        <>
+          <div className="mt-3 text-white/60">and where each of you ended up</div>
+          <div className="text-rose-300 break-all">yours · {JSON.stringify(left)}</div>
+          <div className="text-rose-300 break-all">theirs · {JSON.stringify(right)}</div>
+        </>
+      )}
     </div>
   );
 };
@@ -67,7 +83,7 @@ Example.propTypes = {
     b: opShape,
     left: PropTypes.string,
     right: PropTypes.string,
-  }),
+  }).isRequired,
 };
 
 const ConvergenceProof = () => {
@@ -109,130 +125,116 @@ const ConvergenceProof = () => {
     [load, seed]
   );
 
-  const passed = result && !result.error && result.divergences === 0;
-  const failed = result && !result.error && result.divergences > 0;
+  const ran = result && !result.error;
+  const diverged = ran && result.divergences > 0;
 
   return (
-    <div className="text-left max-w-2xl mx-auto">
-      <p className="text-white/70 text-sm sm:text-base leading-relaxed">
-        Two people edit the same text at the same moment, and their edits reach
-        each other in opposite orders. Left alone, they end up with different
-        documents — permanently. Operational transformation rewrites each edit
-        against the other so both sides land on the same string. That property
-        is called <span className="text-white">convergence</span>, and it is the
-        whole job.
-      </p>
+    <div className="grid gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-12">
+      <div>
+        <h3 className="text-2xl md:text-3xl font-bold text-white">Convergence, in your browser</h3>
+        <p className="mt-3 text-base md:text-lg text-white/75 text-pretty">
+          The demo at the top of this page merges edits as they come. This checks the promise under it:{' '}
+          {PAIRS.toLocaleString()} random pairs of edits made at the same moment, each pair applied in both orders, and
+          both orders landing on the same text. That is called{' '}
+          <span className="font-semibold text-white">convergence</span>, and it is the whole job.
+        </p>
 
-      <div className="mt-4 rounded-lg border border-white/10 bg-black/30 p-3 sm:p-4 font-mono text-xs sm:text-[13px] leading-relaxed">
-        <div className="text-white/60">both of you start from</div>
-        <div className="text-white/90">&quot;cat&quot;</div>
-        <div className="mt-2 text-white/80">you · insert &quot;s&quot; at 3</div>
-        <div className="text-white/80">them · delete 1 at 0</div>
-        <div className="mt-2 text-white/60">either order has to give</div>
-        <div className="text-emerald-300">&quot;ats&quot;</div>
+        <div className="mt-6 flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            onClick={() => run(false)}
+            disabled={running}
+            className="btn-primary min-h-[44px] px-5 py-2.5 text-sm sm:text-base"
+          >
+            {running ? 'Running…' : `Run ${PAIRS.toLocaleString()} edits`}
+          </button>
+          <button
+            type="button"
+            onClick={() => run(true)}
+            disabled={running}
+            className="btn-secondary min-h-[44px] px-5 py-2.5 text-sm sm:text-base"
+          >
+            Now break it
+          </button>
+          <label className="flex items-center gap-2 text-sm text-white/65">
+            seed
+            <input
+              type="number"
+              value={seed}
+              onChange={(e) => setSeed(Number(e.target.value) || 0)}
+              className="w-24 min-h-[44px] px-3 py-1 rounded-lg bg-black/40 border border-white/20 text-white/90 font-mono text-base focus:outline-none focus:border-blue-400/60"
+              aria-label="Random seed"
+            />
+          </label>
+        </div>
+
+        <p className="mt-5 text-sm text-white/65 text-pretty">
+          This is the published{' '}
+          <a
+            href="https://www.npmjs.com/package/ot-core"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-white/85 underline decoration-white/30 underline-offset-4 transition-colors hover:text-white hover:decoration-blue-400"
+          >
+            ot-core
+          </a>{' '}
+          package, fetched when you press the button. Another seed makes another {PAIRS.toLocaleString()}.
+        </p>
       </div>
 
-      <p className="mt-4 text-white/70 text-sm sm:text-base leading-relaxed">
-        Below runs that check {PAIRS.toLocaleString()} times against randomly
-        generated edits, in your browser, right now. Change the seed and it
-        generates a different {PAIRS.toLocaleString()}.
-      </p>
+      {/* One collision to look at until there is a result, and then the result
+          where that was. aria-live, because the result is the whole point and
+          should be told to somebody who pressed the button and cannot see it
+          land. A floor on the height, so that the answer arriving moves
+          nothing below it. */}
+      <div
+        aria-live="polite"
+        className={`flex min-h-[17rem] flex-col justify-center rounded-xl border bg-slate-950/60 p-5 sm:p-6 transition-colors duration-300 ${
+          diverged ? 'border-rose-400/40' : ran ? 'border-emerald-400/40' : 'border-white/10'
+        }`}
+      >
+        {!result && <Example example={SIMPLEST} />}
 
-      <div className="mt-5 flex flex-wrap items-center gap-3">
-        <motion.button
-          type="button"
-          onClick={() => run(false)}
-          disabled={running}
-          whileHover={reduce || running ? undefined : { scale: 1.02 }}
-          whileTap={reduce || running ? undefined : { scale: 0.98 }}
-          className="min-h-[44px] px-4 py-2.5 rounded-lg text-sm font-semibold bg-emerald-500/15 text-emerald-200 border border-emerald-400/30 hover:bg-emerald-500/25 disabled:opacity-50 disabled:cursor-wait transition-colors cursor-pointer"
-        >
-          {running ? 'Running…' : `Run ${PAIRS.toLocaleString()} concurrent edits`}
-        </motion.button>
+        {result?.error && <p className="text-base text-rose-300">{result.error}</p>}
 
-        <motion.button
-          type="button"
-          onClick={() => run(true)}
-          disabled={running}
-          whileHover={reduce || running ? undefined : { scale: 1.02 }}
-          whileTap={reduce || running ? undefined : { scale: 0.98 }}
-          className="min-h-[44px] px-4 py-2.5 rounded-lg text-sm font-semibold bg-white/5 text-white/70 border border-white/15 hover:bg-white/10 hover:text-white disabled:opacity-50 disabled:cursor-wait transition-colors cursor-pointer"
-        >
-          Now break it
-        </motion.button>
-
-        <label className="flex items-center gap-2 text-sm text-white/50">
-          seed
-          <input
-            type="number"
-            value={seed}
-            onChange={(e) => setSeed(Number(e.target.value) || 0)}
-            className="w-24 min-h-[44px] px-2 py-1 rounded-lg bg-black/40 border border-white/15 text-white/90 font-mono text-sm focus:outline-none focus:border-blue-400/50"
-            aria-label="Random seed"
-          />
-        </label>
-      </div>
-
-      {/* aria-live, because the entire point is the result, and a screen
-          reader user pressing the button should be told what happened rather
-          than having to go looking for it. */}
-      <div aria-live="polite" className="mt-4 min-h-[2rem]">
-        {result?.error && (
-          <p className="text-rose-300 text-sm">{result.error}</p>
-        )}
-
-        {passed && (
+        {ran && (
           <motion.div
+            key={`${result.seed} ${result.broken}`}
             initial={reduce ? false : { opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.3 }}
-            className="rounded-lg border border-emerald-400/25 bg-emerald-950/25 p-3 sm:p-4"
           >
-            <p className="font-mono text-[13px] sm:text-sm text-emerald-200">
-              {result.pairs.toLocaleString()} pairs · 0 divergences ·{' '}
+            <p className={`text-5xl md:text-6xl font-bold tabular-nums ${diverged ? 'text-rose-300' : 'text-emerald-300'}`}>
+              {result.divergences.toLocaleString()}
+            </p>
+            <p className="mt-1 text-base text-white/85">
+              of {result.pairs.toLocaleString()} pairs ended on different text
+            </p>
+            <p className="mt-1 font-mono text-sm text-white/65">
               {result.ms}ms · seed {result.seed}
             </p>
-            <p className="mt-1.5 text-white/60 text-sm">
-              Every pair landed on the same string in both orders.
-            </p>
-          </motion.div>
-        )}
-
-        {failed && (
-          <motion.div
-            initial={reduce ? false : { opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.3 }}
-          >
-            <div className="rounded-lg border border-rose-400/25 bg-rose-950/25 p-3 sm:p-4">
-              <p className="font-mono text-[13px] sm:text-sm text-rose-200">
-                {result.pairs.toLocaleString()} pairs ·{' '}
-                {result.divergences.toLocaleString()} divergences · {result.ms}ms
-                · seed {result.seed}
+            {!diverged && !result.broken && (
+              <p className="mt-4 text-sm text-white/70 text-pretty">
+                Now break it. A check that cannot fail is not worth passing.
               </p>
-              <p className="mt-1.5 text-white/60 text-sm">
-                {result.broken
-                  ? 'That run used a transform that returns both edits untouched — what you get without operational transformation. The check can fail, which is what makes it worth passing.'
-                  : 'A real divergence. This should not happen; the seed above reproduces it exactly.'}
-              </p>
-            </div>
-            <Example example={result.examples?.[0]} />
+            )}
+            {diverged && (
+              <>
+                <p className="mt-4 text-sm text-white/70 text-pretty">
+                  {result.broken
+                    ? 'That run left both edits as they were, which is what you get without operational transformation. One of the pairs it lost:'
+                    : 'A real divergence. This should not happen; the seed above reproduces it exactly.'}
+                </p>
+                {result.examples?.[0] && (
+                  <div className="mt-4 border-t border-white/10 pt-4">
+                    <Example example={result.examples[0]} />
+                  </div>
+                )}
+              </>
+            )}
           </motion.div>
         )}
       </div>
-
-      <p className="mt-4 text-white/60 text-sm leading-relaxed">
-        Runs the published{' '}
-        <a
-          href="https://www.npmjs.com/package/ot-core"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-white/60 underline underline-offset-2 hover:text-white"
-        >
-          ot-core
-        </a>{' '}
-        package, not a reimplementation — the same code the library ships.
-      </p>
     </div>
   );
 };

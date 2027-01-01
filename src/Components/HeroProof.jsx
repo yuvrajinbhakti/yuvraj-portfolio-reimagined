@@ -22,8 +22,8 @@ const ARRIVES = 1500;
  * Each is a figure over its caption (ProofFigure), the way a role's evidence
  * and a result are set further down. As one grey sentence between rules the
  * three were the quietest thing on the screen. Still no boxes. The hero
- * already has a headline, two buttons and three pills, and a fourth kind of
- * object would make it a dashboard.
+ * already has a headline, two buttons and a panel, and a fourth kind of object
+ * would make it a dashboard.
  */
 // `count` is the number that runs, with `before` and `sign` printed against
 // it; `lead` and `unit` are the small words either side. See ProofFigure.
@@ -54,7 +54,7 @@ const HeroProof = ({ elapsed = 0 }) => {
       data-sky-clear="text"
       // Three across at every width: a phone has room for a figure and three
       // short lines under it, and stacked they were a paragraph again.
-      className="hero-in mx-auto grid max-w-3xl grid-cols-3"
+      className="hero-in grid max-w-[34rem] grid-cols-3"
       // A fade only: this is a row of facts, and it does not travel.
       style={{ ...arrives(ARRIVES, 600), '--rise': '0px' }}
     >

@@ -60,14 +60,13 @@ const Home = () => {
     offset: ["start start", "end start"]
   });
 
-  // Layered parallax — each layer moves at a different speed.
+  // The hero leaves a little slower than the page does.
   // Parallax is a scroll-bound style binding rather than an animation, so
   // MotionConfig can't switch it off; the ranges are flattened to 0 instead.
   // Decoupled scroll movement is a classic vestibular trigger.
   const reduce    = useReducedMotion();
   const p         = (distance) => (reduce ? 0 : distance);
-  const midY      = useTransform(scrollYProgress, [0, 1], [0, p(220)]);  // medium: subtitle
-  const y         = useTransform(scrollYProgress, [0, 1], [0, p(320)]);  // fast: headline
+  const y         = useTransform(scrollYProgress, [0, 1], [0, p(320)]);
   const opacity   = useTransform(scrollYProgress, [0, 0.5], [1, 0]);     // fade only — kept
 
   // Build the audio element on first use. `new Audio(src)` defaults to
@@ -149,25 +148,20 @@ const Home = () => {
               over a dense wireframe and which was, incidentally, dimming the
               sky behind it everywhere else. */}
 
-          <Hero parallax={{ y, midY, opacity }} elapsed={elapsed}>
+          <Hero parallax={{ y, opacity }} elapsed={elapsed}>
             {/* What the background actually is.
-                Bottom-left of the hero, beside the audio button rather than in
-                the container's gutter. The gutter was the first answer and it
-                only clears the button on a window comfortably wider than a
-                breakpoint: at 768, 1024, 1280 and 1536 exactly — which is most
-                laptops — the gutter is 32px and the button occupies 24 to 68,
-                so the caption's link sat underneath it. Offset from the hero's
-                own edge instead, it is the same distance from the button at
-                every width.
-
-                The width is whatever is left before the scroll hint in the
+                On the page's column, except where the sound button is in the
+                way: it takes the first 68px, so the caption starts no nearer
+                the edge than 88. It ends short of the scroll hint in the
                 middle of the same row, so a long moon line wraps on a tablet
-                instead of running into it.
+                instead of running into it, and it is a flex row so that the
+                caption is as wide as its words and no wider, which is what
+                the sky measures (see frameHero).
 
                 md and up. Below that the space between the audio button and
                 the scroll hint is too narrow to hold the caption at all. */}
             <motion.div
-              className="absolute bottom-8 left-[5.5rem] max-w-[calc(50vw-10.5rem)] hidden md:block"
+              className="absolute bottom-8 left-[max(5.5rem,calc(50%-36rem))] right-[calc(50%+5rem)] hidden md:flex"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: lateArrival, duration: 0.6 }}

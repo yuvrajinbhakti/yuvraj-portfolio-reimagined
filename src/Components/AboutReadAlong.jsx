@@ -145,7 +145,7 @@ const AboutReadAlong = () => {
   const { column, reading, read } = useReadingPart();
 
   return (
-    <div className="w-full max-w-5xl mx-auto mb-14 lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-12">
+    <div className="mb-14 lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-12">
       <nav aria-label="About, part by part" className="hidden lg:block">
         <ol className="sticky top-28 border-l border-white/10">
           {PARTS.map((part, index) => (
@@ -174,7 +174,7 @@ const AboutReadAlong = () => {
 
       <div
         ref={column}
-        className="max-w-2xl mx-auto lg:mx-0 space-y-7 text-[17px] md:text-lg leading-relaxed"
+        className="max-w-2xl space-y-7 text-[17px] md:text-lg leading-relaxed"
       >
         {PARTS.map((part, index) => {
           const lit = reading === index;

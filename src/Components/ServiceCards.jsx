@@ -20,7 +20,7 @@ const SERVICES = [
   {
     title: 'Frontend Engineering',
     description:
-      'React and TypeScript in production at Razorpay — an embedded-analytics product, the reporting UI across two dashboards, and the admin tooling that onboards a new report.',
+      'React and TypeScript in production at Razorpay: an embedded-analytics product, the reporting UI across two dashboards, and the admin tooling that onboards a new report.',
     proof: 'Exports: 95 days → 5 years of history',
     linkLabel: 'The role, in full',
   },

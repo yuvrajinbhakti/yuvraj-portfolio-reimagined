@@ -125,6 +125,23 @@
     -->
     <link rel="preload" as="font" type="font/woff2" crossorigin
           href="https://fonts.gstatic.com/s/worksans/v24/QGYsz_wNahGAdqQ43Rh_fKDptfpA4Q.woff2">
+    <!--
+      Allura, the hand the name in the hero is written in (see .hero-name in
+      index.css). Started here, with the HTML, so it has usually arrived by
+      the time the first letter is due; only on Home, because a preload that
+      no text on the page uses is a warning on every other address.
+    -->
+    <script>
+      if (location.pathname === '/') {
+        var hand = document.createElement('link');
+        hand.rel = 'preload';
+        hand.as = 'font';
+        hand.type = 'font/woff2';
+        hand.crossOrigin = '';
+        hand.href = 'https://fonts.gstatic.com/s/allura/v23/9oRPNYsQpS4zjuA_iwgWHNn7GQ.woff2';
+        document.head.appendChild(hand);
+      }
+    </script>
     <style>
       /* vietnamese */
       @font-face {
@@ -152,6 +169,32 @@
         font-display: swap;
         src: url(https://fonts.gstatic.com/s/worksans/v24/QGYsz_wNahGAdqQ43Rh_fKDptfpA4Q.woff2) format('woff2');
         unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+      }
+
+      /*
+        Allura: one weight, and only the latin subset, which holds every
+        character of the name. Copied from
+        fonts.googleapis.com/css2?family=Allura, like Work Sans above.
+
+        block, not swap: the name is written a letter at a time, and a
+        stand-in face being written and then replaced would be two names.
+        Until Allura arrives the letters are laid out, unseen, in the fallback
+        below: Arial at 86%, which sets "Singh Nain" within a few pixels of
+        Allura's width, so the name breaks into the same two lines either way
+        and nothing under it moves when the real face lands.
+      */
+      @font-face {
+        font-family: 'Allura';
+        font-style: normal;
+        font-weight: 400;
+        font-display: block;
+        src: url(https://fonts.gstatic.com/s/allura/v23/9oRPNYsQpS4zjuA_iwgWHNn7GQ.woff2) format('woff2');
+        unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+      }
+      @font-face {
+        font-family: 'Allura Fallback';
+        src: local('Arial'), local('Helvetica'), local('Roboto');
+        size-adjust: 86%;
       }
 
       /*
@@ -235,6 +278,39 @@
         }
       }
     </style>
+    <!--
+      The pen waits for its ink. On a slow first visit Allura can land after
+      the name was due to start, and letters written while they could not be
+      seen would all appear at once. Until the face is in, the name is hidden
+      (ink-wait; hidden rather than only unpainted, so its letters settling
+      into their real widths move nothing a reader can see), and when it
+      arrives the time it took since the first paint is left on the root as
+      an ink-wait length, which .hero-ink adds to every letter's start.
+
+      After the rules above, because a face has to be declared before it can
+      be asked for. Home only, like the preload. Two and a half seconds is
+      the longest the name will wait for a font that is not coming.
+    -->
+    <script>
+      if (location.pathname === '/' && document.fonts && document.fonts.load) {
+        (function () {
+          var root = document.documentElement;
+          var inked = false;
+          function ink() {
+            if (inked) return;
+            inked = true;
+            var paint = performance.getEntriesByName('first-contentful-paint')[0];
+            if (paint) {
+              root.style.setProperty('--ink-wait', Math.max(0, Math.round(performance.now() - paint.startTime)) + 'ms');
+            }
+            root.classList.remove('ink-wait');
+          }
+          root.classList.add('ink-wait');
+          document.fonts.load('1em Allura').then(ink, ink);
+          setTimeout(ink, 2500);
+        })();
+      }
+    </script>
   </head>
   <body>
     <!-- On the home page the build puts the hero itself, already rendered,
