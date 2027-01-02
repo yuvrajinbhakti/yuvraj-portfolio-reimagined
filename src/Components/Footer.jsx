@@ -1,5 +1,5 @@
 import { useState, useCallback, useRef, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { caseStudies } from '../constants/caseStudies';
 import { RESUME_URL } from '../constants';
 import { useCursorPresence } from '../contexts/cursorPresence';
@@ -155,6 +155,10 @@ const Footer = () => {
 
   useEffect(() => () => clearTimeout(timer.current), []);
 
+  // A case study pins the sky at night and reads through a veil (see
+  // CaseStudy). There is no sunrise under this footer there.
+  const underNight = useLocation().pathname.startsWith('/work/');
+
   return (
     <footer className="relative">
       {/* The sky runs the length of the page now, and this used to end it with
@@ -196,10 +200,19 @@ const Footer = () => {
           page is a run-up to. No set of stops fixes that for more than one
           window size. So the gradient no longer tries: useSunWindow cuts a
           hole in it where the canvas says the disc is, as far as the nearest
-          line of type allows. See the hook, and .footer-scrim in index.css. */}
+          line of type allows. See the hook, and .footer-scrim in index.css.
+
+          All of that is for a sunrise. Over a case study's pinned night the
+          same warm veil was a brown band across blue, starting at a line
+          where the page's own veil stopped, and thinning at the bottom over
+          no water at all. There it is the page's veil, carried on down. */}
       <div
         ref={scrimRef}
-        className="footer-scrim pointer-events-none absolute inset-0 -top-24 bg-[linear-gradient(to_bottom,transparent_0%,rgba(26,14,12,0.5)_55%,rgba(26,14,12,0.8)_90%,rgba(26,14,12,0.2)_95%,rgba(26,14,12,0.16)_100%)]"
+        className={`footer-scrim pointer-events-none absolute inset-0 ${
+          underNight
+            ? 'bg-slate-950/45'
+            : '-top-24 bg-[linear-gradient(to_bottom,transparent_0%,rgba(26,14,12,0.5)_55%,rgba(26,14,12,0.8)_90%,rgba(26,14,12,0.2)_95%,rgba(26,14,12,0.16)_100%)]'
+        }`}
         aria-hidden="true"
       />
       <div className="relative">
@@ -232,12 +245,12 @@ const Footer = () => {
               {/* A footer line is the last thing read, so it should leave
                   something rather than restate the header. The old one was a
                   business card — title, then stack, no turn in it. */}
-              <p className="text-white/65 mt-2 text-sm leading-relaxed max-w-xs">
+              <p className="text-white/85 mt-2 text-sm leading-relaxed max-w-xs">
                 Interfaces, the pipelines behind them, and the tests that keep both honest.
               </p>
               {/* Real, and true right now — which is the whole reason it earns a
                   place here rather than another line of copy. */}
-              <p className="mt-4 text-white/65 text-sm flex items-center gap-2">
+              <p className="mt-4 text-white/85 text-sm flex items-center gap-2">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-400/70" aria-hidden="true" />
                 {OBSERVER.city}
                 <span aria-hidden="true">&middot;</span>
@@ -257,12 +270,12 @@ const Footer = () => {
                   <Link
                     key={study.slug}
                     to={`/work/${study.slug}`}
-                    className="group relative inline-flex items-center min-h-[44px] w-fit py-1 -my-1 text-white/65 hover:text-white transition-colors text-sm after:absolute after:left-0 after:right-0 after:bottom-[2px] after:h-px after:bg-blue-400 after:origin-left after:scale-x-0 after:transition-transform after:duration-300 hover:after:scale-x-100"
+                    className="group relative inline-flex items-center min-h-[44px] w-fit py-1 -my-1 text-white/85 hover:text-white transition-colors text-sm after:absolute after:left-0 after:right-0 after:bottom-[2px] after:h-px after:bg-blue-400 after:origin-left after:scale-x-0 after:transition-transform after:duration-300 hover:after:scale-x-100"
                   >
                     {study.title}
                   </Link>
                 ))}
-                <Link to="/#projects" className="group relative inline-flex items-center min-h-[44px] w-fit py-1 -my-1 text-white/65 hover:text-white transition-colors text-sm after:absolute after:left-0 after:right-0 after:bottom-[2px] after:h-px after:bg-blue-400 after:origin-left after:scale-x-0 after:transition-transform after:duration-300 hover:after:scale-x-100">
+                <Link to="/#projects" className="group relative inline-flex items-center min-h-[44px] w-fit py-1 -my-1 text-white/85 hover:text-white transition-colors text-sm after:absolute after:left-0 after:right-0 after:bottom-[2px] after:h-px after:bg-blue-400 after:origin-left after:scale-x-0 after:transition-transform after:duration-300 hover:after:scale-x-100">
                   All projects
                 </Link>
               </nav>
@@ -283,7 +296,7 @@ const Footer = () => {
                     href={social.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group inline-flex w-fit items-center gap-2.5 min-h-[44px] py-1 -my-1 text-white/65 hover:text-white transition-colors duration-200 text-sm"
+                    className="group inline-flex w-fit items-center gap-2.5 min-h-[44px] py-1 -my-1 text-white/85 hover:text-white transition-colors duration-200 text-sm"
                   >
                     <span className="text-white/50 transition-colors group-hover:text-blue-300" aria-hidden="true">
                       {social.icon}
@@ -321,7 +334,7 @@ const Footer = () => {
           </p>
 
           {/* Copyright */}
-          <div className="mt-8 pt-6 border-t border-white/10 flex flex-col sm:flex-row gap-2 sm:gap-4 items-center justify-between text-white/65 text-sm">
+          <div className="mt-8 pt-6 border-t border-white/10 flex flex-col sm:flex-row gap-2 sm:gap-4 items-center justify-between text-white/85 text-sm">
             <div className="flex items-center gap-4">
               <span>&copy; {currentYear} Yuvraj Singh Nain</span>
               <CursorSetting />
@@ -329,7 +342,7 @@ const Footer = () => {
             <a
               href={`mailto:${EMAIL}`}
               onClick={copyEmail}
-              className="group inline-flex items-center gap-2 min-h-[44px] hover:text-white transition-colors"
+              className="group relative inline-flex items-center min-h-[44px] hover:text-white transition-colors"
               title="Click to copy"
             >
               <span className="font-mono">{EMAIL}</span>
@@ -337,10 +350,15 @@ const Footer = () => {
                   seen — the whole point is feedback that the copy happened. */}
               {/* Hidden until hover, so it does not read as part of the
                   address. The copied state overrides that — confirmation has to
-                  show even if the pointer has already moved away. */}
+                  show even if the pointer has already moved away.
+                  Out of the flow: as a word beside the address it was 84px
+                  of nothing for most of its life, which pushed the address
+                  off the centre of a phone and off the right edge of the
+                  column everywhere else. Under it on a phone, before it
+                  from sm. */}
               <span
                 aria-live="polite"
-                className={`text-xs transition-opacity duration-200 ${
+                className={`absolute left-1/2 top-full -mt-2 -translate-x-1/2 whitespace-nowrap sm:left-auto sm:right-full sm:top-1/2 sm:mr-3 sm:mt-0 sm:translate-x-0 sm:-translate-y-1/2 text-xs transition-opacity duration-200 ${
                   copied ? 'text-emerald-300 opacity-100' : 'text-white/60 opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100'
                 }`}
               >

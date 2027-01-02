@@ -412,7 +412,7 @@ const Study = ({ study }) => {
                         ))}
                       </ul>
                     )}
-                    {section.figure && <StudyFigure name={section.figure} study={study} />}
+                    {section.figure && <StudyFigure figure={section.figure} study={study} />}
                     {section.note && (
                       <p className="mt-4 max-w-[68ch] text-base leading-relaxed text-white/75">{section.note}</p>
                     )}

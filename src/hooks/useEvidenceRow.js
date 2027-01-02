@@ -10,8 +10,8 @@ const DWELL = 140;
 const RUN = 1900;
 
 /*
- * A row whose figure performs: once when most of the row is on screen, and
- * again when a mouse rests on it.
+ * A row whose figure performs: once when enough of the row is on screen
+ * (`amount` of it, most by default), and again when a mouse rests on it.
  *
  * `live` is what the figure reads. To play again it has to be seen not live
  * for one style flush, with its transitions off (data-rewind), or the browser
@@ -21,9 +21,9 @@ const RUN = 1900;
  * `replaying` is for the delays: the first run waits for the row to settle
  * into view, and a second one is an answer to the pointer and should not.
  */
-const useEvidenceRow = () => {
+const useEvidenceRow = ({ amount = 0.6 } = {}) => {
   const row = useRef(null);
-  const seen = useInView(row, { once: true, amount: 0.6 });
+  const seen = useInView(row, { once: true, amount });
   const reduce = useReducedMotion();
   const [rewinding, setRewinding] = useState(false);
   const [replaying, setReplaying] = useState(false);

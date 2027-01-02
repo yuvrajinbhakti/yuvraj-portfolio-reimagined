@@ -2,6 +2,27 @@ import { useId, useLayoutEffect, useRef } from 'react';
 import PropTypes from 'prop-types';
 
 /*
+ * A caret's flag stands over it, on the line above. On the first line that is
+ * room kept for it under the name; further down it is somebody's words. The
+ * one place a flag can hang under its caret and cover nothing is the last
+ * line, so there it does. Read once, as the caret lands: it is a new element
+ * each time it moves, and the flag is gone a second and a half later. One's
+ * own caret has no flag, and nothing is measured for it.
+ */
+const hangFlag = (caret) => {
+  if (!caret?.dataset.flag) return;
+  const range = document.createRange();
+  range.selectNodeContents(caret.parentElement);
+  const boxes = range.getClientRects();
+  if (!boxes.length) return;
+  const { top } = caret.getBoundingClientRect();
+  const half = boxes[0].height / 2;
+  const onFirstLine = top - boxes[0].top < half;
+  const onLastLine = boxes[boxes.length - 1].top - top < half;
+  if (onLastLine && !onFirstLine) caret.dataset.flagUnder = '';
+};
+
+/*
  * One person's copy of the line: a textarea that shows who wrote what.
  *
  * A textarea's text is all one colour, so there are two layers of the same
@@ -49,6 +70,7 @@ const EditorPane = ({ who, name, describes, side, locked, showOwnCaret, onTouch,
               (piece.caret !== who || showOwnCaret) && (
                 // Keyed by where it stands, so that moving it raises its flag again.
                 <span
+                  ref={hangFlag}
                   key={`${piece.caret} after ${side.pieces[index - 1]?.text}`}
                   data-author={piece.caret}
                   data-flag={piece.caret === who ? undefined : piece.caret === 'you' ? 'You' : 'Them'}

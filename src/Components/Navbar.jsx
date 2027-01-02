@@ -3,56 +3,10 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { useState, useEffect, useRef, useCallback } from 'react'
 import PropTypes from 'prop-types'
 import DrawnUnderline from './DrawnUnderline'
+import ResumeLink from './ResumeLink'
 import { useCommandPalette } from '../contexts/commandPalette'
 import { MOD_KEY } from '../utils/platform'
-import { RESUME_URL } from '../constants'
 import { ARRIVAL_SLACK, LANDS_AT, SECTIONS } from '../constants/sections'
-
-/*
- * The resume, in the bar.
- *
- * It lived in three places — the footer, the contact section and ⌘K — and the
- * shallowest of those is 8,400px down. The first thing a recruiter looks for
- * is the CV, and the fastest route to this one was a keyboard shortcut they
- * had no reason to know existed.
- *
- * It is not a navItem because it is not a section of this page: it leaves the
- * site. So it renders separately, as the one action in a bar of signposts —
- * which is also why it carries a resting border the four anchors don't. That
- * is the whole of its prominence; it is still quieter than the hero's buttons.
- */
-const ResumeLink = ({ onClick, className = '' }) => (
-  <a
-    href={RESUME_URL}
-    target="_blank"
-    rel="noopener noreferrer"
-    onClick={onClick}
-    className={`group inline-flex items-center gap-2 rounded-lg border border-white/15 bg-white/[0.04]
-                text-sm font-medium text-white/90 hover:text-white hover:border-blue-400/40
-                hover:bg-white/10 transition-colors duration-200 ${className}`}
-  >
-    <svg
-      className="w-4 h-4 shrink-0 text-white/60 group-hover:text-blue-300 transition-colors"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={2}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-      <path d="M14 2v6h6" />
-      <path d="M9 13h6M9 17h4" />
-    </svg>
-    Resume
-  </a>
-)
-
-ResumeLink.propTypes = {
-  onClick: PropTypes.func,
-  className: PropTypes.string
-}
 
 // Module scope so the arrays' identities are stable — as literals inside the
 // component they would be new every render and re-subscribe the scroll
@@ -98,7 +52,7 @@ const NavItem = ({ to, label, active = false, onClick }) => (
     onClick={onClick}
     className={`
       relative flex items-center justify-center md:justify-start min-h-[44px] py-2 transition-colors duration-200
-      ${active ? 'text-white' : 'text-white/60 hover:text-white'}
+      ${active ? 'text-white' : 'text-white/75 hover:text-white'}
       after:absolute after:left-0 after:right-0 after:-bottom-0.5 after:h-px
       after:bg-blue-400 after:origin-left after:transition-transform after:duration-300
       ${active ? 'after:scale-x-100' : 'after:scale-x-0 hover:after:scale-x-100'}
@@ -283,7 +237,12 @@ const Navbar = () => {
       // vertical edges, and a bottom rule that stopped a couple of hundred
       // pixels short of each side. The bar now spans the viewport; the content
       // inside it stays constrained.
-      className="fixed top-0 left-0 right-0 z-50 backdrop-blur-lg bg-white/5 border-b border-white/10 shadow-lg shadow-black/20"
+      //
+      // Dark glass, not light. At 5% white the bar took its tone from whatever
+      // was blurred under it, and over a heading or the sunrise the links
+      // nobody was on measured under 4.5:1. At this the faintest thing in the
+      // bar holds 5:1 over the brightest thing that passes beneath.
+      className="fixed top-0 left-0 right-0 z-50 backdrop-blur-lg bg-slate-950/55 border-b border-white/10 shadow-lg shadow-black/20"
     >
       <header className="header page-column">
         {/* The wordmark, not a boxed tile. A bordered, shadowed, gradient-filled
@@ -350,6 +309,9 @@ const Navbar = () => {
             ))}
           </nav>
 
+          {/* Not a navItem: it is not a section of this page, so it sits
+              outside the list of them, as the one action in a bar of
+              signposts. */}
           <ResumeLink className="h-9 px-3" />
 
           {/* The palette is worth nothing if nobody knows it is there, and a

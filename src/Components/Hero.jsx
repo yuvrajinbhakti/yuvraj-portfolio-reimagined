@@ -5,6 +5,7 @@ import DownArrow from './DownArrow';
 import HeroLines from './HeroLines';
 import HeroProof from './HeroProof';
 import LiveMerge from './LiveMerge';
+import ResumeLink from './ResumeLink';
 import SocialIcon from './SocialIcon';
 import { socialLinks } from '../constants';
 import { arrives, keepTime } from '../utils/heroClock';
@@ -47,7 +48,7 @@ const Hero = ({ parallax = {}, elapsed = 0, children }) => {
     <section
       id="hero"
       ref={keepTime}
-      className="relative min-h-screen supports-[min-height:100svh]:min-h-[100svh] flex flex-col justify-center bg-transparent"
+      className="relative min-h-screen supports-[min-height:100svh]:min-h-[100svh] flex flex-col justify-center overflow-x-clip bg-transparent"
     >
       {/* Who, and beside it what: the words and a piece of the work, each half
           the first screen. Under lg they stack, and the work starts on the
@@ -109,6 +110,14 @@ const Hero = ({ parallax = {}, elapsed = 0, children }) => {
                 </a>
               ))}
             </div>
+
+            {/* Under md the bar's own is inside the menu, and the CV is the
+                first thing a recruiter looks for. */}
+            <ResumeLink
+              data-sky-clear
+              className="hero-in h-11 px-4 max-sm:ml-auto md:hidden"
+              style={arrives(SOCIALS_AT + socialLinks.length * 80, 400)}
+            />
           </div>
         </div>
 

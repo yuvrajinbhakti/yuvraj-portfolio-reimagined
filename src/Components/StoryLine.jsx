@@ -125,7 +125,7 @@ const StoryLine = ({ delay = 0 }) => {
       ref={line}
       aria-label="Chapters"
       aria-hidden={pressable ? undefined : true}
-      className="story-line group/line fixed z-30 top-[5.5rem] bottom-[5.5rem] left-0 w-2 sm:w-3.5 xl:w-8 xl:bottom-36 min-[1440px]:left-[1.875rem] pointer-events-none"
+      className="story-line group/line fixed z-30 top-[5.5rem] bottom-[5.5rem] left-0 w-3 sm:w-3.5 xl:w-8 xl:bottom-36 min-[1440px]:left-[1.875rem] pointer-events-none"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ delay, duration: 0.6 }}
@@ -195,7 +195,7 @@ const StoryLine = ({ delay = 0 }) => {
       <span className="story-line__travel absolute inset-0" aria-hidden="true">
         <span className="story-line__tail absolute bottom-full left-1/2 h-20 w-[3px] -translate-x-1/2 rounded-full bg-gradient-to-t from-blue-200/80 to-transparent blur-[1px]" />
         <span className="absolute left-1/2 top-0 h-10 w-10 bg-[radial-gradient(closest-side,rgba(96,165,250,0.4),transparent)] [translate:-50%_-50%]" />
-        <StarMark className="story-line__star absolute left-1/2 top-0 h-3.5 w-3.5 xl:h-4 xl:w-4" />
+        <StarMark className="story-line__star absolute left-1/2 top-0 h-3 w-3 sm:h-3.5 sm:w-3.5 xl:h-4 xl:w-4" />
       </span>
     </motion.nav>,
     document.body

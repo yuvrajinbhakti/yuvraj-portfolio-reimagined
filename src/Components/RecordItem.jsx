@@ -7,6 +7,11 @@ import StarMark from './StarMark';
 // --figure-starts in index.css, in seconds: the number sets off with its star.
 const STARTS = 0.25;
 
+// Sooner than an experience row, which waits for most of itself. The number
+// is not shown until it runs, and an entry a third on screen is already
+// being read.
+const IN_VIEW = 0.35;
+
 /*
  * One entry of the education and achievements record: the result, where it
  * stands, then the entry itself.
@@ -24,10 +29,11 @@ const STARTS = 0.25;
  * drawing something nobody measured.
  *
  * The star is the one from the line down the page's edge (StoryLine), doing
- * the same job, and it plays when an experience row does.
+ * the same job, and it plays as an experience row's evidence does, only
+ * sooner (IN_VIEW).
  */
 const RecordItem = ({ item }) => {
-  const { live, replaying, rowProps } = useEvidenceRow();
+  const { live, replaying, rowProps } = useEvidenceRow({ amount: IN_VIEW });
   const { standing } = item;
 
   return (
@@ -49,7 +55,7 @@ const RecordItem = ({ item }) => {
             </span>
           )}
         </div>
-        <p className="mt-2 text-xs text-white/55">{standing.caption}</p>
+        <p className="record-item__caption mt-2 text-xs text-white/55">{standing.caption}</p>
       </div>
 
       <h4 className="text-base font-semibold text-white">{item.title}</h4>

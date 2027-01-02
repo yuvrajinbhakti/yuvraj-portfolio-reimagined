@@ -142,7 +142,7 @@ const MoneyZoldMark = () => (
 
 /* --------------------------------------------------------------- diagrams */
 
-const frame = 'w-full rounded-xl border border-white/10 bg-white/[0.03] p-4 md:p-6';
+const frame = 'diagram-frame w-full rounded-xl border border-white/10 bg-white/[0.03] p-4 md:p-6';
 const caption = 'mt-3 text-[11px] leading-relaxed text-white/60';
 const label = 'fill-white/45 text-[9px]';
 const stroke = 'stroke-white/25';
@@ -548,10 +548,15 @@ export const CaseStudyDiagram = ({ slug }) => {
     <figure className={frame}>
       {/* A floor on the width, and a scroller under it. Squeezing a 520-unit
           drawing into a 326px phone column shrinks its labels along with it,
-          and an illegible diagram is worse than none. */}
-      <div className="overflow-x-auto">
+          and an illegible diagram is worse than none. A scroller with
+          nothing to say so is a diagram cut off at the frame, though, so
+          where it is one it fades at the edge and says which way. */}
+      <div className="diagram-scroll overflow-x-auto">
         <CaseStudyDrawing slug={slug} style={{ viewTransitionName: MORPH.art }} />
       </div>
+      <p aria-hidden="true" className="diagram-frame__cue mt-2 text-[11px] text-white/60">
+        Swipe sideways for the rest
+      </p>
       <figcaption className={caption}>{art.caption}</figcaption>
     </figure>
   );

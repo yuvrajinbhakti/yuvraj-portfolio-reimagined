@@ -25,6 +25,7 @@ import { CHAPTERS } from "../constants/sections";
 import sakura from '../assets/sakura.mp3';
 import useDocumentMeta from '../hooks/useDocumentMeta';
 import useChapterKeys from '../hooks/useChapterKeys';
+import useAtPageTop from '../hooks/useAtPageTop';
 import { forgetShell, secondsUntil, shellElapsed } from '../utils/heroClock';
 
 // The three "What I Do" cards and their data moved to Components/ServiceCards
@@ -45,14 +46,8 @@ const Home = () => {
 
   const [isPlayingMusic, setIsPlayingMusic] = useState(false);
 
-  // Whether the hero has been scrolled away, for the sound button below.
-  const [pastHero, setPastHero] = useState(false);
-  useEffect(() => {
-    const measure = () => setPastHero(window.scrollY > window.innerHeight * 0.75);
-    measure();
-    window.addEventListener('scroll', measure, { passive: true });
-    return () => window.removeEventListener('scroll', measure);
-  }, []);
+  // For the sound button below, which leaves a phone with the first scroll.
+  const atTop = useAtPageTop();
   const audioRef = useRef(null);
   const heroRef = useRef(null);
   const { scrollYProgress } = useScroll({
@@ -273,14 +268,17 @@ const Home = () => {
             what pressing it did until it had been pressed. The title is for
             the same reason — hover names it before it makes a noise.
 
-            On a phone it is offered on the first screen and then gets out of
-            the way, unless it is on. There the text column starts 16px from
-            the edge, which is where this sits, so for the rest of the page it
-            was a disc over the first word of whatever line reached the bottom
-            of the screen. Sound that is playing keeps its off switch. */}
+            On a phone it is offered as the page opens and leaves with the
+            first scroll, unless it is on. There the text column starts 16px
+            from the edge, which is where this sits, so it was a disc over the
+            first word of whatever line reached the bottom of the screen,
+            the demo's first line to begin with. Solid there too, so that the
+            line it does stand on at rest is covered rather than read through
+            it, and under the menu (z-40). Sound that is playing keeps its off
+            switch. */}
         <div
-          className={`fixed bottom-4 left-4 md:bottom-6 md:left-6 z-50 transition-[opacity,visibility] duration-300 ${
-            pastHero && !isPlayingMusic ? 'max-md:invisible max-md:opacity-0' : ''
+          className={`fixed bottom-4 left-4 md:bottom-6 md:left-6 z-30 transition-[opacity,visibility] duration-300 ${
+            !atTop && !isPlayingMusic ? 'max-md:invisible max-md:opacity-0' : ''
           }`}
         >
           <button
@@ -291,8 +289,8 @@ const Home = () => {
                surface for every frame of the whole visit. */
             className={`w-11 h-11 rounded-full flex items-center justify-center border text-white transition-all duration-300 ${
               isPlayingMusic
-                ? 'bg-white/15 border-white/25 opacity-90'
-                : 'bg-white/10 border-white/10 opacity-60 hover:opacity-90 hover:border-white/25'
+                ? 'bg-white/15 border-white/25 opacity-90 max-md:bg-slate-800 max-md:opacity-100'
+                : 'bg-white/10 border-white/10 opacity-60 hover:opacity-90 hover:border-white/25 max-md:bg-slate-900 max-md:border-white/20 max-md:text-white/85 max-md:opacity-100'
             }`}
             aria-label={soundLabel}
             aria-pressed={isPlayingMusic}

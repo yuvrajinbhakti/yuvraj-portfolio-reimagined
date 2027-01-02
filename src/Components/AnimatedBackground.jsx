@@ -17,6 +17,7 @@ import { setSunDisc } from '../utils/sunDisc';
 import { solvePan } from '../utils/skyFraming';
 import PropTypes from 'prop-types';
 import { useReducedMotion } from 'framer-motion';
+import useAtPageTop from '../hooks/useAtPageTop';
 
 /*
  * `still` pins the sky instead of running the night across the scroll.
@@ -69,33 +70,13 @@ const AnimatedBackground = ({ children, still = false }) => {
    * spent the whole scroll sitting on top of body copy — over a project
    * description in one place and over an experience bullet in another.
    *
-   * It belongs where its subject is: the sky, which is the hero. Past the
-   * first screen the page is about the work, so the pill stands down. The
-   * listener is passive and reads one number, and it stops entirely on a
+   * It belongs where its subject is: the sky, which is the page as it opens.
+   * It used to stay for most of the first screen, and on a phone the first
+   * screen ends in the demo, so it lay on the demo's first line for 675px of
+   * scrolling. It leaves with the first scroll now. Nothing listens on a
    * device that was never offered the button.
    */
-  const [nearTop, setNearTop] = useState(true);
-
-  useEffect(() => {
-    if (tilt === 'unsupported' || typeof window === 'undefined') return;
-
-    let frame = 0;
-    const read = () => {
-      frame = 0;
-      setNearTop(window.scrollY < window.innerHeight * 0.8);
-    };
-    const onScroll = () => {
-      if (frame) return;
-      frame = requestAnimationFrame(read);
-    };
-
-    read();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => {
-      window.removeEventListener('scroll', onScroll);
-      if (frame) cancelAnimationFrame(frame);
-    };
-  }, [tilt]);
+  const atTop = useAtPageTop(tilt !== 'unsupported');
 
   const enableTilt = useCallback(async () => {
     if (tilt === 'on') {
@@ -2783,7 +2764,11 @@ const AnimatedBackground = ({ children, still = false }) => {
       
       {/* Only ever rendered on a device that can actually deliver orientation
           events — see the coarse-pointer check above. On a laptop this is not
-          a disabled button, it is nothing at all. */}
+          a disabled button, it is nothing at all.
+
+          Solid, and under the menu (z-40). At 40% black the line of the demo
+          behind it read through the label, and at z-50 it sat on the open
+          menu's own last row. */}
       {tilt !== 'unsupported' && (
         <button
           type="button"
@@ -2794,14 +2779,14 @@ const AnimatedBackground = ({ children, still = false }) => {
              screen whenever tilt is actually running: a control that turns
              something on has to stay available to turn it off, rather than
              stranding the setting two screens up. */
-          aria-hidden={!nearTop && tilt !== 'on'}
-          tabIndex={!nearTop && tilt !== 'on' ? -1 : undefined}
-          className={`fixed bottom-4 right-4 z-50 min-h-[44px] px-3.5 py-2 rounded-full text-xs font-medium border transition-[color,background-color,border-color,opacity] duration-300 ${
+          aria-hidden={!atTop && tilt !== 'on'}
+          tabIndex={!atTop && tilt !== 'on' ? -1 : undefined}
+          className={`fixed bottom-4 right-4 z-30 min-h-[44px] px-3.5 py-2 rounded-full text-xs font-medium border transition-[color,background-color,border-color,opacity] duration-300 ${
             tilt === 'on'
-              ? 'bg-blue-500/20 border-blue-300/40 text-blue-100'
-              : 'bg-black/40 border-white/15 text-white/70'
+              ? 'bg-[#182c53] border-blue-300/40 text-blue-100'
+              : 'bg-slate-900 border-white/20 text-white/85'
           } ${
-            nearTop || tilt === 'on'
+            atTop || tilt === 'on'
               ? 'opacity-100'
               : 'opacity-0 pointer-events-none'
           }`}

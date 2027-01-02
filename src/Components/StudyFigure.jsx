@@ -16,6 +16,11 @@ import BoltIcon from './BoltIcon';
  * the edits in the first two were run through the published library to get
  * the text they show.
  *
+ * Two sorts. One that needs a drawing of its own has a name and is drawn
+ * here. One that is a plain shape (steps down a rail, two columns, a pair of
+ * results, bars) is described beside its section in caseStudies.js, words and
+ * all, and this file only knows how to draw the shape.
+ *
  * Mostly HTML rather than SVG, so the words in them stay the size of words
  * on a phone instead of shrinking with the drawing.
  *
@@ -26,6 +31,11 @@ import BoltIcon from './BoltIcon';
 
 const screen = 'study-screen rounded-md border border-white/10 bg-slate-950/50 px-2 py-1.5 sm:px-3';
 const stepLabel = 'font-sans text-xs leading-snug text-white/60';
+
+// How a thing came out, where a figure says so in colour: as type, and as a mark.
+const TEXT_TONE = { good: 'text-emerald-300', warn: 'text-amber-300' };
+const MARK_TONE = { good: 'bg-emerald-400', warn: 'bg-amber-400' };
+const toneType = PropTypes.oneOf(['good', 'warn']);
 
 /* ------------------------------------------------- two edits, as they land */
 
@@ -202,37 +212,56 @@ const Fan = ({ server }) => (
 );
 Fan.propTypes = { server: PropTypes.bool };
 
+/* ------------------------------------------------------ results, side by side */
+
+// A question each, and how it came out in one large word or number.
+const Panels = ({ panels }) => (
+  <div className="grid gap-3 sm:grid-cols-2">
+    {panels.map((panel, i) => (
+      <div key={panel.title} className="study-step rounded-lg border border-white/10 bg-slate-950/40 p-4" style={{ '--i': i }}>
+        <p className="text-sm font-semibold text-white">{panel.title}</p>
+        <p className="mt-0.5 text-xs text-white/60">{panel.line}</p>
+        {panel.art}
+        <p className={`mt-3 text-2xl font-bold leading-none ${TEXT_TONE[panel.tone]}`}>{panel.result}</p>
+        <p className="mt-1.5 text-xs text-white/60">{panel.note}</p>
+      </div>
+    ))}
+  </div>
+);
+Panels.propTypes = {
+  panels: PropTypes.arrayOf(
+    PropTypes.shape({
+      title: PropTypes.string.isRequired,
+      line: PropTypes.string.isRequired,
+      result: PropTypes.string.isRequired,
+      tone: toneType.isRequired,
+      note: PropTypes.string.isRequired,
+      // A drawing between the question and the answer.
+      art: PropTypes.node,
+    })
+  ).isRequired,
+};
+
 const ORDER = [
   {
     title: 'No server',
     line: 'Three edits can arrive in six orders',
+    art: <Fan />,
     result: '2 documents',
-    tone: 'text-amber-300',
+    tone: 'warn',
     note: 'in about 3.6% of random sets of three edits',
   },
   {
     title: 'One server',
     line: 'The server gives every edit one place in line',
+    art: <Fan server />,
     result: '1 document',
-    tone: 'text-emerald-300',
+    tone: 'good',
     note: '0 mismatches in 200,000 sets',
-    server: true,
   },
 ];
 
-const Order = () => (
-  <div className="grid gap-3 sm:grid-cols-2">
-    {ORDER.map((side, i) => (
-      <div key={side.title} className="study-step rounded-lg border border-white/10 bg-slate-950/40 p-4" style={{ '--i': i }}>
-        <p className="text-sm font-semibold text-white">{side.title}</p>
-        <p className="mt-0.5 text-xs text-white/60">{side.line}</p>
-        <Fan server={side.server} />
-        <p className={`mt-3 text-2xl font-bold leading-none ${side.tone}`}>{side.result}</p>
-        <p className="mt-1.5 text-xs text-white/60">{side.note}</p>
-      </div>
-    ))}
-  </div>
-);
+const Order = () => <Panels panels={ORDER} />;
 
 /* ------------------------------------------------ the share that diverged */
 
@@ -285,22 +314,48 @@ const Pairs = () => (
   </div>
 );
 
+const Diverged = () => (
+  <div>
+    <Tally className="mb-2" title="Two edits, both orders" figure="16.2%" words="came back different" tone="text-amber-300" />
+    <Grid />
+  </div>
+);
+
 /* --------------------------------------------- a test that is seen to fail */
+
+// A count each out of the same total, as a bar.
+const Bars = ({ of, rows }) => (
+  <div className="space-y-4">
+    {rows.map((row) => (
+      <div key={row.title}>
+        <Tally className="mb-1.5" title={row.title} figure={row.count.toLocaleString('en-US')} words={row.words} tone={TEXT_TONE[row.tone]} />
+        <div className="h-3 overflow-hidden rounded-full bg-white/10">
+          <div className={`study-bar h-full rounded-full ${MARK_TONE[row.tone]}`} style={{ width: `${(row.count / of) * 100}%` }} />
+        </div>
+      </div>
+    ))}
+  </div>
+);
+Bars.propTypes = {
+  of: PropTypes.number.isRequired,
+  rows: PropTypes.arrayOf(
+    PropTypes.shape({
+      title: PropTypes.string.isRequired,
+      count: PropTypes.number.isRequired,
+      words: PropTypes.string.isRequired,
+      tone: toneType.isRequired,
+    })
+  ).isRequired,
+};
+
+const CONTROL = [
+  { title: 'ot-core', count: 0, words: 'wrong', tone: 'good' },
+  { title: 'A transform that does nothing', count: 46990, words: 'wrong', tone: 'warn' },
+];
 
 const Control = ({ study }) => (
   <div>
-    <div className="space-y-4">
-      <div>
-        <Tally className="mb-1.5" title="ot-core" figure="0" words="wrong" tone="text-emerald-300" />
-        <div className="h-3 rounded-full bg-white/10" />
-      </div>
-      <div>
-        <Tally className="mb-1.5" title="A transform that does nothing" figure="46,990" words="wrong" tone="text-amber-300" />
-        <div className="h-3 overflow-hidden rounded-full bg-white/10">
-          <div className="study-bar h-full rounded-full bg-amber-400" style={{ width: '46.99%' }} />
-        </div>
-      </div>
-    </div>
+    <Bars of={100000} rows={CONTROL} />
     <p className="mt-3 text-xs text-white/60">Out of the same 100,000 random pairs, same seed.</p>
     {study.proof && (
       <Link to={study.proof.to} className="btn-secondary mt-4 min-h-[44px] px-4 py-2 text-sm">
@@ -406,6 +461,105 @@ const Downloads = () => (
   </div>
 );
 
+/* ------------------------------------------------- the moments of a night */
+
+// In the order they come. Between the two ends the number is how far the sun
+// is under the horizon.
+const NIGHT = ['sunset', '6\u00b0', '12\u00b0', '18\u00b0', 'deepest', '18\u00b0', '12\u00b0', '6\u00b0', 'sunrise'];
+
+// The strip is inset by half a tick's share, so that it starts over the first
+// mark and ends over the last.
+const Night = () => (
+  <div>
+    <div className="mx-[5.55%] h-3 overflow-hidden rounded-full bg-white/10" aria-hidden="true">
+      <div className="study-bar h-full rounded-full bg-[linear-gradient(to_right,#f59e0b,#1d4ed8_16%,#1e3a8a_30%,#020617_50%,#1e3a8a_70%,#1d4ed8_84%,#f59e0b)]" />
+    </div>
+    <ol className="mt-1.5 flex">
+      {NIGHT.map((moment, i) => (
+        <li key={i} className="study-step flex min-w-0 flex-1 flex-col items-center" style={{ '--i': i * 0.5 }}>
+          <span className="h-2 w-px bg-white/40" aria-hidden="true" />
+          <span className="mt-1 whitespace-nowrap text-[10px] text-white/80 sm:text-xs">{moment}</span>
+        </li>
+      ))}
+    </ol>
+  </div>
+);
+
+/* ------------------------------------------- one thing leading to the next */
+
+// Down a rail, as the line at the page's edge runs: a mark a step, and the
+// colour of a mark says how that step came out.
+const Chain = ({ steps }) => (
+  <ol>
+    {steps.map((step, i) => (
+      <li key={step.title} className="study-step relative flex gap-3 pb-4 last:pb-0" style={{ '--i': i }}>
+        {i < steps.length - 1 && <span className="absolute -bottom-1.5 left-[4.5px] top-[1.125rem] w-px bg-white/15" aria-hidden="true" />}
+        <span className={`mt-[5px] h-2.5 w-2.5 shrink-0 rounded-full ${MARK_TONE[step.tone] ?? 'bg-blue-400'}`} aria-hidden="true" />
+        <div className="min-w-0">
+          <p className="text-sm font-semibold text-white">{step.title}</p>
+          {step.text && <p className="mt-0.5 text-sm leading-relaxed text-white/65">{step.text}</p>}
+        </div>
+      </li>
+    ))}
+  </ol>
+);
+Chain.propTypes = {
+  steps: PropTypes.arrayOf(
+    PropTypes.shape({
+      title: PropTypes.string.isRequired,
+      text: PropTypes.string,
+      tone: toneType,
+    })
+  ).isRequired,
+};
+
+/* --------------------------------------------------- two things, row by row */
+
+// What was said and what was there, a model and the real value, a check before
+// and after. With three headings the first column names the row. A cell is
+// its words, or its words and how it came out; `tones` colours a whole column.
+const Sides = ({ heads, rows, tones = [] }) => {
+  const rowHeads = heads.length === 3;
+  return (
+    <table className={`w-full border-collapse text-left ${rowHeads ? '' : 'table-fixed'}`}>
+      <thead>
+        <tr>
+          {heads.map((head) => (
+            <th key={head} scope="col" className="pb-2 pr-4 text-xs font-medium text-white/60 last:pr-0">
+              {head}
+            </th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((row, i) => (
+          <tr key={i} className="study-step border-t border-white/10 align-top" style={{ '--i': i }}>
+            {row.map((cell, column) => {
+              const { text, tone = tones[column] } = typeof cell === 'string' ? { text: cell } : cell;
+              return rowHeads && column === 0 ? (
+                <th key={column} scope="row" className="py-2.5 pr-4 text-sm font-semibold text-white">
+                  {text}
+                </th>
+              ) : (
+                <td key={column} className={`py-2.5 pr-4 text-sm last:pr-0 ${TEXT_TONE[tone] ?? 'text-white/80'}`}>
+                  {text}
+                </td>
+              );
+            })}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+};
+Sides.propTypes = {
+  heads: PropTypes.arrayOf(PropTypes.string).isRequired,
+  rows: PropTypes.arrayOf(
+    PropTypes.arrayOf(PropTypes.oneOfType([PropTypes.string, PropTypes.shape({ text: PropTypes.string.isRequired, tone: toneType })]))
+  ).isRequired,
+  tones: PropTypes.arrayOf(toneType),
+};
+
 /* ------------------------------------------------------------------ api */
 
 // Memoised: nothing a drawing is given changes, and the page around it
@@ -416,27 +570,49 @@ const FIGURES = {
   diamond: { Draw: memo(Diamond), caption: 'Whichever edit a screen applies first, it ends on the same text.' },
   order: { Draw: memo(Order), caption: 'Six screens, each receiving the same three edits in a different order.' },
   pairs: { Draw: memo(Pairs), caption: 'Top: a square per hundred pairs; amber ended in two different documents.' },
+  diverged: { Draw: memo(Diverged), caption: "20,000 random pairs, a square per hundred. Every amber one is two people losing each other's work." },
   control: { Draw: memo(Control), caption: 'A test is only worth trusting once it has been seen to fail.' },
   layers: { Draw: memo(Layers), caption: 'Eleven in all. Each kind of test found what the one before it could not.' },
   limit: { Draw: memo(Limit), caption: 'Documented in the README rather than hidden in the code.' },
   downloads: { Draw: memo(Downloads), caption: 'Downloads per day. Traffic that only moves when I publish is not demand.' },
+  night: {
+    Draw: memo(Night),
+    caption:
+      'Sunset, then civil, nautical and astronomical dusk as the sun passes six, twelve and eighteen degrees below the horizon, the deepest point, and the three dawns in reverse order to sunrise. The order is real; the spacing here is even.',
+  },
 };
 
-const StudyFigure = ({ name, study }) => {
+// The plain shapes, by the `kind` a section gives.
+const KINDS = {
+  chain: memo(Chain),
+  sides: memo(Sides),
+  panels: memo(Panels),
+  bars: memo(Bars),
+};
+
+const StudyFigure = ({ figure, study }) => {
   const { rowProps } = useEvidenceRow();
-  const figure = FIGURES[name];
-  if (!figure) return null;
+  const named = typeof figure === 'string';
+  const { Draw, caption } = named ? FIGURES[figure] ?? {} : { Draw: KINDS[figure.kind], caption: figure.caption };
+  if (!Draw) return null;
 
   return (
     <figure {...rowProps} className="study-figure mt-5 rounded-xl border border-white/10 bg-white/[0.03] p-4 md:p-6">
-      <figure.Draw study={study} />
-      <figcaption className="mt-4 text-xs leading-relaxed text-white/60">{figure.caption}</figcaption>
+      {named ? <Draw study={study} /> : <Draw {...figure} />}
+      <figcaption className="mt-4 text-xs leading-relaxed text-white/60">{caption}</figcaption>
     </figure>
   );
 };
 
 StudyFigure.propTypes = {
-  name: PropTypes.string.isRequired,
+  // The name of a drawing here, or a plain shape described with its words.
+  figure: PropTypes.oneOfType([
+    PropTypes.oneOf(Object.keys(FIGURES)),
+    PropTypes.shape({
+      kind: PropTypes.oneOf(Object.keys(KINDS)).isRequired,
+      caption: PropTypes.string.isRequired,
+    }),
+  ]).isRequired,
   study: PropTypes.object.isRequired,
 };
 

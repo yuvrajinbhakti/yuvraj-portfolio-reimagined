@@ -1136,6 +1136,14 @@ html:not(.no-hero-shell) [data-hero-shell] + .initial-loading {
   border-color: rgb(var(--ink) / 0.6);
 }
 
+/* The ring everything else on the site gets, around the pane: the textarea
+   in it is clear and has no edge of its own to put one on. A border going
+   from 10% white to 60% ink was the whole of it, 1px wide. */
+.pair-pane:has(.pair-text--input:focus-visible) {
+  outline: 2px solid #60a5fa;
+  outline-offset: 2px;
+}
+
 /* A fixed height, and the text scrolls in it: the page must not move because
    somebody is typing. */
 .pair-page {
@@ -1225,6 +1233,14 @@ html:not(.no-hero-shell) [data-hero-shell] + .initial-loading {
   75% {
     opacity: 1;
   }
+}
+
+/* On the last line of several there is a word above and nothing below, so
+   the flag hangs under the caret (EditorPane decides, by measuring). */
+.pair-caret[data-flag-under]::after {
+  top: 100%;
+  bottom: auto;
+  border-radius: 0 0.25rem 0.25rem 0.25rem;
 }
 
 .pair-wire {
@@ -1809,12 +1825,15 @@ html:not(.no-hero-shell) [data-hero-shell] + .initial-loading {
 
   /* Not shown until it runs. A figure waiting at its starting value is a
      false one, "Top 50%" over an entry that says top 5, for as long as the
-     entry sits half on screen. */
-  .record-item__figure {
+     entry sits partly on screen. */
+  .record-item__figure,
+  .record-item__caption {
     transition: opacity var(--dur-base) var(--ease-out) var(--figure-starts);
   }
 
-  .record-item:not([data-live]) .record-item__figure {
+  /* The caption with it: "of applicants" under nothing is half a sentence. */
+  .record-item:not([data-live]) .record-item__figure,
+  .record-item:not([data-live]) .record-item__caption {
     opacity: 0;
   }
 
@@ -2508,5 +2527,57 @@ body:has(.story-line) .scroll-progress {
     0%, 50% { opacity: 0; translate: 0 3px; }
     56%, 95% { opacity: 1; translate: 0 0; }
     100% { opacity: 0; translate: 0 0; }
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   A case study's lead diagram, where its frame is narrower than the drawing's
+   floor (460px) and it scrolls sideways.
+
+   The cue is there by the frame's own width, not the window's: the frame is
+   the column less its padding, and the column changes with the layout. The
+   fade is by the scroll itself, so it is gone once there is nothing further
+   to reach, and a browser without scroll timelines gets the words alone
+   rather than a fade that never lifts.
+--------------------------------------------------------------------------- */
+.diagram-frame {
+  container-type: inline-size;
+}
+
+@container (min-width: 460px) {
+  .diagram-frame__cue {
+    display: none;
+  }
+}
+
+@property --diagram-fade {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@supports (animation-timeline: scroll()) {
+  /* Only where it scrolls. At full width the mask would hide nothing and
+     the drawing, which moves, would still go through it on every frame. */
+  @container (width < 460px) {
+    .diagram-scroll {
+      -webkit-mask-image: linear-gradient(to right, #000 calc(100% - var(--diagram-fade)), transparent);
+      mask-image: linear-gradient(to right, #000 calc(100% - var(--diagram-fade)), transparent);
+      /* A scroll timeline has no use for a length, and Firefox will not
+         run one that has none. */
+      animation: diagram-fade 1ms linear both;
+      animation-timeline: scroll(self inline);
+    }
+  }
+
+  @keyframes diagram-fade {
+    0%,
+    75% {
+      --diagram-fade: 3rem;
+    }
+
+    100% {
+      --diagram-fade: 0px;
+    }
   }
 }

@@ -41,21 +41,21 @@ const STATIC_ROUTES = [
   {
     path: '/',
     /*
-     * Both nouns, because the work is both.
+     * The title he holds, then both halves of the work.
      *
-     * The title said Frontend Engineer, which is the job title on the contract
-     * and half the job in practice — the recent work is the reporting and data
-     * platform: an Airflow 2→3 migration, the Spark/EMR root cause, pipelines
-     * feeding the dashboards. A recruiter filtering on "data engineer" never
-     * saw this page, and one who opened it found a backend-and-infrastructure
-     * card the title had not prepared them for.
+     * Frontend Engineer is the job title on the contract, on LinkedIn and on
+     * the CV, and half the job in practice — the recent work is the reporting
+     * and data platform: an Airflow 2→3 migration, the Spark/EMR root cause,
+     * pipelines feeding the dashboards. A recruiter filtering on data work
+     * never saw this page under the bare title, and one who opened it found a
+     * backend-and-infrastructure card the title had not prepared them for.
      *
-     * The title carries both terms so either search finds it; the description
-     * and the hero keep the literal title, which is what LinkedIn and the CV
-     * say, and name the data work in the line beneath it. Nothing here claims
-     * a title he does not hold.
+     * It said "Frontend & Data Engineer" for a while, which found both
+     * searches and was a title nobody gave him: the tab and the hero under it
+     * disagreed about who he is. So the title is the literal one, and the
+     * data work is named after it, as the hero names it in the line beneath.
      */
-    title: 'Yuvraj Singh Nain | Frontend & Data Engineer',
+    title: 'Yuvraj Singh Nain | Frontend Engineer · UI and data pipelines',
     description:
       'Frontend Engineer at Razorpay, working across the reporting and data platform — React and TypeScript dashboards, and the Airflow and Spark pipelines behind them.',
     priority: '1.0',
