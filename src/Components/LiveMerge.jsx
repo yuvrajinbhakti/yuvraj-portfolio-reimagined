@@ -52,7 +52,7 @@ const LiveMerge = ({ elapsed = 0 }) => {
     <section ref={stage} aria-label="Live demo of ot-core" className="hero-in pair" style={arrives(ARRIVES, 700)}>
       <GlassCard tiltEffect={false} className="lit-panel p-4 sm:p-5">
         <h2 className="text-lg font-semibold text-white">Two people, one document</h2>
-        <p className="mt-0.5 text-sm text-white/70">
+        <p className="mt-0.5 text-sm text-white/70 text-pretty">
           My npm library, ot-core, merging their edits as they land. Type in either side.
         </p>
 

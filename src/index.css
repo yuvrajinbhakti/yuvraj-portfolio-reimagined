@@ -361,7 +361,7 @@ body:has(.card[data-color="green"]:hover) {
        full-width wrapper around this element, and an absolutely positioned
        child contributes no height — so the bar would have collapsed to a
        1px rule with nothing behind it. */
-    @apply flex justify-between items-center py-3 relative bg-transparent z-10;
+    @apply flex justify-between items-center py-2.5 relative bg-transparent z-10;
   }
 
   .footer {

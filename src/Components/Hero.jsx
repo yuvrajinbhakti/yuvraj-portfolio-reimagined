@@ -48,9 +48,11 @@ const Hero = ({ parallax = {}, elapsed = 0, children }) => {
   // and room between it and the buttons; at 128 a window too short to centre
   // the column in left 10px there, and none with the moon.
   //
-  // `short` is such a window beside a full two-column hero: the column is
-  // 674px to the bottom of its buttons and a 1366x768 laptop shows 650. So
-  // there it is set closer, here and in HeroLines, and ends at about 600.
+  // `short` is a window the two-column hero does not fit at its full size,
+  // which is 850px tall. There the words are set closer and the buttons a
+  // little smaller, so the caption under them is on the first screen too,
+  // and the name gives up what is still missing (HeroLines). The work
+  // beside them stays as it is.
   return (
     <section
       id="hero"
@@ -63,7 +65,7 @@ const Hero = ({ parallax = {}, elapsed = 0, children }) => {
           row: the gutters there are the line's, and the words need what
           they had, or the figures' captions run to a third line. */}
       <motion.div
-        className="page-column relative z-20 grid items-center gap-x-12 gap-y-10 pt-24 pb-24 md:pt-28 md:pb-44 lg:short:pt-24 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.04fr)] xl:grid-cols-[minmax(0,1fr)_minmax(0,1.12fr)] xl:gap-x-16"
+        className="page-column relative z-20 grid items-center gap-x-12 gap-y-10 pt-24 pb-24 md:pt-28 md:pb-44 lg:short:pt-[5.75rem] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.04fr)] xl:grid-cols-[minmax(0,1fr)_minmax(0,1.12fr)] xl:gap-x-16"
         style={{ y, opacity }}
       >
         <div className="hero-words">
@@ -83,7 +85,7 @@ const Hero = ({ parallax = {}, elapsed = 0, children }) => {
               <Link
                 data-sky-clear
                 to="/#projects"
-                className="btn-primary group flex-1 whitespace-nowrap px-3 py-3 text-sm sm:flex-none sm:px-6 sm:text-base"
+                className="btn-primary group flex-1 whitespace-nowrap px-3 py-3 text-sm sm:flex-none sm:px-6 sm:text-base lg:short:px-5 lg:short:py-2.5"
               >
                 <span>View Projects</span>
                 {/* Down, because down is where it goes: the projects are the
@@ -93,7 +95,7 @@ const Hero = ({ parallax = {}, elapsed = 0, children }) => {
               <Link
                 data-sky-clear
                 to="/#contact"
-                className="btn-secondary flex-1 whitespace-nowrap px-3 py-3 text-sm sm:flex-none sm:px-6 sm:text-base"
+                className="btn-secondary flex-1 whitespace-nowrap px-3 py-3 text-sm sm:flex-none sm:px-6 sm:text-base lg:short:px-5 lg:short:py-2.5"
               >
                 Contact Me
               </Link>
