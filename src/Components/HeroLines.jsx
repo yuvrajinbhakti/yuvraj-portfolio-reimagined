@@ -134,11 +134,12 @@ const NAME = 'I\u2019m Yuvraj Singh Nain';
 const HeroLines = () => (
   <div>
     {/* The size follows the window on a phone: at 4.5rem "Singh Nain" is 303px
-        wide, and the narrowest phones have 288. */}
+        wide, and the narrowest phones have 288. A step smaller in a short
+        window, for the reason given in Hero. */}
     <h1
       data-sky-clear="text"
       aria-label={NAME}
-      className="hero-name text-[clamp(3.5rem,19vw,4.5rem)] leading-none sm:text-[5.75rem] xl:text-[6.75rem] text-white text-balance"
+      className="hero-name text-[clamp(3.5rem,19vw,4.5rem)] leading-none sm:text-[5.75rem] lg:short:text-[5.25rem] xl:text-[6.75rem] xl:short:text-[5.75rem] text-white text-balance"
     >
       <Written text={NAME} at={150} />
     </h1>

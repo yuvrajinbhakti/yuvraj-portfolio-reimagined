@@ -1,3 +1,5 @@
+import plugin from 'tailwindcss/plugin';
+
 /** @type {import('tailwindcss').Config} */
 export default {
   content: [
@@ -143,5 +145,9 @@ export default {
   },
   plugins: [
     require('@tailwindcss/typography'),
+    // A window with little height: a 1366x768 laptop shows about 650px of
+    // page. A variant and not a screen: with anything but plain widths under
+    // `screens`, Tailwind drops the max-* variants.
+    plugin(({ addVariant }) => addVariant('short', '@media (max-height: 720px)')),
   ],
 }

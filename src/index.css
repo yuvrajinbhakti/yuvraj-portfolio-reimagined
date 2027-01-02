@@ -23,9 +23,12 @@
   /* The one column. The navbar, the hero, every section and the footer are
      set on it, so the page has a single left edge from top to bottom; it used
      to have five. 72rem of content and its own gutters, which are all that is
-     left of it on a small screen. */
+     left of it on a small screen. From lg the gutters are 48px, which is the
+     line down the left edge (StoryLine) and room beside it; the column is
+     wider by as much, so a window with room to spare has its content where
+     it was. */
   .page-column {
-    @apply mx-auto w-full max-w-[76rem] px-4 md:px-8;
+    @apply mx-auto w-full max-w-[76rem] px-4 md:px-8 lg:max-w-[78rem] lg:px-12;
   }
 
   .btn-primary,

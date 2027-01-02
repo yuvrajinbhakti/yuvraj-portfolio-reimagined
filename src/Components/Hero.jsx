@@ -43,7 +43,14 @@ const Hero = ({ parallax = {}, elapsed = 0, children }) => {
   // the last of the hero out through the bottom, over whatever comes next.
   // svh, so a phone's address bar is not counted as screen. The padding is
   // what the fixed things need: the navbar above, and the row with the audio
-  // button, the sky caption and the scroll hint below.
+  // button, the sky caption and the scroll hint below. The caption is five
+  // lines while the moon is up and stands 32px off the bottom, so 176 is that
+  // and room between it and the buttons; at 128 a window too short to centre
+  // the column in left 10px there, and none with the moon.
+  //
+  // `short` is such a window beside a full two-column hero: the column is
+  // 674px to the bottom of its buttons and a 1366x768 laptop shows 650. So
+  // there it is set closer, here and in HeroLines, and ends at about 600.
   return (
     <section
       id="hero"
@@ -52,19 +59,21 @@ const Hero = ({ parallax = {}, elapsed = 0, children }) => {
     >
       {/* Who, and beside it what: the words and a piece of the work, each half
           the first screen. Under lg they stack, and the work starts on the
-          same screen the words end on. */}
+          same screen the words end on. Under xl the work takes less of the
+          row: the gutters there are the line's, and the words need what
+          they had, or the figures' captions run to a third line. */}
       <motion.div
-        className="page-column relative z-20 grid items-center gap-x-12 gap-y-10 pt-24 pb-24 md:pt-28 md:pb-32 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.12fr)] xl:gap-x-16"
+        className="page-column relative z-20 grid items-center gap-x-12 gap-y-10 pt-24 pb-24 md:pt-28 md:pb-44 lg:short:pt-24 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.04fr)] xl:grid-cols-[minmax(0,1fr)_minmax(0,1.12fr)] xl:gap-x-16"
         style={{ y, opacity }}
       >
         <div className="hero-words">
           <HeroLines />
 
-          <div className="mt-7 md:mt-9">
+          <div className="mt-7 md:mt-9 lg:short:mt-6">
             <HeroProof elapsed={elapsed} />
           </div>
 
-          <div className="mt-7 md:mt-9 flex flex-wrap items-center gap-3">
+          <div className="mt-7 md:mt-9 lg:short:mt-6 flex flex-wrap items-center gap-3">
             {/* data-sky-clear, here and on everything else in the hero that
                 is read or pressed: the sky keeps its moon out from behind
                 whatever carries it. See frameHero in AnimatedBackground. The

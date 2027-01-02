@@ -69,12 +69,13 @@ const progressAt = (y, stops) => {
  *
  * Three widths. From 1440 it stands in the gutter, on the axis of the sound
  * button beneath it, the dots are links and the chapter being read keeps its
- * name beside its dot. From 1280 the gutter is not empty all the way down
- * (the footer's first column starts 32px from the edge, About's 64px), so it
- * stands 16px in, clear of both, and the names only come up when it is
- * pointed at. Narrower than that there is no gutter at all: it is a hairline
- * against the edge and nothing on it can be pressed, because a 6px dot is not
- * a target and the nav is one thumb away.
+ * name beside its dot. From 1024 the gutter is 48px and not empty all the way
+ * down (the footer's first column starts at it), so the line stands 16px in,
+ * clear of that, and the names only come up when it is pointed at. It used
+ * to wait for 1280, and a laptop window narrower than that had a hairline
+ * with half a star on it. Narrower than 1024 there is no gutter at all: it
+ * is a hairline against the edge and nothing on it can be pressed, because a
+ * 6px dot is not a target and the nav is one thumb away.
  *
  * In a portal on the body because it is position: fixed and the page around
  * it is moved by a transform as it arrives and leaves (PageTransition), which
@@ -83,7 +84,7 @@ const progressAt = (y, stops) => {
 const StoryLine = ({ delay = 0 }) => {
   const line = useRef(null);
   const [reached, setReached] = useState(0);
-  const pressable = useMediaQuery('(min-width: 1280px)');
+  const pressable = useMediaQuery('(min-width: 1024px)');
 
   useEffect(() => {
     let stops = measureStops();
@@ -125,14 +126,14 @@ const StoryLine = ({ delay = 0 }) => {
       ref={line}
       aria-label="Chapters"
       aria-hidden={pressable ? undefined : true}
-      className="story-line group/line fixed z-30 top-[5.5rem] bottom-[5.5rem] left-0 w-3 sm:w-3.5 xl:w-8 xl:bottom-36 min-[1440px]:left-[1.875rem] pointer-events-none"
+      className="story-line group/line fixed z-30 top-[5.5rem] bottom-[5.5rem] left-0 w-3 sm:w-3.5 lg:w-8 lg:bottom-36 min-[1440px]:left-[1.875rem] pointer-events-none"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ delay, duration: 0.6 }}
     >
       <span className="absolute inset-y-0 left-1/2 w-px -translate-x-1/2 bg-white/15" aria-hidden="true" />
       <span
-        className="story-line__fill absolute inset-y-0 left-1/2 w-px xl:w-0.5 -translate-x-1/2 rounded-full bg-gradient-to-b from-blue-400/30 to-blue-300 shadow-[0_0_8px_rgba(96,165,250,0.55)]"
+        className="story-line__fill absolute inset-y-0 left-1/2 w-px lg:w-0.5 -translate-x-1/2 rounded-full bg-gradient-to-b from-blue-400/30 to-blue-300 shadow-[0_0_8px_rgba(96,165,250,0.55)]"
         aria-hidden="true"
       />
 
@@ -141,9 +142,9 @@ const StoryLine = ({ delay = 0 }) => {
           const lit = index <= reached;
           const dot = (
             <span
-              className={`relative block rounded-full transition-[background-color,box-shadow,transform] duration-300 h-1.5 w-1.5 xl:h-2 xl:w-2 ${
+              className={`relative block rounded-full transition-[background-color,box-shadow,transform] duration-300 h-1.5 w-1.5 lg:h-2 lg:w-2 ${
                 lit ? 'bg-blue-200 shadow-[0_0_8px_rgba(147,197,253,0.8)]' : 'bg-slate-500'
-              } ${index === reached ? 'xl:scale-125' : ''}`}
+              } ${index === reached ? 'lg:scale-125' : ''}`}
             >
               {/* A ring each time the star arrives: it is mounted with the
                   chapter the star is on, so arriving is what plays it. */}
@@ -195,7 +196,7 @@ const StoryLine = ({ delay = 0 }) => {
       <span className="story-line__travel absolute inset-0" aria-hidden="true">
         <span className="story-line__tail absolute bottom-full left-1/2 h-20 w-[3px] -translate-x-1/2 rounded-full bg-gradient-to-t from-blue-200/80 to-transparent blur-[1px]" />
         <span className="absolute left-1/2 top-0 h-10 w-10 bg-[radial-gradient(closest-side,rgba(96,165,250,0.4),transparent)] [translate:-50%_-50%]" />
-        <StarMark className="story-line__star absolute left-1/2 top-0 h-3 w-3 sm:h-3.5 sm:w-3.5 xl:h-4 xl:w-4" />
+        <StarMark className="story-line__star absolute left-1/2 top-0 h-3 w-3 sm:h-3.5 sm:w-3.5 lg:h-4 lg:w-4" />
       </span>
     </motion.nav>,
     document.body
